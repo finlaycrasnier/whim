@@ -811,7 +811,7 @@ Some yeses are polite, so a yes counts for less than an outing.
 | Went, and would go again | 1 |
 | Went, and did not say if they would go again | 0.3 |
 | Said yes, and Whim does not know the outcome | 0.3 |
-| Said yes, then did not go | 0.1, or 0 if the reason rejects the activity |
+| Said yes, then did not go | 0.1 |
 | Asked for details | 0.1 |
 | Said no, or did not reply | 0 |
 | Went, and would not go again | 0, and it cancels earlier likes of that activity |
