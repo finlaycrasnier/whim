@@ -57,7 +57,6 @@ The hardest problems:
 
 ## What's next
 
-- **Weather.** Check the forecast before suggesting something outdoors.
 - **Public profiles.** Read the ones a person chooses to share, to learn their taste sooner.
 
 ## For developers
