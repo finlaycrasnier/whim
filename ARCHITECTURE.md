@@ -2,7 +2,7 @@
 
 Whim picks one real-world activity for one person each day and hands it to their AI agent. This page covers how it does that: the decisions behind it, the alternatives, and what each choice cost.
 
-You can also [explore the same decisions on an interactive map](https://finlaycrasnier.com/whim-architecture).
+The nine main decisions are also [explained with drawings](https://finlaycrasnier.com/whim-architecture).
 
 Whim runs all of this today, except the decisions with a mark (22 December 2026):
 
