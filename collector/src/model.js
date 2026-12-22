@@ -3,7 +3,8 @@
 //
 //   write  @cf/zai-org/glm-4.7-flash, thinking off: the description, the rewrite and the profile in one call, and
 //          the kind and keep-or-skip when no rule decided them
-//   check  @cf/google/gemma-4-26b-a4b-it, a second model family: the truth check of the three texts
+//   check  @cf/google/gemma-4-26b-a4b-it, a second model family, thinking off: the truth check of the
+//          three texts
 //   embed  @cf/qwen/qwen3-embedding-0.6b: the activity's vector, as embed-activities.mjs makes it
 //
 // The texts follow collecting/briefs/REWRITE.md and REWRITE-CHECK.md (prompt version v1), and must pass the same
@@ -117,8 +118,9 @@ async function chat(deps, model, system, user, maxTokens) {
     max_tokens: maxTokens,
     temperature: 0.2,
     response_format: { type: 'json_object' },
-    // Thinking off: it costs output tokens and the texts need none.
-    ...(model === WRITE_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+    // Thinking off, for both models: it counts as output, and the check model spent all of its max_tokens on it and sent
+    // an empty answer.
+    chat_template_kwargs: { enable_thinking: false },
   });
   const usage = answer?.usage ?? {};
   const raw = answer?.response ?? answer?.choices?.[0]?.message?.content ?? '';
