@@ -13,18 +13,31 @@ export function parse(markdown) {
   const sections = [];
   let section = null;
   let item = null;
+  let code = null; // the lines of an open code block
   for (const line of markdown.split('\n')) {
     let m;
-    if ((m = /^## (\d+)\. (.+)$/.exec(line))) {
+    if (item && line.startsWith('```')) {
+      if (code) item.body.push({ code: code.join('\n') });
+      code = code ? null : [];
+    } else if (code) {
+      code.push(line);
+    } else if (item && line.startsWith('|')) {
+      const cells = line.slice(1, -1).split('|').map((c) => c.trim());
+      const last = item.body.at(-1);
+      if (!last?.table) item.body.push({ table: [cells] });
+      else if (!cells.every((c) => /^-+$/.test(c))) last.table.push(cells);
+    } else if ((m = /^## (\d+)\. (.+)$/.exec(line))) {
       section = { n: m[1], title: m[2], intro: '', items: [] };
       sections.push(section);
       item = null;
     } else if (section && (m = /^### (\d+\.\d+a?) (.+)$/.exec(line))) {
-      item = { n: m[1], title: m[2], state: '', gap: '', body: [], alternative: '', cost: '' };
+      item = { n: m[1], title: m[2], state: '', gap: '', body: [], numbers: '', alternative: '', cost: '' };
       section.items.push(item);
     } else if (item && !item.state && (m = /^\*\*(Partly built|Planned)\.?\*\*\s*(.*)$/.exec(line))) {
       item.state = m[1];
       item.gap = m[2];
+    } else if (item && (m = /^- \*\*Where the numbers come from:\*\* (.+)$/.exec(line))) {
+      item.numbers = m[1];
     } else if (item && (m = /^- \*\*(Alternative|Cost):\*\* (.+)$/.exec(line))) {
       item[m[1].toLowerCase()] = m[2];
     } else if (line.trim()) {
@@ -101,9 +114,17 @@ function svg(sections) {
 
 // A decision with no mark is running today, so only the others get a label.
 const STATE_CLASS = { 'Partly built': 'part', Planned: 'planned' };
+// One part of a decision's text: a paragraph, a formula or a table.
+function part(p) {
+  if (p.code !== undefined) return `<pre>${esc(p.code)}</pre>`;
+  if (!p.table) return `<p>${inline(p)}</p>`;
+  const row = (cells, tag) => `<tr>${cells.map((c) => `<${tag}>${inline(c)}</${tag}>`).join('')}</tr>`;
+  const [head, ...rows] = p.table;
+  return `<div class="scroll"><table><thead>${row(head, 'th')}</thead><tbody>${rows.map((c) => row(c, 'td')).join('')}</tbody></table></div>`;
+}
 function decision(i) {
   const row = (label, text) => (text ? `<p><b class="label">${label}:</b> ${inline(text[0].toUpperCase() + text.slice(1))}</p>` : '');
-  return `<details class="decision" id="d${i.n}"><summary><span class="num">${i.n}</span><span class="title">${inline(i.title)}</span>${i.state ? `<span class="state ${STATE_CLASS[i.state]}">${i.state}</span>` : ''}</summary><div class="text">${i.body.map((p) => `<p>${inline(p)}</p>`).join('')}${row('Alternative', i.alternative)}${row('Cost', i.cost)}${row('Gap', i.gap)}</div></details>`;
+  return `<details class="decision" id="d${i.n}"><summary><span class="num">${i.n}</span><span class="title">${inline(i.title)}</span>${i.state ? `<span class="state ${STATE_CLASS[i.state]}">${i.state}</span>` : ''}</summary><div class="text">${i.body.map(part).join('')}${row('Where the numbers come from', i.numbers)}${row('Alternative', i.alternative)}${row('Cost', i.cost)}${row('Gap', i.gap)}</div></details>`;
 }
 
 export function page(sections) {
