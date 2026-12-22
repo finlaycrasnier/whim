@@ -42,6 +42,19 @@ flowchart LR
 
 The connector and the collector are two Cloudflare Workers that share one database. A third Worker serves a private admin site. All of it runs on Cloudflare's free plan.
 
+## Where the numbers come from
+
+Each number has one of four origins, and its entry says which:
+
+- **Measured:** counted or timed on Whim's own records and code.
+- **Published:** taken from a paper or a company's own write-up, with a link.
+- **Platform limit:** set by Cloudflare's free plan for [Workers](https://developers.cloudflare.com/workers/platform/limits/), [D1](https://developers.cloudflare.com/d1/platform/limits/), [KV](https://developers.cloudflare.com/kv/platform/limits/), [Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) or [Queues](https://developers.cloudflare.com/queues/platform/pricing/).
+- **First guess:** chosen by judgement so that Whim could run. Whim has two users, so no first guess has been tested against enough replies.
+
+Claude did the research. Its report on turning events into vectors cites 28 arXiv papers, and it read some of them only as abstracts or summaries. The five published sources behind the comparison figures were checked against the originals on 22 December 2026.
+
+The formula that ranks activities is in [7.1](#71-filter-score-check-then-apply-the-bar).
+
 ## Contents
 
 1. [Product shape](#1-product-shape)
@@ -130,6 +143,14 @@ An agent can hold on to an old tool list and never call the details tool, so the
 
 A connector can speak only when an agent calls it, and only the agent can see the calendar and the chat. The agent therefore makes one check a day at a time it chooses. Whim answers with a pick and a send-by time, because Whim knows when the event starts, how long the trip takes and when booking closes. The agent then reports whether it sent the pick. Without the report, Whim could not tell an ignored pick from one that never arrived.
 
+```
+send by = the earliest of:
+          start of the activity − travel time − 60 minutes
+          close of booking − 60 minutes
+          end of the day
+```
+
+- **Where the numbers come from:** the 60 minutes of notice and the 3 days are first guesses.
 - **Alternative:** a fixed time each day.
 - **Cost:** daily picks depend on the agent's own scheduler. Muse has made a daily check on its own and reported the pick as sent. In an earlier case it made one pick and never called again, so Whim now tells the agent when no daily check has arrived for 3 days.
 
@@ -162,12 +183,14 @@ If Whim returned an empty answer to a direct question, the agent might invent a 
 
 An agent stuck in a loop could use the free allowance of 100,000 requests a day and lock everyone out. Each person gets 300 tool calls a day. One database statement counts the call and decides. Each call also writes a log line with its duration and the agent's name, and none of the person's words.
 
+- **Where the numbers come from:** 100,000 requests is a platform limit. The 300 is a first guess. It stops one looping agent at 0.3% of the day's requests.
 - **Cost:** one row written per call.
 
 ### 2.12 A map point decides the city
 
 The agent sends approximate coordinates for the person's home town. Whim matches them to the nearest city whose area reaches that far: 80 km for San Francisco, 30 km for Watford, 25 km for London. Outside those areas, Whim says it does not cover the place.
 
+- **Where the numbers come from:** the distances are first guesses, chosen by the towns they should reach. Watford's 30 km takes in Harrow and Luton and stops short of Reading. London's 25 km takes in Croydon.
 - **Alternative:** a list of town names, which missed places such as Hatch End, or the time zone, which cannot tell Watford from Manchester.
 - **Cost:** an agent that sends no coordinates falls back on a short list of names.
 
@@ -175,6 +198,7 @@ The agent sends approximate coordinates for the person's home town. Whim matches
 
 Agents retry. The same request within 60 seconds returns the same pick, and a second daily check returns the pick that is already waiting. Whim first confirms that you can still attend it. The recommendation tool is marked read-only although it stores the pick, because agents ask the person to approve any tool marked as a write.
 
+- **Where the numbers come from:** the 60 seconds is a first guess.
 - **Cost:** the read-only mark departs from the MCP specification.
 
 ### 2.14 Each rule for the agent exists once
@@ -195,7 +219,7 @@ How a person connects their agent to Whim, and how Whim knows who is asking.
 
 ### 3.1 People sign in with Google
 
-Every tool call belongs to one signed-in person. Whim uses OAuth 2.1 through Cloudflare's own library, which covers client registration, tokens and token storage, so Whim holds no token code. Google means no passwords to store. A sign-in lasts 90 days from its last use.
+Every tool call belongs to one signed-in person. Whim uses OAuth 2.1 through Cloudflare's own library, which covers client registration, tokens and token storage, so Whim holds no token code. Google means no passwords to store. A sign-in lasts 90 days from its last use, and each access token lasts 1 hour. Both are first guesses.
 
 - **Alternative:** a shared key in the connector address, as in the first test. Keys in addresses end up in logs and link previews.
 - **Cost:** you need a Google account, and anyone with one can sign up.
@@ -316,7 +340,7 @@ Search and ticket sites miss a walk in a park, a free museum evening or a volunt
 
 Every fact keeps its page and a word-for-word quote. A field with no source stays empty and records why: the read failed, the page does not say, or the site refused. In the hand runs, agents filled gaps when left alone. They wrote "free" for volunteering and copied opening hours from another day. A wrong price or a closed door costs more trust than a missing fact.
 
-- **Cost:** many records have gaps. About 80% have a price, and most events publish no end time.
+- **Cost:** many records have gaps. On 22 December 2026, 4,537 of the 5,785 live activities had a price (78%). Most events publish no end time.
 
 ### 5.3 Models write descriptions and never facts
 
@@ -352,19 +376,37 @@ A cinema states its ticket price once and a club states "21 and over" once, so e
 
 ### 5.8 A run is checked before it counts
 
-A redesigned site can return an empty list, which looks like a week with no events. A run fails if it finds nothing, finds under half of last time's items, or loses most titles, times or places. The source then keeps its last good data.
+A redesigned site can return an empty list, which looks like a week with no events. A run fails when any of these is true, and the source then keeps its last good data:
 
-- **Cost:** a real drop of more than half also fails the check.
+```
+items found = 0
+items found < 50% of the last good run     (when that run had 10 or more)
+items with a title, time and place < 60%   (some sources set their own share)
+```
+
+A smaller count passes as the new normal after three runs in a row that agree within 25%.
+
+- **Where the numbers come from:** all four values are first guesses. [Spidermon](https://spidermon.readthedocs.io/en/latest/monitors.html), a monitoring tool for scrapers, runs the same kinds of check and leaves the minimum count for each user to set.
+- **Cost:** a real drop of more than half also fails the check, until the third run.
 
 ### 5.9 Stale records are held back
 
-Whim hides a record when its source has not shown it for twice the reading interval plus 2 days. The hold applies only while at least one other source still reads well. If every source goes quiet, the collector itself has stopped, and an ageing catalogue is better than an empty one.
+Whim hides a record when its source has not shown it for too long. The hold applies only while at least one source in the same city still reads well. If every source goes quiet, the collector itself has stopped, and an ageing catalogue is better than an empty one.
 
+```
+days allowed = 2 × days between reads + 2, and at least 4
+```
+
+A source read every day gets 4 days and a weekly one gets 16. A source with a page for each event gets at least 8 days plus its reading interval, because Whim reads an unchanged page again only after 6 days.
+
+- **Where the numbers come from:** first guesses. Twice the interval lets a source miss one read. The 2 days cover the gap between updates of the "last seen" date.
 - **Cost:** if the collector stops, some live records will be wrong until their dates pass.
 
 ### 5.10 A repeated job changes nothing
 
 Cloudflare's queue can deliver a job twice, so every write has a key that makes the second one harmless. A job that fails three times goes to a table of failed jobs. So does one that starts 12 times without finishing, which catches a page too big for the CPU limit.
+
+- **Where the numbers come from:** 3 failures and 12 starts are first guesses. A start also counts when a job only waits for its turn at a site, so 12 is higher than 3.
 
 ### 5.11 The collector runs on Cloudflare
 
@@ -375,14 +417,23 @@ A daily timer writes one job per page, and a queue hands them out one at a time,
 
 ### 5.12 Scripts extract, and small models write
 
-Plain code handles facts, locations and merging. One small open model writes each activity's texts and a second, from a different family, checks them. A third turns the text into a vector. A new event uses about 30 of the 8,000 model units the collector allows itself each day. That covers about 265 new events, against about 45 expected.
+Plain code handles facts, locations and merging. One small open model writes each activity's texts and a second, from a different family, checks them. A third turns the text into a vector. Cloudflare counts model work in units called neurons.
 
+```
+neurons per event = 14.0 to write + 14.1 to check + 0.2 for the vector = 28.3, planned as 30
+events per day    = 8,000 ÷ 30 = about 265
+```
+
+- **Where the numbers come from:** 10,000 free neurons a day is a platform limit, and the collector stops at 8,000. The cost per event was worked out from Cloudflare's price list and typical text lengths on 14 December 2026. The plan expected about 45 new events a day. About 3,500 were waiting on 22 December, which is 13 days of work.
 - **Cost:** a larger model wrote the first texts, and nobody has tested whether the smaller ones match as well.
 
 ### 5.13 The best source owns the record
 
 A venue's own site outranks a curated listing, which outranks an open listing where anyone can post. Only the owner can change a price or mark an event as sold out. A security review found that, without this rule, a fake copy of an event could hide the real one.
 
+Two listings count as the same event when all three hold: they start within 15 minutes of each other, they share a venue name or lie within 150 metres, and they share at least 60% of their title words (or one title contains the other).
+
+- **Where the numbers come from:** the 15 minutes, 150 metres and 60% are first guesses.
 - **Cost:** Whim ignores a correct update that appears only on a lower-ranked site.
 
 ### 5.14 Whim emails the owner when collecting breaks
@@ -409,32 +460,60 @@ The card is written to persuade, and its tone would pull every activity towards 
 
 ### 6.3 Rewrite every source in one structure first
 
-Embedding models group text by style as well as meaning. A model first rewrites each source in a fixed order: what you do, effort, social feel, setting, mood. The rewrite leaves out dates and prices, which belong to the filters. It also avoids negatives, because "no loud music" lands close to "loud music". In a test on 40 activities, judges rated the nearest matches 1.76 with the rewrite and 1.36 without. Matches from the same website fell from 32% to 21% ([method](planning/evaluations/rewrite-2026-12-12/)).
+Embedding models group text by style as well as meaning. A model first rewrites each source in a fixed order: what you do, effort, social feel, setting, mood. The rewrite leaves out dates and prices, which belong to the filters. It also avoids negatives, because "no loud music" lands close to "loud music". Whim tested this on 400 records. For 40 of them, four AI judges scored the 5 nearest matches from 0 (unrelated) to 3 (the same kind of experience), without knowing which method found which match.
 
+| Text that was embedded | Mean score, 0 to 3 | Matches from the same website |
+|---|---|---|
+| The card's description | 1.36 | 32% |
+| The rewrite | 1.76 | 21% |
+
+- **Where the numbers come from:** measured on 12 December 2026 ([method](planning/evaluations/rewrite-2026-12-12/)). The rewrite won for 28 of the 40, lost for 6 and tied for 6. The gain has a 95% interval of 0.26 to 0.54. DoorDash [published the same direction](https://careersatdoordash.com/blog/doordash-llms-to-build-content-embeddings-for-search-and-recommendations/): text written by a model raised its item matches by 31%, and a better encoder alone by 6%. On negatives, [NevIR](https://arxiv.org/abs/2305.07614) found that encoders of this kind scored 6.8% to 11.1% where a random guess scores 25%.
 - **Cost:** the test was small, and one model family wrote and judged the texts.
 
 ### 6.4 Describe how it feels, then check the text
 
-Pages say what happens and rarely how it feels, and taste depends on the feel. A model adds a short profile covering pace, noise, mood and who goes. A second model compares it with the source and removes what the source does not support. That second pass changed 1,919 of the first 3,512 texts.
+Pages say what happens and rarely how it feels, and taste depends on the feel. A model adds a short profile covering pace, noise, mood and who goes. A second model compares it with the source and removes what the source does not support. That second pass changed 1,919 of the first 3,512 texts (55%).
 
 - **Cost:** a short source gives a vague profile.
 
 ### 6.5 Qwen3-Embedding 0.6B makes the vectors
 
-It ranked best of the open models in the one published test that matches Whim's case, recommending with no usage data (Kusano et al., 2025). Its licence allows commercial use, and it runs on Workers AI.
+Its family ranked best in the one published test that matches Whim's case, recommending with no usage data and no training. The small size came third of the seven encoders tested. Its licence allows commercial use, and it runs on Workers AI.
 
-- **Alternative:** a larger size, which scores about 2 points higher on the model's own tests, or fine-tuning, which needs replies that Whim does not have yet.
+| Method in the test | Ranking score (nDCG@10, higher is better) |
+|---|---|
+| Qwen3-Embedding 8B | 0.430 |
+| gte-Qwen2 7B | 0.412 |
+| **Qwen3-Embedding 0.6B (Whim's)** | 0.401 |
+| BM25, a keyword search | 0.362 |
+| GPT-4.1 choosing from a list | 0.283 |
+
+- **Where the numbers come from:** published by [Kusano et al., 2025](https://arxiv.org/abs/2512.13001), as the average over films, jobs and shopping. None of its data is about events. On the model's [own likeness test](https://arxiv.org/abs/2506.05176) the small size scores 86.6 and the 8B size 88.6.
+- **Alternative:** a larger size, which ranks a little better, or fine-tuning, which needs replies that Whim does not have yet.
 - **Cost:** a change of model means rebuilding every vector.
 
 ### 6.6 Vectors keep 512 of their 1,024 numbers
 
-With all 1,024, a pick over about 900 candidates took 11 ms, which is over the CPU limit. With 512 it takes about 9.5 ms, and 4.25 of the 5 nearest activities stay the same.
+A pick has to fit in 10 ms of CPU time (11.2). Shorter vectors take less time to read.
 
+| Numbers kept | Time for a pick over 907 candidates | Of the 5 nearest, how many stay the same |
+|---|---|---|
+| 1,024 | 10.7 to 11.5 ms | 5 |
+| 512 | 9.1 to 9.5 ms | 4.25 |
+| 256 | 8.3 to 9.2 ms | 3.94 |
+
+- **Where the numbers come from:** measured on 12 December 2026 with 16 activities ([results](planning/evaluations/taste-2026-12-12/dimensions.md)). Each time adds a timing in Node to one in a local copy of Cloudflare's runtime, so it is an estimate. DoorDash keeps 256 numbers.
 - **Cost:** a small loss of quality. At 256 numbers the loss was visible, so Whim stopped at 512.
 
 ### 6.7 Vectors are compared in code, after the filters
 
 The filters cut thousands of activities to hundreds. Whim loads the vectors of those that are left, keeps them in memory while the Worker instance lives, and compares each one with the person's vector.
+
+```
+match = p1 × a1 + p2 × a2 + … + p512 × a512
+```
+
+Here `p` is the person's vector and `a` is the activity's. Both are scaled to length 1, so a match lies between −1 and 1.
 
 - **Alternative:** a vector database, which D1 is not.
 - **Cost:** the time grows with the catalogue and already sits close to 10 ms.
@@ -460,15 +539,27 @@ The first plan scored each activity on about 20 named qualities. A fixed list co
 
 ### 6.11 Everyone's taste is scored on one scale
 
-The score subtracts the average match and multiplies by a fixed weight, using the same two numbers for everyone. With an average per person, someone who suits nothing in the catalogue would still see their best option clear the bar.
+Matches sit in a narrow band: for a typical person the worst is 0.27 and the best is 0.78. The score subtracts the average match and multiplies by a fixed weight, using the same two numbers for everyone. With an average per person, someone who suits nothing in the catalogue would still see their best option clear the bar.
 
+```
+taste points = 8 × (match − 0.5377)
+```
+
+- **Where the numbers come from:** 0.5377 is measured. It is the mean of 294,784 matches between the catalogue and 84 test people, made from every choice of 2 or 3 of the first 8 setup activities (12 December 2026). The 8 is a judgement on the same data. On its own it turns the worst match into a score of 0.10 and the best into 0.87. A weight of 6 gave 0.17 to 0.81. A weight of 10 gave 0.06 to 0.92 and pushed the best matches too close together.
 - **Cost:** someone with broad tastes gets a pick on most days, and someone with narrow tastes on fewer.
 
 ### 6.12 New activities start with an estimate of their appeal
 **Partly built.** The estimates come from general knowledge. A version that reads current reviews is planned.
 
-With no replies, every activity would rank the same for a new person. A model marks each one from 1 to 5 as someone who knows the city would, and gives 3 when unsure. The mark moves the score a little.
+With no replies, every activity would rank the same for a new person. A model marks each one from 1 to 5 as someone who knows the city would, and gives 3 when unsure. The mark moves the score a little:
 
+```
+appeal = 0.25 × (mark − 3)
+```
+
+One mark is worth the same as a difference of 0.03 in the taste match, so taste decides and the mark settles close calls.
+
+- **Where the numbers come from:** the 0.25 is a first guess. On 22 December 2026, 53% of live activities had a 3, 41% a 4, 4% a 5 and 2% a lower mark.
 - **Alternative:** start everything equal, or have an admin mark each activity.
 - **Cost:** marks favour what is already popular, and nothing checks them.
 
@@ -480,6 +571,20 @@ How Whim gets from thousands of activities to one, or to none.
 
 A filter is exact and cheap, so it runs first and removes what the person cannot do. Taste and willingness to pay are matters of degree and belong in the score. A model checks the top few, and the bar decides whether the winner is good enough to send.
 
+```
+sum   = 8 × (match − 0.5377)         taste (6.11)
+      + 0.25 × (mark − 3)            appeal (6.12)
+      − 0.25 if the trip is longer than people usually make for it
+      − 0.25 if it is the same kind of activity as the last pick
+
+score = 1 ÷ (1 + e^−sum)  ×  price factor (7.6)  ×  check factor (7.8)
+```
+
+The middle step turns any sum into a number between 0 and 1. An average activity has a sum of 0 and scores 0.5. For someone with no taste data the first line is 0, and a kind of activity they chose at setup adds 0.25.
+
+An example: a $40 show in San Francisco with a match of 0.65 and a mark of 4. Taste gives 0.90 and appeal gives 0.25, so the sum is 1.15 and the middle step gives 0.76. The price factor is 0.74, and the final score is 0.56. That clears the bar of 0.5. The same show at $84 scores 0.19 and stays back.
+
+- **Where the numbers come from:** 0.5377 is measured, the 8 was chosen from that measurement, and each 0.25 is a first guess. The shape is Whim's own design and does not come from a paper.
 - **Cost:** a wrong filter hides an activity completely. Whim logs how many each filter removed, so an empty result can be traced.
 
 ### 7.2 A missing fact passes
@@ -496,8 +601,24 @@ Most records lack something, and a strict rule would empty the catalogue. A venu
 
 ### 7.4 Whim estimates travel time itself
 
-It takes the straight-line distance, adds 30% for detours and applies a speed for each transport mode and city. The person's location never goes to a routing service, and Whim can test every activity.
+It starts from the straight-line distance and applies a speed for each transport mode and city. The person's location never goes to a routing service, and Whim can test every activity.
 
+```
+minutes = km × 1.3 ÷ speed × 60 + wait
+```
+
+| Mode | Speed | Wait |
+|---|---|---|
+| Walking | 4.8 km/h | none |
+| Cycling | 15 km/h | none |
+| Car | 25 km/h | none |
+| Public transport, San Francisco | 15 km/h | 10 minutes |
+| Public transport, London | 25 km/h | 10 minutes |
+| Public transport, Watford | 15 km/h for the first 6 km, then 40 km/h | 10 minutes |
+
+The 1.3 allows for streets that bend. The London and Watford speeds already include it, so those two leave it out.
+
+- **Where the numbers come from:** all are first guesses. The Watford speeds were set so that Watford to central London (25 km) takes 63 minutes, door to door. Nobody has compared the results with a journey planner.
 - **Cost:** the estimate is wrong across water. A straight line from San Francisco to Oakland ignores the Bay.
 
 ### 7.5 Simple filters run inside the database
@@ -508,30 +629,41 @@ A D1 query accepts at most 100 values, so passing hundreds of activity ids back 
 
 ### 7.6 Expensive picks are occasional
 
-Whim compares a price with what the person usually spends. Comparing it with similar activities would let costly kinds win as often as cheap ones. Each day is either "chill", where high prices lower the score, or "go big", where they do not. The chance of a go-big day starts at zero after a big pick and reaches certainty after 14 days.
+Whim compares a price with what the person usually spends. Comparing it with similar activities would let costly kinds win as often as cheap ones. Each day is either "chill", where high prices lower the score, or "go big", where they do not.
 
+```
+price factor     = 0.5 ^ ((price − usual spend) ÷ usual spend)     and 1 at or below the usual spend
+chance of go big = days since the last big pick ÷ 14               and never above 1
+```
+
+With a usual spend of $28, a $28 ticket keeps its full score, $40 keeps 74%, $56 keeps half and $100 keeps 17%. A pick counts as big above twice the usual spend. A person who states a budget gets a price factor of 1 for everything inside it.
+
+- **Where the numbers come from:** San Francisco's $28 is the middle paid price in the catalogue, measured on 11 December 2026 ($28.52) and again on 22 December ($28.45). London's £20 and Watford's £15 are first guesses, and the live catalogue now gives £17 and £18. The halving and the 14 days are first guesses. With one draw a day, the 14 gives a go-big day 4.4 days after the last big pick on average. A go-big day can still end in a cheap pick, because it only removes the price penalty.
 - **Cost:** everyone starts from the city's typical spend, and the person's own takes several yeses to show (10.5).
 
 ### 7.7 An unasked pick must clear a fixed bar
 
-A daily pick needs a score above 0.5, which is what a neutral activity gets. If nothing clears it, Whim stays quiet. A forced pick costs trust. When you ask, there is no bar, because a fair suggestion is better than none.
+A daily pick needs a score above 0.5, which is what an average activity gets (7.1). If nothing clears it, Whim stays quiet. A forced pick costs trust. When you ask, there is no bar, because a fair suggestion is better than none.
 
+- **Where the numbers come from:** the 0.5 follows from the formula. For someone with no taste data, a mark of 3 scores exactly 0.50 and fails, a mark of 4 scores 0.56 and a mark of 5 scores 0.62. Measured on test people with an average mark and price, 14% of the catalogue clears the bar after one like, 37% after two and 56% after three. At least 94% of a person's 50 best matches clear it, so the bar seldom stops a pick when there is a wide choice.
 - **Alternative:** a bar based on rank, which would send a poor favourite and hold back a good seventh choice.
-- **Cost:** some weeks bring few picks.
+- **Cost:** when the filters leave few activities, days can pass with no pick.
 
 ### 7.8 A model check can lower a score and never raise it
 
-A vector cannot hold a dislike: a love of music can pull a loud gig to the top for someone who hates noise. A small model reads the person's stated dislikes beside each of the top activities, five at most, and answers "fits", "unsure" or "conflicts". Unsure halves the score. Conflicts rules the activity out, but only when the dislike is in the person's own words. A daily pick goes out only on "fits".
+A vector cannot hold a dislike: a love of music can pull a loud gig to the top for someone who hates noise. A small model reads the person's stated dislikes beside each of the top activities, five at most, and answers "fits" (a factor of 1), "unsure" (0.5) or "conflicts" (0). Conflicts rules the activity out only when the dislike is in the person's own words. A daily pick goes out only on "fits".
 
-The model does not choose the winner. In the published comparison (Kusano et al., 2025), vector scores ranked better than models, and models favour items by their position in a list. The model never sees the person's id, name or email.
+The model does not choose the winner. In the published comparison (6.5), Whim's encoder ranked items better than GPT-4.1 did, at 0.401 against 0.283. Models also favour items by their position in a list. The model never sees the person's id, name or email.
 
+- **Where the numbers come from:** five activities, 2 seconds and the 0.5 for "unsure" are first guesses. The check stops at 1,500 neurons a day, which fits in the 2,000 that the collector leaves free.
 - **Cost:** a pick can take up to 2 seconds longer. If the model fails or is slow, the pick goes out unchecked.
 
 ### 7.9 A declined pick rests before it returns
 
 Whim repeats no unasked pick within 30 days. After two refusals, an activity rests for 60 days. After a yes, it waits until Whim hears how it went. Whim also avoids the same venue for 7 days and marks down the last kind of activity, because one theatre can have dozens of shows.
 
-- **Cost:** these periods are first guesses.
+- **Where the numbers come from:** all are first guesses. Two refusals mean no for now, and 60 days gives the line-up, the weather or the person time to change.
+- **Cost:** a good match can wait longer than it needs to.
 
 ### 7.10 Trends and exploration come later
 **Planned**
@@ -594,6 +726,7 @@ Whim learns from what the person says, what the agent already knows and, later, 
 
 The person sees eight real activities and says which they would do, then eight more and says which they would not. Then one line asks if there is anything Whim should never suggest. People find it hard to describe their taste and easy to react to an example. An activity they do not mention stays neutral.
 
+- **Where the numbers come from:** eight per picture is a first guess.
 - **Alternative:** a form, or rounds of questions. Whim's setup was chosen from 13 designs.
 - **Cost:** Whim cannot make the agent show the pictures.
 
@@ -658,14 +791,32 @@ After each reply, the next pick rebuilds the person's taste from every stored ro
 
 ### 10.2 Taste is a weighted average
 
-A person's vector is the average of what they liked, so it needs no training. The setup answers count as 8 likes. Without that weight, one outing could swing the profile. With it, the first outing is about 11% of the profile and the fortieth about 2%.
+A person's vector is the average of what they liked, so it needs no training.
 
+```
+person = 8 × setup answers + (weight × activity), added up over every reply
+```
+
+The result is scaled to length 1. The weights are in 10.3. The setup answers count as 8 likes, so one outing cannot swing the profile: the first is 1 part in 9 (11%) and the fortieth is 1 in 48 (2%).
+
+- **Where the numbers come from:** the 8 is a first guess.
 - **Cost:** an average blurs mixed tastes. Several vectors per person can follow when there are more replies.
 
 ### 10.3 Going counts most
 
-An outing the person would repeat counts as 1, a yes as 0.3, and a request for details as 0.1. Some yeses are polite, so a yes followed by "I didn't go" drops to 0.1.
+Some yeses are polite, so a yes counts for less than an outing.
 
+| What happened | Weight |
+|---|---|
+| Went, and would go again | 1 |
+| Went, and did not say if they would go again | 0.3 |
+| Said yes, and Whim does not know the outcome | 0.3 |
+| Said yes, then did not go | 0.1, or 0 if the reason rejects the activity |
+| Asked for details | 0.1 |
+| Said no, or did not reply | 0 |
+| Went, and would not go again | 0, and it cancels earlier likes of that activity |
+
+- **Where the numbers come from:** first guesses. The order has published support: [X's ranking weights](https://github.com/twitter/the-algorithm-ml/blob/main/projects/home/recap/README.md) of April 2023 gave a reply 13.5 and a like 0.5. Those weights also correct for how rare each action is, so they say nothing about 0.3 or 0.1.
 - **Cost:** Whim does not read why someone did not go. The weights need a review after about 30 yeses with a known outcome.
 
 ### 10.4 A no is never permanent
@@ -676,10 +827,18 @@ Someone who turns down a jazz night may dislike the venue, the price or the day.
 
 ### 10.5 Whim learns what a person usually spends
 
-High prices lower the score, so most yeses are cheap whatever the person would pay. A plain average would drift down until everything looks expensive. Yeses can raise the usual spend above the city's figure, and they never lower it. Whim takes the middle value of the prices the person said yes to, and counts the city's figure as five yeses. One expensive evening does not move it.
+High prices lower the score, so most yeses are cheap whatever the person would pay. A plain average would drift down until everything looks expensive. Yeses can raise the usual spend above the city's figure, and they never lower it. One expensive evening does not move it.
 
 Each pick works the figure out from the stored replies. It is never out of date, and it uses the yeses in the currency of the city the person asks about.
 
+```
+usual spend = the middle value of (city's figure × 5, and the price of each yes)
+              and never below the city's figure
+```
+
+For example, someone in San Francisco starts at $28. After yeses at $40, $45, $50, $60 and $60, their usual spend becomes $34.
+
+- **Where the numbers come from:** the five is a first guess. The city figures are in 7.6.
 - **Alternative:** store the figure with the person's taste. A stored figure needs a rebuild after each reply, and one per currency.
 - **Cost:** a person needs five yeses above the city's figure before it moves. Someone who spends less than the city's figure keeps it, because Whim does not ask what they usually spend.
 
@@ -688,6 +847,13 @@ Each pick works the figure out from the stored replies. It is never out of date,
 
 Once five people have answered about an activity, their replies will start to replace its estimated mark (6.12). Fewer than five say more about those people than about the activity.
 
+```
+appeal = (m × starting appeal + positive replies − replies × average share of positive replies) ÷ (replies + m)
+```
+
+With no replies this gives the starting appeal. As replies build up, it moves to how far the activity sits above or below the average.
+
+- **Where the numbers come from:** five people is a first guess, and `m` (how many replies the starting mark is worth) is not set.
 - **Cost:** no activity has five replies yet.
 
 ### 10.7 The measure is outings people would repeat
@@ -720,14 +886,30 @@ That rules out R2, Cloudflare's file storage, so cards are static files or KV va
 
 ### 11.4 The collector leaves room for the connector
 
-Both share one account's daily allowances. The collector counts what it uses and stops at its own caps, all below Cloudflare's. The tightest is KV writes, at 100 of 1,000, because sign-in needs the rest.
+Both share one account's daily allowances. The collector counts what it uses and stops at its own caps, all below Cloudflare's. The tightest is KV writes, because sign-in needs the rest.
 
+| Each day | Collector stops at | Free limit |
+|---|---|---|
+| Model units (neurons) | 8,000 | 10,000 |
+| Database rows read | 1,000,000 | 5,000,000 |
+| Database rows written | 30,000 | 100,000 |
+| Queue operations | 6,000 | 10,000 |
+| Browser time | 8 minutes | 10 minutes |
+| KV writes | 100 | 1,000 |
+
+- **Where the numbers come from:** the right column is Cloudflare's. The caps are judgements about how much the connector needs.
 - **Cost:** a large backlog takes several days to clear.
 
 ### 11.5 Database reads run out first
 
-D1 counts every row a query looks at and allows 5 million a day. An audit showed that Whim would stop at about 14 daily users. Two indexes and a rewritten query cut a pick from as many as 165,000 rows to about 29,000, which allows about 70 users.
+D1 counts every row a query looks at and allows 5 million a day. An audit showed that Whim would stop at about 14 daily users. Two indexes and a rewritten query cut the rows, which allows about 70 users.
 
+```
+before: 5,000,000 ÷ 165,000 rows a pick = 30 picks a day
+after:  5,000,000 ÷ 29,000 rows a pick  = 172 picks a day
+```
+
+- **Where the numbers come from:** 5 million is a platform limit. The rows were measured on a copy of the catalogue on 13 December 2026: up to 165,000 before, and 23,000 to 36,000 after. The user counts are estimates that allow each person a little over two picks a day.
 - **Cost:** KV writes come next, at about 80 daily users. Sign-in fails when they run out.
 
 ### 11.5a Collecting costs the same however many sources are due
@@ -740,6 +922,7 @@ Starting a run used to take 4 queries per source, and D1 allows 50 per run. Abou
 
 The log is written after the answer is ready, and a failed write is dropped. Logging stops for the day after 600 tool calls by everyone together, which leaves enough KV writes for sign-in.
 
+- **Where the numbers come from:** 1,000 KV writes a day is a platform limit. The log can use 600 and the collector 100, which leaves 300 for sign-in. The 600 is a first guess.
 - **Cost:** on a busy day the log ends after the 600th call.
 
 ### 11.7 Picks survive the write limit

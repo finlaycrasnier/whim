@@ -59,7 +59,7 @@ export const CITIES = Object.freeze({
     timeZone: 'Europe/London',
     // Watford town centre.
     centre: Object.freeze({ latitude: 51.6565, longitude: -0.3963 }),
-    // Reaches Hatch End and Harrow, and stops short of Reading and Luton. Its cover overlaps London's: a point in
+    // Reaches Hatch End, Harrow and Luton, and stops short of Reading. Its cover overlaps London's: a point in
     // both belongs to the nearer centre, so Wembley and central London go to London.
     coverKm: 30,
     closedWhenUnstated: Object.freeze(['12-25', '12-26', '01-01']),
