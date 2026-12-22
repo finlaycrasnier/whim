@@ -56,13 +56,15 @@ test('an age range that ends under 18 is a children-only programme', () => {
     'FREE BASKETBALL SESSION: SUNDAY: INTERMEDIATE(13-16yrs) : 11.45am-12.45pm',
     'FREE BASKETBALL SESSION :SATURDAY: BEGINNERS (10-15yrs)11.00-12.00pm @RMS',
     'Drama club, ages 5-11', 'Art club for children aged 7 to 9', 'Coding camp 8–12 years', 'Swim school 7-9 year olds',
-    'Chess for 9-13 y/o', 'Ages: 5 - 12 dance', 'Forest school (6-10 years of age)',
+    'Chess for 9-13 y/o', 'Ages: 5 - 12 dance', 'Forest school (6-10 years of age)', 'Age 3-5 Ballet',
+    'Kids aged 8-11 football', 'Children aged 7-11 years: coding club',
   ];
   const adults = [
     'SF SPEED DATING | Singles Ages 25-39', 'Singles Boules Night Social | Ages 25 to 38',
     'FREE BASKETBALL SESSION: SUNDAY: ADVANCED(16+ ) : 12.45am-1.45pm', 'Ages 16-99 chess night', 'Youth and adult choir 14-18 years',
     'All ages 6-9pm', 'All Ages 12-4 open day', 'Open mic 6.00-7.00pm', 'Quiz night 7-9pm', 'Pottery course 1/6-1/27', '3-5 mile run',
-    'Celebrating 5-10 years of jazz',
+    'Celebrating 5-10 years of jazz', 'Cheese tasting: Comté aged 12-16 months', 'Steak dinner, dry aged 5-7 weeks',
+    'Whisky masterclass: malts aged 10-15 years', 'Age 12-4pm open day',
   ];
   for (const title of children) assert.deepEqual(keepOrSkip({ title }), { decision: 'skip', why: 'a children-only programme' }, title);
   assert.deepEqual(adults.filter((title) => keepOrSkip({ title }).decision === 'skip'), []);

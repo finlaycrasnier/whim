@@ -27,11 +27,12 @@ const SKIP_RULES = [
   [/\b(tax help|tax prep|citizenship class|esl class|computer class|benefits enrollment|notary)\b/i, 'a public service'],
 ];
 
-// An age range with an age word next to it: "ages 5-11", "aged 7 to 9", "7-9yrs", "13-16 year olds". A range with no
-// age word is a time, a date or a distance. "5-10 years of jazz" is a length of time.
+// An age range with an age word next to it: "age 3-5", "ages 5-11", "children aged 7 to 9", "7-9yrs", "13-16 year olds".
+// A range with no age word is a time, a date or a distance. "5-10 years of jazz" and "malts aged 10-15 years" are
+// lengths of time, so a bare "aged" counts only after a word for young people.
 const AGE_RANGES = [
-  /\bage[sd]:?\s*(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})(?!\d|[.:/]\d|\s*[ap]\.?m\b)/gi,
-  /(?<![\d.:/])(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*(?:y\/o|(?:yrs?|year)[\s-]*olds?|(?:yrs|years)(?!\s+of\s+(?!age\b)))(?![a-z])/gi,
+  /\b(?:ages?|(?:children|kids|pupils|students|girls|boys)\s+aged):?\s*(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})(?!\d|[.:/]\d|\s*[ap]\.?m\b)/gi,
+  /(?<![\d.:/])(?<!\baged\s*)(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*(?:y\/o|(?:yrs?|year)[\s-]*olds?|(?:yrs|years)(?!\s+of\s+(?!age\b)))(?![a-z])/gi,
 ];
 
 // True when a range's upper age is under 18. "12-4" is a time, so the lower number must be the smaller.
