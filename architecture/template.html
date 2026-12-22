@@ -10,14 +10,13 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232A8CFF'/%3E%3Cpath d='M17 4.5 8.5 12l8 .8z' fill='%23FF6B5E'/%3E%3Cpath d='M17 4.5 24.5 13l-8-.2z' fill='%23FFD23F'/%3E%3Cpath d='M24.5 13 15 23l1.5-10.2z' fill='%23FF8AD4'/%3E%3Cpath d='M8.5 12 15 23l1.5-10.2z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme: light dark; --bg: #fff; --wash: #eef7ff; --ink: #14304f; --muted: #52687f; --line: #d5e3f0; --blue: #0f6ad1; --blue-bg: #dcebff; --sand: #fff0c9; --sand-ink: #6d4a00; --rose: #ffe1dc; --rose-ink: #9c2f22; --leaf: #d9f3df; --leaf-ink: #17663a; --grey: #b4c3d2; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0e1c2c; --wash: #152a41; --ink: #e9f3fd; --muted: #a5b9cd; --line: #2b4660; --blue: #7dbbff; --blue-bg: #1c4169; --sand: #46370f; --sand-ink: #ffdc8a; --rose: #4d2723; --rose-ink: #ffb9ae; --leaf: #17432b; --leaf-ink: #a4e8bc; --grey: #587089; } }
+:root { color-scheme: dark; --bg: #0c2036; --wash: #143150; --ink: #f1f5f8; --muted: #a9bed1; --line: #2c4c6d; --blue: #ffd45c; --blue-bg: #28557f; --sand: #264767; --sand-ink: #dbe9f5; --rose: #5b2f38; --rose-ink: #ff9d92; --leaf: #1e4c4c; --leaf-ink: #a5ead8; --grey: #4d6d8e; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.65 "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.62 "Figtree", system-ui, sans-serif; }
 a { color: var(--blue); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 .hero { display: block; width: 100%; height: clamp(200px, 38vw, 460px); object-fit: cover; object-position: 50% 62%; }
@@ -66,7 +65,7 @@ svg .name { font-size: 18px; font-weight: 800; } svg .small, svg .flow { font-si
 .paths li::before { content: ""; position: absolute; left: -35px; top: 12px; width: 18px; border-top: 3px dashed var(--grey); }
 .paths li::after { content: "✕"; position: absolute; left: -16px; top: 0; font-weight: 800; font-size: 14px; line-height: 26px; color: var(--rose-ink); background: var(--bg); padding: 0 1px; }
 .paths b { display: block; color: var(--ink); font-size: 17px; } .paths .tag { font-size: 13px; font-weight: 700; color: var(--sand-ink); background: var(--sand); border-radius: 99px; padding: 1px 9px; margin-left: 8px; white-space: nowrap; }
-.paths li.yes { background: var(--blue-bg); color: var(--ink); border-radius: 16px; padding: 16px 18px; } .paths li.yes b { font-size: 19px; line-height: 1.35; font-weight: 800; }
+.paths li.yes { box-shadow: inset 0 0 0 2px var(--blue); background: var(--blue-bg); color: var(--ink); border-radius: 16px; padding: 16px 18px; } .paths li.yes b { font-size: 19px; line-height: 1.35; font-weight: 800; }
 .paths li.yes::before { left: -37px; top: 28px; width: 37px; border-top: 4px solid var(--blue); } .paths li.yes::after { content: none; }
 .fig { margin: 28px 0; } figcaption { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 660px; }
 .cost { border-top: 1px solid var(--line); padding-top: 14px; margin: 0; font-size: 16px; } .cost .refs { white-space: nowrap; font-size: 14.5px; }
@@ -99,6 +98,14 @@ footer { padding-top: 40px; color: var(--muted); font-size: 15px; }
   .rows, .rows tbody, .rows tr, .rows td { display: block; } .rows thead { display: none; } .rows tr { border-top: 1px solid var(--line); padding: 14px 0; } .rows td { border: 0; padding: 0 0 6px; } .rows td::before { content: attr(data-l); display: block; font-size: 14px; font-weight: 700; color: var(--muted); }
   .text { padding-left: 0; } .cost .refs { white-space: normal; }
 }
+/* the night chart: the choices branch across the page on a wide screen, and down it on a phone */
+.hero{filter:brightness(.5) saturate(.75) hue-rotate(8deg);height:clamp(240px,34vw,420px);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+main{max-width:1080px}h1,h2,h3,h4{font-family:"Bricolage Grotesque",sans-serif;font-weight:700}h1{font-size:clamp(40px,7vw,70px);margin-top:-40px;position:relative}h2{font-size:clamp(28px,4vw,42px)}a{color:var(--blue)}
+.card,.step,.fbox,.hub,.two img{border-radius:6px}.zone.slow,.zone.fast{fill:var(--wash);opacity:1}.node rect,.db path{fill:var(--bg)}.node.soft rect{fill:var(--blue-bg)}.bar.on i,.funnel .last i{background:var(--blue)}
+.fork{border-top:1px solid var(--line);margin-top:88px;padding-top:56px;scroll-margin-top:0}
+@media(min-width:820px){.fork>.paths{max-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px;padding:46px 0 0;margin:30px 0 34px}.fork>.paths::before{left:0;right:0;top:0;bottom:auto;width:auto;height:3px;border-radius:0}
+.fork>.paths li{padding:0 6px 0 0;font-size:16px;line-height:1.5}.fork>.paths li::before{left:14px;top:-44px;width:0;height:30px;border-top:0;border-left:2px dashed var(--grey)}.fork>.paths li::after{left:7px;top:-19px;line-height:18px}.fork>.paths li.yes{padding:16px 18px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--blue)}.fork>.paths li.yes::before{left:26px;top:-46px;width:0;height:46px;border-top:0;border-left:4px solid var(--blue)}
+.fork>header,.fork>.think{max-width:720px}}
 </style>
 </head>
 <body>
@@ -106,18 +113,18 @@ footer { padding-top: 40px; color: var(--muted); font-size: 15px; }
 <main>
 <header class="read">
 <h1>How I designed Whim</h1>
-<p class="lede">Whim picks one thing for you to go out and do each day, and your AI agent sends it to you. Nine questions shaped how it works. For each one, this page shows the other ways it could have worked, what settled it, and what I gave up.</p>
+<p class="lede">Whim picks one thing for you to go out and do each day, and your AI agent sends it to you. Most of the design came down to nine questions. For each one I’ve put the other ways it could have worked, how I decided, and what I gave up.</p>
 <p class="by">Finlay Crasnier, December 2026. I made or approved each decision, and Claude did the research.</p>
 </header>
-<section><div class="read"><h2>How it works</h2><p>Whim has two halves that share one database. The slow half runs once a day: it reads public event pages and turns them into records. The fast half wakes up when your agent asks for a pick. It has 10 milliseconds of computing time to answer, so anything slow is done in advance.</p></div><div class="map">{{system}}</div></section>
-<section><div class="read"><h2>Four things that settled most arguments</h2></div><ul class="forces">{{forces}}</ul></section>
-<section><div class="read"><h2>One real pick</h2><p>This is a daily pick from 21 December 2026 in San Francisco. Exact rules come first, because they are cheap and remove most of the catalogue. Matters of degree, such as taste and price, go into a score. A model reads only the last few.</p></div>{{funnel}}
-<div class="read" style="margin-top:44px"><h3>How a score adds up</h3><p style="margin-top:6px">An example: a $40 show in San Francisco. The same show at $84 would score 0.19 and stay back.</p></div>{{score}}</section>
-<section><div class="read"><h2>The nine questions</h2><p>The solid line is what Whim does. The crosses are the other ways it could have worked, with what was wrong with each.</p></div><ol class="toc">{{toc}}</ol></section>
+<section><div class="read"><h2>How it works</h2><p>Whim has two halves that share one database. The slow half runs once a day, reading public event pages and turning them into records. The fast half wakes up when your agent asks for a pick; it only gets 10 milliseconds of computing time to answer, so anything slow is done in advance.</p></div><div class="map">{{system}}</div></section>
+<section><div class="read"><h2>Four things I kept coming back to</h2></div><ul class="forces">{{forces}}</ul></section>
+<section><div class="read"><h2>One real pick</h2><p>This is a real daily pick from 21 December 2026 in San Francisco. The exact rules go first, because they’re cheap and get rid of most of the catalogue. Anything that’s a matter of degree (taste, price) goes into a score, and a model only reads the last few.</p></div>{{funnel}}
+<div class="read" style="margin-top:44px"><h3>How a score adds up</h3><p style="margin-top:6px">Take a $40 show in San Francisco. It scores 0.56 and goes out, but the same show at $84 would score 0.19 and stay back.</p></div>{{score}}</section>
+<section><div class="read"><h2>The nine questions</h2><p>The yellow line leads to what Whim does. The crosses are the other ways it could have worked, and what was wrong with them.</p></div><ol class="toc">{{toc}}</ol></section>
 {{forks}}
-<section><div class="read"><h2>What broke, and what I changed</h2><p>Several rules exist only because the first version got something wrong.</p></div><table class="rows"><thead><tr><th>What happened</th><th>What changed</th><th></th></tr></thead><tbody>{{broke}}</tbody></table></section>
-<section><div class="read"><h2>What I’m still unsure about</h2><p>Whim has two users, and I have only tested it with Muse. These are the parts I expect to change, and what would make me change them.</p></div><table class="rows"><thead><tr><th>Part</th><th>Today</th><th>I’ll revisit it when</th><th></th></tr></thead><tbody>{{unsure}}</tbody></table></section>
-<section id="log"><div class="read"><h2>All {{count}} decisions</h2><p>The full record, with the reason, the alternative, the cost and the source of each number. You can also read it <a href="https://github.com/finlaycrasnier/whim/blob/main/ARCHITECTURE.md">on one page</a>.</p></div><div class="log">{{panels}}</div></section>
+<section><div class="read"><h2>What broke, and what I changed</h2><p>A few of the rules are only there because something went wrong the first time.</p></div><table class="rows"><thead><tr><th>What happened</th><th>What changed</th><th></th></tr></thead><tbody>{{broke}}</tbody></table></section>
+<section><div class="read"><h2>What I’m still unsure about</h2><p>Whim has two users and I’ve only tested it with Muse, so I expect some of this to change. These are the parts I’d look at first.</p></div><table class="rows"><thead><tr><th>Part</th><th>Today</th><th>I’ll revisit it when</th><th></th></tr></thead><tbody>{{unsure}}</tbody></table></section>
+<section id="log"><div class="read"><h2>All {{count}} decisions</h2><p>Everything else, with the reasons, the costs and where the numbers came from. You can also read it <a href="https://github.com/finlaycrasnier/whim/blob/main/ARCHITECTURE.md">on one page</a>.</p></div><div class="log">{{panels}}</div></section>
 <footer><a href="https://finlaycrasnier.com/whim">Try Whim</a> · <a href="https://github.com/finlaycrasnier/whim">Read the code</a></footer>
 </main>
 <script>
