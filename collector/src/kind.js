@@ -29,12 +29,13 @@ const SKIP_RULES = [
 
 // An age range with an age word next to it: "age 3-5", "ages 5-11", "aged 7 to 9", "7-9yrs", "13-16 year olds". A range
 // with no age word is a time, a date or a distance. "5-10 years of jazz", "aged 12-16 months" and "malts aged 10-15
-// years" are lengths of time.
-const AGED_THINGS = String.raw`whisk(?:e)?ys?|malts?|scotch|bourbon|rums?|brandy|cognac|ports?|wines?|cheeses?|beef|steaks?|hams?`;
+// years" are lengths of time: a range of months, weeks, days or hours is never an age, and "aged" right after a food or
+// drink is how long it was kept.
+const AGED_THINGS = String.raw`\b(?:whisk(?:e)?ys?|malts?|scotch|bourbon|rums?|brandy|cognac|ports?|wines?|cheeses?|beef|steaks?|hams?|barrel|cask|oak|beers?|tequilas?|añejos?|mezcal|gin|sake|sherry)\s+`;
 const AGE_RANGES = [
-  /\bage[sd]?:?\s*(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})(?!\d|[.:/]\d|\s*[ap]\.?m\b|\s*(?:months?|weeks?|days?|hours?)\b|\s*years?\b(?!\s*old|\s+of\s+age\b))/gi,
+  new RegExp(String.raw`(?<!${AGED_THINGS})\bage[sd]?:?\s*(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})(?!\d|[.:/]\d|\s*[ap]\.?m\b|\s*(?:months?|weeks?|days?|hours?)\b)`, 'gi'),
   /(?<![\d.:/])(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*(?:y\/o|(?:yrs?|years?)[\s-]*olds?|yrs(?!\s+of\s+(?!age\b)))(?![a-z])/gi,
-  new RegExp(String.raw`(?<![\d.:/])(?<!\b(?:${AGED_THINGS})\b.*\baged\s*)(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*years(?!\s+of\s+(?!age\b))(?![a-z])`, 'gi'),
+  new RegExp(String.raw`(?<![\d.:/])(?<!${AGED_THINGS}aged\s*)(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*years(?!\s+of\s+(?!age\b))(?![a-z])`, 'gi'),
 ];
 
 // True when a range's upper age is under 18. "12-4" is a time, so the lower number must be the smaller.
