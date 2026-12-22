@@ -1,6 +1,6 @@
 // The usual spend: the city's value, raised by the prices of the activities the person said yes to
 // (src/learning/spend.js). Each test stores past picks and yeses, then reads what a pick applied. San Francisco
-// starts at $28, Watford at £15 and London at £20.
+// starts at $28, Watford at £18 and London at £17.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mcpDeps } from '../../src/index.js';

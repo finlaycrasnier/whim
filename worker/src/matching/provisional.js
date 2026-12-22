@@ -135,11 +135,12 @@ export const FAR_MARK_STEP = 1;
 // tell picks made under one set of values from picks made under the next.
 // The names are shared with TASTE_SCORE_VALUES_VERSION, so a new set takes a name neither has used.
 // p2: the same-kind step (SAME_KIND_MARK_STEP). p5: the usual spend follows the person's yeses (learning/spend.js).
-export const SCORE_VALUES_VERSION = 'p5';
+// p7: measured starting spends for Watford and London.
+export const SCORE_VALUES_VERSION = 'p7';
 
 // PROVISIONAL. The starting usual spend per city, in the minor unit of its currency (cents, pence), from each city's
 // usualSpend in src/cities.js. San Francisco: the median paid price in the catalogue, measured on 11 December 2026
-// ($28.52). Watford and London: first guesses until they are measured the same way. A city with no value gets a price factor of 1.
+// ($28.52). Watford and London: the same median, measured on 22 December 2026 (£18.00 and £17.00). A city with no value gets a price factor of 1.
 // The names say cents for every currency, and so do the score_parts fields they fill.
 export const USUAL_SPEND_CENTS = Object.freeze(Object.fromEntries(Object.values(CITIES).map((c) => [c.key, c.usualSpend])));
 
@@ -180,7 +181,8 @@ export const GO_BIG_FULL_DAYS = 14;
 // The name of the taste score's set of values. Each request that ran it stores this, and taste_numbers stores the
 // version its person vector was built with, so a change of a weight below makes every person vector build again.
 // p4: the same-kind term (SAME_KIND_MARK_STEP). p6: the usual spend follows the person's yeses (learning/spend.js).
-export const TASTE_SCORE_VALUES_VERSION = 'p6';
+// p8: measured starting spends for Watford and London.
+export const TASTE_SCORE_VALUES_VERSION = 'p8';
 
 // Design: starting appeal = (sentiment mark − 3) × 0.25. A record with no mark counts as NEUTRAL_MARK.
 export const APPEAL_PER_MARK = 0.25;

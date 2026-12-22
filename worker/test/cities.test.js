@@ -110,7 +110,7 @@ describe('the city of a request', { skip }, () => {
     assert.equal(line(out, 'When'), `Thu 10 Dec 2026, between ${arrive} and ${new Date(Date.parse('2026-12-11T02:00:00Z') - travel * 60_000).toISOString().slice(11, 16)}`);
     assert.deepEqual([lastRequest(env).time_zone, lastRequest(env).local_day], ['Europe/London', '2026-12-10']);
     const view = env.LOG.entries().filter((e) => e.kind === 'view').at(-1).data;
-    assert.equal(view.scoreParts.usual_spend_cents, 1500);
+    assert.equal(view.scoreParts.usual_spend_cents, 1800);
   });
 
   test('a time zone alone never places a person: Europe/London with no home gives home area needed', async () => {
