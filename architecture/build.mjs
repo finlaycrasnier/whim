@@ -1,8 +1,11 @@
-// Builds architecture/index.html, the interactive map, from ARCHITECTURE.md. Run: node architecture/build.mjs
-// The map holds no text of its own except the box labels below, so the two cannot disagree.
+// Builds architecture/index.html, the page "How I designed Whim". Run: node architecture/build.mjs
+// story.mjs holds the words of the main part, figures.mjs the drawings, and ARCHITECTURE.md the full list of decisions at the end.
+// The build stops when a number or a decision that the story names is no longer in ARCHITECTURE.md, so the two cannot disagree.
 // With a second path it also writes the page there, for the copy on finlaycrasnier.com.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { BROKE, FACTS, FORCES, FORKS, PICK, UNSURE } from './story.mjs';
+import { figure, funnel, score, system } from './figures.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const REPO = 'https://github.com/finlaycrasnier/whim/blob/main/';
@@ -60,56 +63,7 @@ export function inline(text) {
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => `<a href="${/^https?:/.test(url) ? url : REPO + url}">${label}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\((\d+\.\d+a?)\)/g, '(<a href="#d$1">$1</a>)');
-}
-
-// ---- The map ----
-
-// x, y, width, height, label, small label, section number (none for the parts outside Whim)
-const BOXES = [
-  [20, 60, 170, 64, 'Public event pages', 'venues, feeds, listings', null],
-  [20, 180, 170, 64, 'Collecting', 'finds and checks facts', '5'],
-  [20, 300, 170, 64, 'Embedding', 'turns text into vectors', '6'],
-  [265, 180, 170, 64, 'Storage', 'activities and history', '4'],
-  [265, 300, 170, 64, 'Matching', 'picks one, or none', '7'],
-  [265, 420, 170, 64, 'Learning', 'rebuilds taste', '10'],
-  [510, 180, 170, 64, 'Person data', 'likes, limits, setup', '8'],
-  [510, 300, 170, 64, 'Cards', 'the picture in the chat', '9'],
-  [510, 420, 170, 64, 'Connector', 'answers the agent', '2'],
-  [755, 420, 170, 64, 'AI agent', 'Muse in WhatsApp', null],
-  [755, 300, 170, 64, 'You', 'one pick a day', null],
-];
-// path, label, label x, label y
-const ARROWS = [
-  ['M105 124V178', 'pages', 113, 156],
-  ['M105 244V298', 'text', 113, 276],
-  ['M190 212H263', 'records', 227, 204],
-  ['M190 332H228V230H263', 'vectors', 233, 268],
-  ['M320 244V298', 'activities', 328, 268],
-  ['M510 212H474V272H410V298', 'limits', 481, 264],
-  ['M350 420V366', 'taste', 358, 398],
-  ['M435 332H508', 'pick', 472, 324],
-  ['M595 364V418', 'card', 603, 396],
-  ['M510 452H437', 'replies', 473, 444],
-  ['M680 442H753', 'pick', 716, 434],
-  ['M755 464H682', 'free time', 718, 482],
-  ['M840 420V366', 'chat', 848, 398],
-];
-const EVERYWHERE = ['1', '3', '11', '12', '13'];
-
-function svg(sections) {
-  const name = (n) => sections.find((s) => s.n === n).title;
-  const arrows = ARROWS.map(([d, label, x, y]) => {
-    const middle = /H\d+$/.test(d) && !/V/.test(d);
-    return `<path class="arrow" d="${d}" marker-end="url(#tip)"/><text class="flow" x="${x}" y="${y}"${middle ? ' text-anchor="middle"' : ''}>${label}</text>`;
-  });
-  const boxes = BOXES.map(([x, y, w, h, label, small, n]) => {
-    const inner = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/><text class="name" x="${x + w / 2}" y="${y + 28}">${label}</text><text class="small" x="${x + w / 2}" y="${y + 47}">${small}</text>`;
-    return n
-      ? `<a class="box" href="#s${n}" data-section="${n}" aria-label="${esc(label)}: open ${esc(name(n))}">${inner}</a>`
-      : `<g class="box outside">${inner}</g>`;
-  });
-  return `<svg viewBox="0 45 945 455" role="group" aria-label="How the parts of Whim connect"><defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9z"/></marker></defs>${arrows.join('')}${boxes.join('')}</svg>`;
+    .replace(/\(([1-9]\d*\.\d+a?)\)/g, '(<a href="#d$1">$1</a>)');
 }
 
 // A decision with no mark is running today, so only the others get a label.
@@ -127,17 +81,45 @@ function decision(i) {
   return `<details class="decision" id="d${i.n}"><summary><span class="num">${i.n}</span><span class="title">${inline(i.title)}</span>${i.state ? `<span class="state ${STATE_CLASS[i.state]}">${i.state}</span>` : ''}</summary><div class="text">${i.body.map(part).join('')}${row('Where the numbers come from', i.numbers)}${row('Alternative', i.alternative)}${row('Cost', i.cost)}${row('Gap', i.gap)}</div></details>`;
 }
 
-export function page(sections) {
-  const panels = sections.map((s) => `<section class="panel" id="s${s.n}" tabindex="-1"><h2>${s.title}</h2><p class="intro">${inline(s.intro)}</p>${s.items.map(decision).join('')}</section>`);
-  const chips = EVERYWHERE.map((n) => `<a class="chip" href="#s${n}" data-section="${n}">${sections.find((s) => s.n === n).title}</a>`);
-  return readFileSync(here('./template.html'), 'utf8')
-    .replace('{{map}}', () => svg(sections))
-    .replace('{{chips}}', () => chips.join(''))
-    .replace('{{panels}}', () => panels.join('\n'));
+// ---- The story ----
+
+function check(sections, markdown) {
+  for (const f of FACTS) if (!markdown.includes(f)) throw new Error(`the story uses "${f}", and ARCHITECTURE.md no longer has it`);
+  const known = new Set(sections.flatMap((s) => s.items.map((i) => i.n)));
+  for (const r of [...FORKS.flatMap((f) => f.refs), ...BROKE.map((b) => b[2]), ...UNSURE.map((u) => u[3])]) if (!known.has(r)) throw new Error(`the story names decision ${r}, which does not exist`);
+  const out = PICK.slice(1, 4).reduce((sum, p) => sum + Number(p[2].match(/^[\d,]+/)[0].replace(',', '')), 0);
+  if (out + PICK[3][0] !== PICK[0][0]) throw new Error('the counts of the real pick do not add up');
+}
+const ref = (r) => `<a href="#d${r}">${r}</a>`;
+const pip = (k) => `<span class="pip f-${k}" aria-hidden="true"></span>`;
+function fork(f) {
+  const paths = f.options.map(([kind, name, why]) => `<li class="${kind}"><b>${name}${kind === 'tried' ? '<span class="tag">tried first</span>' : ''}</b>${why}</li>`);
+  return `<section class="fork k-${f.forces[0]}" id="${f.id}"><header class="read"><h2>${f.q}</h2><p class="why">${f.forces.map((k) => `<span>${pip(k)}${FORCES[k][0]}</span>`).join('')}</p></header><ul class="paths read">${paths.join('')}</ul><div class="think read">${f.think.map((p) => `<p>${p}</p>`).join('')}</div>${figure(f.fig)}<p class="cost read"><b>What it cost.</b> ${f.cost} <span class="refs">Details: ${f.refs.map(ref).join(', ')}</span></p></section>`;
+}
+const table = (rows, heads) => rows.map((r) => `<tr>${r.map((c, i) => (i === r.length - 1 ? `<td data-l="Details">${ref(c)}</td>` : `<td data-l="${heads[i]}">${i === 0 && r.length > 3 ? `<b>${c}</b>` : c}</td>`)).join('')}</tr>`).join('');
+const image = (name) => `data:image/jpeg;base64,${readFileSync(here(name)).toString('base64')}`;
+
+export function page(markdown) {
+  const sections = parse(markdown);
+  check(sections, markdown);
+  const fill = {
+    system: system(), funnel: funnel(), score: score(),
+    forces: Object.entries(FORCES).map(([k, [name, text]]) => `<li><h3>${pip(k)}${name}</h3><p>${text}</p></li>`).join(''),
+    toc: FORKS.map((f) => `<li><a href="#${f.id}">${f.short}</a></li>`).join(''),
+    forks: FORKS.map(fork).join('\n'),
+    broke: table(BROKE, ['What happened', 'What changed']),
+    unsure: table(UNSURE, ['Part', 'Today', 'I’ll revisit it when']),
+    count: String(sections.reduce((sum, s) => sum + s.items.length, 0)),
+    panels: sections.map((s) => `<details id="s${s.n}"><summary><span class="title">${s.title}</span><span class="count">${s.items.length}</span></summary><p class="intro">${inline(s.intro)}</p>${s.items.map(decision).join('')}</details>`).join('\n'),
+    island: image('./island.jpg'), setup: image('./setup.jpg'),
+  };
+  // Two passes, because the figures hold a picture of their own.
+  const put = (html) => html.replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]);
+  return put(put(readFileSync(here('./template.html'), 'utf8')));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const html = page(parse(readFileSync(here('../ARCHITECTURE.md'), 'utf8')));
+  const html = page(readFileSync(here('../ARCHITECTURE.md'), 'utf8'));
   for (const out of [here('./index.html'), ...process.argv.slice(2)]) {
     writeFileSync(out, html);
     console.log(`wrote ${out}`);

@@ -40,7 +40,7 @@ Then approve Whim and sign in with Google. The agent runs a short setup and send
 
 ## Architecture
 
-**[Explore the interactive map](https://finlaycrasnier.com/whim-architecture)** to see how the parts connect, or **[read the full breakdown](ARCHITECTURE.md)** for every decision, its alternatives and its cost.
+**[See how I designed Whim](https://finlaycrasnier.com/whim-architecture)** for the nine main decisions, with drawings, or **[read the full breakdown](ARCHITECTURE.md)** for every decision, its alternatives and its cost.
 
 The hardest problems:
 

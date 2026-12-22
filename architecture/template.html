@@ -4,95 +4,140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="An interactive map of how Whim picks one activity a day.">
-<title>Whim architecture map</title>
-<!-- Built by architecture/build.mjs in the Whim repository from ARCHITECTURE.md. Edit those, not this page. -->
+<meta name="description" content="How Whim picks one activity a day, and the thinking behind its architecture.">
+<title>How I designed Whim</title>
+<!-- Built by architecture/build.mjs in the Whim repository from story.mjs, figures.mjs and ARCHITECTURE.md. Edit those, not this page. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232A8CFF'/%3E%3Cpath d='M17 4.5 8.5 12l8 .8z' fill='%23FF6B5E'/%3E%3Cpath d='M17 4.5 24.5 13l-8-.2z' fill='%23FFD23F'/%3E%3Cpath d='M24.5 13 15 23l1.5-10.2z' fill='%23FF8AD4'/%3E%3Cpath d='M8.5 12 15 23l1.5-10.2z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme: light dark; --bg: #eaf4ff; --surface: #fff; --soft: #f3f8ff; --ink: #16304d; --muted: #4a6178; --line: #cfe0f3; --accent: #0f6ad1; --on: #dcebff;
-  --part: #7a5200; --part-bg: #fff0c9; --plan: #52647a; --plan-bg: #e4ecf5; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0c1b2e; --surface: #14283f; --soft: #1a3250; --ink: #eaf4ff; --muted: #a8bdd3; --line: #2a4a6c; --accent: #7dbbff; --on: #1d4470;
-  --part: #ffd27a; --part-bg: #4a3608; --plan: #a8bdd3; --plan-bg: #22364d; } }
+:root { color-scheme: dark; --bg: #0c2036; --wash: #143150; --ink: #f1f5f8; --muted: #a9bed1; --line: #2c4c6d; --blue: #ffd45c; --blue-bg: #28557f; --sand: #264767; --sand-ink: #dbe9f5; --rose: #5b2f38; --rose-ink: #ff9d92; --leaf: #1e4c4c; --leaf-ink: #a5ead8; --grey: #4d6d8e; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.55 "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif; }
-header, main { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-header { padding-top: 32px; }
-h1 { font-size: 32px; line-height: 1.2; font-weight: 800; margin: 0 0 6px; }
-header p { margin: 0; color: var(--muted); max-width: 62ch; }
-a { color: var(--accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.map { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin: 20px 0 0; padding: 8px 14px 14px; }
-.scroll { overflow-x: auto; }
-svg { display: block; width: 100%; min-width: 700px; height: auto; }
-.box rect { fill: var(--soft); stroke: var(--accent); stroke-width: 1.5; }
-.box text { text-anchor: middle; }
-.box .name { font-size: 16px; font-weight: 800; fill: var(--ink); }
-.box .small { font-size: 12.5px; fill: var(--muted); }
-a.box { cursor: pointer; text-decoration: none; }
-a.box:hover rect, a.box[aria-current] rect { fill: var(--on); stroke-width: 3; }
-.outside rect { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; }
-.arrow { fill: none; stroke: var(--muted); stroke-width: 1.4; }
-marker path { fill: var(--muted); }
-.flow { font-size: 12.5px; fill: var(--muted); }
-.everywhere { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 14px; }
-.chip { color: var(--ink); text-decoration: none; font-weight: 800; background: var(--soft); border: 1.5px solid var(--accent); border-radius: 99px; padding: 4px 13px; }
-.chip:hover, .chip[aria-current] { background: var(--on); }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin: 16px 0 0; padding: 20px 20px 8px; scroll-margin-top: 12px; }
-.panel:focus { outline: none; }
-.js .panel:not(.open) { display: none; }
-h2 { font-size: 24px; line-height: 1.25; font-weight: 800; margin: 0; }
-.intro { margin: 4px 0 14px; color: var(--muted); }
-.decision { border-top: 1px solid var(--line); }
-summary { display: flex; gap: 12px; align-items: baseline; padding: 12px 0; cursor: pointer; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary:hover .title { color: var(--accent); }
-.num { color: var(--muted); font-size: 14px; min-width: 38px; }
-.title { font-weight: 800; flex: 1; }
-.state { font-size: 12.5px; font-weight: 800; border-radius: 99px; padding: 1px 10px; white-space: nowrap; }
-.part { color: var(--part); background: var(--part-bg); } .planned { color: var(--plan); background: var(--plan-bg); }
-.text { padding: 0 0 14px 50px; max-width: 74ch; }
-.text p { margin: 0 0 10px; }
-.text pre { margin: 0 0 12px; padding: 10px 14px; background: var(--soft); border-radius: 10px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
-.text table { border-collapse: collapse; margin: 0 0 12px; font-size: 14.5px; }
-.text th, .text td { text-align: left; vertical-align: top; padding: 5px 18px 5px 0; border-bottom: 1px solid var(--line); }
-.label { display: inline-block; margin-right: 4px; }
-code { font-size: .9em; background: var(--soft); border-radius: 5px; padding: 0 4px; }
-footer { color: var(--muted); font-size: 14px; padding: 24px 0 48px; }
-@media (max-width: 600px) { .text { padding-left: 0; } .num { min-width: 30px; } h1 { font-size: 27px; } .panel { padding: 16px 14px 4px; } }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.62 "Figtree", system-ui, sans-serif; }
+a { color: var(--blue); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+.hero { display: block; width: 100%; height: clamp(200px, 38vw, 460px); object-fit: cover; object-position: 50% 62%; }
+main { max-width: 920px; margin: 0 auto; padding: 0 20px 72px; }
+.read { max-width: 660px; }
+h1 { font-size: clamp(34px, 6vw, 54px); line-height: 1.1; font-weight: 800; letter-spacing: -.015em; margin: 40px 0 16px; }
+h2 { font-size: clamp(25px, 3.8vw, 34px); line-height: 1.2; font-weight: 800; letter-spacing: -.01em; margin: 0 0 12px; text-wrap: balance; }
+h3 { font-size: 20px; line-height: 1.3; font-weight: 800; margin: 0; }
+h4 { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+p { margin: 0 0 16px; }
+.lede { font-size: clamp(18px, 2.4vw, 21px); line-height: 1.55; }
+.by { color: var(--muted); font-size: 15px; }
+section { padding-top: 72px; }
+/* drawings */
+.tall { display: none; } .draw.small { max-width: 640px; }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: var(--ink); font-size: 15px; font-weight: 500; }
+svg .name { font-size: 18px; font-weight: 800; } svg .small, svg .flow { font-size: 14px; fill: var(--muted); } svg .zt { font-size: 16px; font-weight: 800; } svg .mark { font-weight: 800; }
+.zone.slow { fill: var(--sand); opacity: .55; } .zone.fast { fill: var(--wash); }
+.node rect, .db path { fill: var(--bg); stroke: var(--blue); stroke-width: 2; } .db .lid { fill: none; } .node.out rect { stroke: var(--muted); stroke-dasharray: 5 5; } .node.soft rect { fill: var(--blue-bg); }
+.arrow { fill: none; stroke: var(--ink); stroke-width: 1.8; } marker path { fill: var(--ink); }
+.axis { stroke: var(--line); stroke-width: 2; } .tick { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 4; } .tick.strong { stroke: var(--blue); stroke-width: 3; stroke-dasharray: none; }
+.span.ok { fill: var(--blue-bg); } .span.warn { fill: var(--sand); } .span.warn2 { fill: var(--rose); } svg .inbar { font-size: 14px; font-weight: 700; }
+.dot.go { fill: var(--blue); } .dot.stay { fill: var(--grey); } .ring { fill: none; stroke: var(--rose-ink); stroke-width: 2.5; } .barline { stroke: var(--ink); stroke-width: 2.5; } .line { fill: none; stroke: var(--blue); stroke-width: 3; } .area { fill: var(--blue-bg); opacity: .6; }
+.map { margin: 28px 0 0; }
+/* the four forces */
+.forces { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 40px; margin: 24px 0 0; padding: 0; list-style: none; }
+.forces p { margin: 4px 0 0; color: var(--muted); }
+.forces h3 { display: flex; align-items: center; gap: 10px; }
+.pip { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+.f-trust { --c: #ff6b5e; } .f-quiet { --c: #ffc531; } .f-voice { --c: #2a8cff; } .f-free { --c: #2fae62; }
+/* one real pick */
+.funnel { list-style: none; margin: 24px 0 0; padding: 0; }
+.funnel li { display: grid; grid-template-columns: minmax(80px, 280px) 70px 1fr; gap: 18px; align-items: center; padding: 9px 0; }
+.fw { display: flex; justify-content: center; } .fw i { display: block; height: 34px; border-radius: 8px; background: var(--blue-bg); } .funnel b { font-size: 20px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.funnel em { display: block; font-style: normal; font-size: 15px; line-height: 1.45; color: var(--muted); } .funnel .last i { background: var(--blue); } .funnel .last .ft { font-weight: 800; } .funnel .last em { font-weight: 500; }
+.sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0 0; }
+.step { background: var(--wash); border-radius: 14px; padding: 14px; } .step span { display: block; font-size: 14px; font-weight: 700; } .step b { display: block; font-size: 24px; font-weight: 800; line-height: 1.4; } .step em { display: block; font-style: normal; font-size: 13.5px; line-height: 1.4; color: var(--muted); } .step.on { background: var(--blue-bg); }
+/* a fork: the ways I could go, and the one I took */
+.toc { columns: 2; column-gap: 40px; margin: 20px 0 0; padding: 0; list-style: none; } .toc li { break-inside: avoid; padding: 5px 0; } .toc a { text-decoration: none; font-weight: 700; } .toc a:hover { text-decoration: underline; }
+.fork { padding-top: 88px; scroll-margin-top: -40px; }
+.why { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 14px; font-size: 15px; color: var(--muted); } .why span { display: inline-flex; align-items: center; gap: 7px; } .why .pip { width: 11px; height: 11px; }
+.paths { list-style: none; margin: 22px 0 28px; padding: 0 0 0 52px; position: relative; }
+.paths::before { content: ""; position: absolute; left: 13px; top: -8px; bottom: 44px; width: 4px; border-radius: 2px; background: var(--blue); }
+.paths li { position: relative; padding: 0 0 20px; color: var(--muted); }
+.paths li::before { content: ""; position: absolute; left: -35px; top: 12px; width: 18px; border-top: 3px dashed var(--grey); }
+.paths li::after { content: "✕"; position: absolute; left: -16px; top: 0; font-weight: 800; font-size: 14px; line-height: 26px; color: var(--rose-ink); background: var(--bg); padding: 0 1px; }
+.paths b { display: block; color: var(--ink); font-size: 17px; } .paths .tag { font-size: 13px; font-weight: 700; color: var(--sand-ink); background: var(--sand); border-radius: 99px; padding: 1px 9px; margin-left: 8px; white-space: nowrap; }
+.paths li.yes { box-shadow: inset 0 0 0 2px var(--blue); background: var(--blue-bg); color: var(--ink); border-radius: 16px; padding: 16px 18px; } .paths li.yes b { font-size: 19px; line-height: 1.35; font-weight: 800; }
+.paths li.yes::before { left: -37px; top: 28px; width: 37px; border-top: 4px solid var(--blue); } .paths li.yes::after { content: none; }
+.fig { margin: 28px 0; } figcaption { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 660px; }
+.cost { border-top: 1px solid var(--line); padding-top: 14px; margin: 0; font-size: 16px; } .cost .refs { white-space: nowrap; font-size: 14.5px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; } .two.pic { grid-template-columns: minmax(0, 300px) 1fr; gap: 32px; align-items: start; } .two img { width: 100%; height: auto; border-radius: 16px; }
+.card { background: var(--wash); border-radius: 16px; padding: 18px 20px; } .card.on { background: var(--blue-bg); } .card > ul { margin: 0; padding-left: 20px; }
+.seq .heads { display: flex; justify-content: space-between; font-size: 14px; } .seq ul { list-style: none; margin: 0; padding: 8px 10px; border-inline: 2px solid var(--grey); } .seq li { padding: 5px 0; font-size: 14.5px; line-height: 1.35; display: flex; } .seq li span { background: var(--bg); border-radius: 10px; padding: 5px 11px; max-width: 82%; } .seq li.l { justify-content: flex-end; } .seq li.r span::after { content: " →"; } .seq li.l span::before { content: "← "; } .end { margin: 12px 0 0; font-weight: 800; }
+.bars { display: grid; gap: 8px; margin: 0 0 20px; } .bar { display: grid; grid-template-columns: minmax(110px, 38%) 1fr 62px; gap: 12px; align-items: center; font-size: 15px; line-height: 1.3; } .bt { height: 20px; background: var(--wash); border-radius: 6px; overflow: hidden; } .bt i { display: block; height: 100%; background: var(--grey); border-radius: 6px; } .bar.on i { background: var(--blue); } .bar.on .bl { font-weight: 800; } .bar b { font-weight: 800; font-variant-numeric: tabular-nums; } .src { font-size: 14px; margin: 0; }
+.fbox { background: var(--wash); border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 15.5px; line-height: 1.35; text-align: center; } .fbox.on { background: var(--blue-bg); } .fbox.good { background: var(--leaf); color: var(--leaf-ink); } .fbox.bad { background: var(--rose); color: var(--rose-ink); }
+.flow3 > .fbox { max-width: 200px; margin: 0 auto; } .fsplit { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px; } .fcol { display: flex; flex-direction: column; } .fcol > i { font-style: normal; font-size: 14.5px; line-height: 1.35; color: var(--muted); text-align: center; padding: 12px 0 6px; } .fcol > i::after { content: "↓"; display: block; color: var(--ink); } .fpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fan { display: grid; grid-template-columns: 200px 1fr; gap: 44px; align-items: center; margin-bottom: 28px; } .hub { background: var(--blue-bg); border-radius: 20px; padding: 26px 18px; text-align: center; line-height: 1.35; } .hub b { display: block; font-size: 38px; font-weight: 800; line-height: 1.2; }
+.fan ul { list-style: none; margin: 0; padding: 0; border-left: 4px solid var(--blue); } .fan li { position: relative; padding: 7px 0 7px 32px; line-height: 1.35; } .fan li::before { content: ""; position: absolute; left: 0; top: 18px; width: 22px; border-top: 3px solid var(--blue); } .fan li b { display: block; } .fan li span { color: var(--muted); font-size: 15px; }
+/* tables */
+.rows { width: 100%; border-collapse: collapse; margin: 20px 0 0; font-size: 16px; line-height: 1.5; } .rows th { text-align: left; font-size: 14.5px; padding: 0 20px 8px 0; color: var(--muted); font-weight: 700; } .rows td { vertical-align: top; padding: 14px 20px 14px 0; border-top: 1px solid var(--line); } .rows td:last-child, .rows th:last-child { padding-right: 0; }
+/* every decision */
+.log > details { border-top: 1px solid var(--line); } .log > details:last-child { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; display: flex; gap: 12px; align-items: baseline; padding: 14px 0; } summary::-webkit-details-marker { display: none; } summary:hover .title { color: var(--blue); }
+.log > details > summary { font-weight: 800; font-size: 18px; } .log > details > summary::after { content: "+"; color: var(--blue); font-size: 22px; line-height: 1; } .log > details[open] > summary::after { content: "–"; }
+.title { flex: 1; } .count { color: var(--muted); font-size: 14.5px; font-weight: 500; }
+.decision { margin-left: 4px; } .decision summary { padding: 8px 0; } .num { color: var(--muted); font-size: 14px; min-width: 42px; } .decision .title { font-weight: 700; }
+.state { font-size: 13px; font-weight: 700; border-radius: 99px; padding: 1px 10px; white-space: nowrap; color: var(--sand-ink); background: var(--sand); } .state.planned { color: var(--muted); background: var(--wash); }
+.text { padding: 0 0 12px 54px; max-width: 74ch; font-size: 16px; line-height: 1.6; } .text p { margin: 0 0 10px; } .text pre { margin: 0 0 12px; padding: 10px 14px; background: var(--wash); border-radius: 10px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; } .text .scroll { overflow-x: auto; } .text table { border-collapse: collapse; margin: 0 0 12px; font-size: 14.5px; } .text th, .text td { text-align: left; vertical-align: top; padding: 5px 18px 5px 0; border-bottom: 1px solid var(--line); }
+.intro { color: var(--muted); } code { font-size: .9em; background: var(--wash); border-radius: 5px; padding: 0 4px; }
+footer { padding-top: 40px; color: var(--muted); font-size: 15px; }
+@media (max-width: 720px) {
+  .wide { display: none; } .tall { display: block; max-width: 420px; } .draw.small svg text { font-size: 22px; }
+  section { padding-top: 56px; } .fork { padding-top: 64px; }
+  .forces, .two, .two.pic, .fsplit, .fan { grid-template-columns: 1fr; } .toc { columns: 1; } .sum { grid-template-columns: 1fr 1fr; } .two.pic img { max-width: 280px; } .fan { gap: 0; } .hub { padding: 16px; } .fan ul { margin-left: 24px; padding-top: 12px; }
+  .funnel li { grid-template-columns: 68px 58px 1fr; gap: 12px; align-items: start; } .fw i { height: 26px; } .funnel b { font-size: 18px; }
+  .bar { grid-template-columns: 1fr 58px; gap: 3px 12px; } .bl { grid-column: 1 / -1; }
+  .rows, .rows tbody, .rows tr, .rows td { display: block; } .rows thead { display: none; } .rows tr { border-top: 1px solid var(--line); padding: 14px 0; } .rows td { border: 0; padding: 0 0 6px; } .rows td::before { content: attr(data-l); display: block; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .text { padding-left: 0; } .cost .refs { white-space: normal; }
+}
+/* the night chart: the choices branch across the page on a wide screen, and down it on a phone */
+.hero{filter:brightness(.5) saturate(.75) hue-rotate(8deg);height:clamp(240px,34vw,420px);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+main{max-width:1080px}h1,h2,h3,h4{font-family:"Bricolage Grotesque",sans-serif;font-weight:700}h1{font-size:clamp(40px,7vw,70px);margin-top:-40px;position:relative}h2{font-size:clamp(28px,4vw,42px)}a{color:var(--blue)}
+.card,.step,.fbox,.hub,.two img{border-radius:6px}.zone.slow,.zone.fast{fill:var(--wash);opacity:1}.node rect,.db path{fill:var(--bg)}.node.soft rect{fill:var(--blue-bg)}.bar.on i,.funnel .last i{background:var(--blue)}
+.fork{border-top:1px solid var(--line);margin-top:88px;padding-top:56px;scroll-margin-top:0}
+@media(min-width:820px){.fork>.paths{max-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px;padding:46px 0 0;margin:30px 0 34px}.fork>.paths::before{left:0;right:0;top:0;bottom:auto;width:auto;height:3px;border-radius:0}
+.fork>.paths li{padding:0 6px 0 0;font-size:16px;line-height:1.5}.fork>.paths li::before{left:14px;top:-44px;width:0;height:30px;border-top:0;border-left:2px dashed var(--grey)}.fork>.paths li::after{left:7px;top:-19px;line-height:18px}.fork>.paths li.yes{padding:16px 18px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--blue)}.fork>.paths li.yes::before{left:26px;top:-46px;width:0;height:46px;border-top:0;border-left:4px solid var(--blue)}
+.fork>header,.fork>.think{max-width:720px}}
 </style>
 </head>
 <body>
-<header>
-<h1>How Whim picks one activity a day</h1>
-<p>Select a box to see the decisions behind that part, and select a decision to see the reason and what it cost. The dashed boxes sit outside Whim.</p>
-</header>
+<img class="hero" src="{{island}}" width="2000" height="786" alt="Whim’s island: a lighthouse on a green hill, palm trees, people on the beach and boats in a turquoise bay.">
 <main>
-<div class="map">
-<div class="scroll">{{map}}</div>
-<nav class="everywhere" aria-label="Decisions that apply to every part"><span>Across every part:</span>{{chips}}</nav>
-</div>
-{{panels}}
-<footer>You can also read <a href="https://github.com/finlaycrasnier/whim/blob/main/ARCHITECTURE.md">every decision on one page</a> or go to <a href="https://github.com/finlaycrasnier/whim">the code</a>.</footer>
+<header class="read">
+<h1>How I designed Whim</h1>
+<p class="lede">Whim picks one thing for you to go out and do each day, and your AI agent sends it to you. Most of the design came down to nine questions. For each one I’ve put the other ways it could have worked, how I decided, and what I gave up.</p>
+<p class="by">Finlay Crasnier, December 2026. I made or approved each decision, and Claude did the research.</p>
+</header>
+<section><div class="read"><h2>How it works</h2><p>Whim has two halves that share one database. The slow half runs once a day, reading public event pages and turning them into records. The fast half wakes up when your agent asks for a pick; it only gets 10 milliseconds of computing time to answer, so anything slow is done in advance.</p></div><div class="map">{{system}}</div></section>
+<section><div class="read"><h2>Four things I kept coming back to</h2></div><ul class="forces">{{forces}}</ul></section>
+<section><div class="read"><h2>One real pick</h2><p>This is a real daily pick from 21 December 2026 in San Francisco. The exact rules go first, because they’re cheap and get rid of most of the catalogue. Anything that’s a matter of degree (taste, price) goes into a score, and a model only reads the last few.</p></div>{{funnel}}
+<div class="read" style="margin-top:44px"><h3>How a score adds up</h3><p style="margin-top:6px">Take a $40 show in San Francisco. It scores 0.56 and goes out, but the same show at $84 would score 0.19 and stay back.</p></div>{{score}}</section>
+<section><div class="read"><h2>The nine questions</h2><p>The yellow line leads to what Whim does. The crosses are the other ways it could have worked, and what was wrong with them.</p></div><ol class="toc">{{toc}}</ol></section>
+{{forks}}
+<section><div class="read"><h2>What broke, and what I changed</h2><p>A few of the rules are only there because something went wrong the first time.</p></div><table class="rows"><thead><tr><th>What happened</th><th>What changed</th><th></th></tr></thead><tbody>{{broke}}</tbody></table></section>
+<section><div class="read"><h2>What I’m still unsure about</h2><p>Whim has two users and I’ve only tested it with Muse, so I expect some of this to change. These are the parts I’d look at first.</p></div><table class="rows"><thead><tr><th>Part</th><th>Today</th><th>I’ll revisit it when</th><th></th></tr></thead><tbody>{{unsure}}</tbody></table></section>
+<section id="log"><div class="read"><h2>All {{count}} decisions</h2><p>Everything else, with the reasons, the costs and where the numbers came from. You can also read it <a href="https://github.com/finlaycrasnier/whim/blob/main/ARCHITECTURE.md">on one page</a>.</p></div><div class="log">{{panels}}</div></section>
+<footer><a href="https://finlaycrasnier.com/whim">Try Whim</a> · <a href="https://github.com/finlaycrasnier/whim">Read the code</a></footer>
 </main>
 <script>
-document.documentElement.classList.add('js');
-const panels = [...document.querySelectorAll('.panel')];
-const links = [...document.querySelectorAll('[data-section]')];
-// Opens the section or decision that the address names. Matching is the first view.
-function show(move) {
-  const target = document.getElementById(location.hash.slice(1)) || document.getElementById('s7');
-  const panel = target.closest('.panel');
-  if (!panel) return;
-  panels.forEach((p) => p.classList.toggle('open', p === panel));
-  links.forEach((l) => (l.dataset.section === panel.id.slice(1) ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
-  if (target.matches('details')) target.open = true;
-  if (move) { target.scrollIntoView({ block: 'start' }); (target.matches('details') ? target.querySelector('summary') : target).focus({ preventScroll: true }); }
+// Opens the decision that the address names.
+function show() {
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (!target || !target.matches('details')) return;
+  for (let d = target; d; d = d.parentElement.closest('details')) d.open = true;
+  target.scrollIntoView({ block: 'start' });
+  target.querySelector('summary').focus({ preventScroll: true });
 }
-addEventListener('hashchange', () => show(true));
-show(Boolean(location.hash));
+addEventListener('hashchange', show);
+show();
 </script>
 </body>
 </html>
