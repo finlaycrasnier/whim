@@ -6,7 +6,7 @@ import { PARSERS } from '../src/parse/index.js';
 import { SOURCE_BY_ID } from '../src/sources.js';
 import { extract, fingerprint, hasRequired, PRICE_MAX } from '../src/extract.js';
 import { keepOrSkip } from '../src/kind.js';
-import { checkTexts, textProblems } from '../src/model.js';
+import { checkTexts, writeTexts, textProblems } from '../src/model.js';
 import { WRITTEN } from './support.js';
 
 const NOW = Date.parse('2026-12-21T18:00:00Z');
@@ -268,4 +268,19 @@ test('an open listing\'s texts fail the try when the check gives no usable answe
   }
   await assert.rejects(checkTexts(deps(JSON.stringify({ rewrite: WRITTEN.rewrite, profile: WRITTEN.profile })), record('eventbrite-london'), WRITTEN), /no usable answer/);
   assert.deepEqual((await checkTexts(deps(JSON.stringify(WRITTEN)), record('eventbrite'), WRITTEN)).texts, WRITTEN);
+});
+
+test('the write and check calls turn thinking off, so the answer is not spent on it', async () => {
+  const asked = [];
+  // As Gemma answers on Workers AI: with thinking on, it spends every token on it and the content is empty.
+  const run = async (model, input) => {
+    asked.push(model);
+    const thinks = input.chat_template_kwargs?.enable_thinking !== false;
+    return { choices: [{ finish_reason: thinks ? 'length' : 'stop', message: { content: thinks ? '' : JSON.stringify(WRITTEN) } }] };
+  };
+  const deps = { ai: { run }, usage: { add() {} } };
+  const record = { source: 'eventbrite-london', title: 'Example', kind: 'live_shows', genre: null, place: { name: 'Hall' }, sourceText: 'Example.' };
+  assert.equal((await checkTexts(deps, record, WRITTEN)).texts.rewrite, WRITTEN.rewrite);
+  assert.equal((await writeTexts(deps, record)).texts.description, WRITTEN.description);
+  assert.equal(new Set(asked).size, 2, 'two models were asked');
 });
