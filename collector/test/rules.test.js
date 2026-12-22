@@ -57,7 +57,8 @@ test('an age range that ends under 18 is a children-only programme', () => {
     'FREE BASKETBALL SESSION :SATURDAY: BEGINNERS (10-15yrs)11.00-12.00pm @RMS',
     'Drama club, ages 5-11', 'Art club for children aged 7 to 9', 'Coding camp 8–12 years', 'Swim school 7-9 year olds',
     'Chess for 9-13 y/o', 'Ages: 5 - 12 dance', 'Forest school (6-10 years of age)', 'Age 3-5 Ballet',
-    'Kids aged 8-11 football', 'Children aged 7-11 years: coding club',
+    'Kids aged 8-11 football', 'Children aged 7-11 years: coding club', 'Aged 4-11 Holiday Camp', 'Holiday camp aged 4-11 years old',
+    'Swim lessons aged 5-11yrs', 'Football, aged 8-11 years', 'Teenagers aged 13-17 drama', 'Youth club (aged 11-16)',
   ];
   const adults = [
     'SF SPEED DATING | Singles Ages 25-39', 'Singles Boules Night Social | Ages 25 to 38',
