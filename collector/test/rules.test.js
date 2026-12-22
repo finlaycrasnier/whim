@@ -9,7 +9,7 @@ import { banned, textProblems } from '../src/model.js';
 import { judge } from '../src/runs.js';
 import { localToUtcMs, localParts, offsetMinutes, priceCents } from '../src/util.js';
 import { extract } from '../src/extract.js';
-import { emptyItem, sessionAt } from '../src/parse/common.js';
+import { emptyItem, isNotice, sessionAt, tidyItems } from '../src/parse/common.js';
 import { SOURCE_BY_ID } from '../src/sources.js';
 import { Db } from '../src/db.js';
 import { FakeD1 } from './support.js';
@@ -125,4 +125,15 @@ test('texts asked in parts join into one paragraph in the brief order', async ()
   assert.equal(joinParts({ do: 'You listen', effort: 'Low effort.', social: 'With others', setting: 'Indoors', mood: 'Lively!' }, ['do', 'effort', 'social', 'setting', 'mood']),
     'You listen. Low effort. With others. Indoors. Lively!');
   assert.equal(joinParts({ do: 'x' }, ['do', 'effort']), null);
+});
+
+test('a closing notice or a private hire is left out, and a real title with the same words stays', () => {
+  const notices = ['CHRISTMAS EVE, CHRISTMAS DAY & BOXING DAY', 'Closed for a Private Event', 'CLOSED', "We're closed until 4 January",
+    'No Dharma Talk (Temple Closed)', 'Private Party', 'Private Event!', 'Christmas closure', 'Holiday Hours', 'Christmas Opening Times'];
+  const real = ['Boxing Day Rave', 'Private Peaceful', "New Year's Eve", 'Christmas Eve Carols', 'Closed Doors', 'Private View: New Prints',
+    "Christmas Day Swim", 'Closure', 'The Enclosed Garden', 'Private Lives', 'Closed Captions Film Club', "No Man's Land"];
+  assert.deepEqual(notices.filter((t) => !isNotice(t)), []);
+  assert.deepEqual(real.filter(isNotice), []);
+  const items = [notices[0], real[0]].map((title) => ({ ...emptyItem(), title }));
+  assert.deepEqual(tidyItems(items, null).map((i) => i.title), ['Boxing Day Rave']);
 });
