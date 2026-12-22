@@ -150,6 +150,16 @@ export function secondQuery(place, area) {
   return text ? { query: withTown(text, area), name } : null;
 }
 
+// The place search's last query, for a UK place that the others did not find: the full postcode of its address, or of
+// its name. A UK postcode covers about 15 homes, so its middle is close enough for travel times and the area check. A
+// US zip code covers a district, so it is no use here. Returns "WD18 0AE" or null.
+const UK_POSTCODE_RE = /\b([a-z]{1,2}\d[a-z\d]?)\s*(\d[a-z]{2})\b/gi;
+export function postcodeQuery(place, area) {
+  if (area.country !== 'gb') return null;
+  const found = [place.address, place.name].flatMap((text) => [...String(text ?? '').matchAll(UK_POSTCODE_RE)].slice(-1));
+  return found.length ? `${found[0][1]} ${found[0][2]}`.toUpperCase() : null;
+}
+
 // The words of a name: lower case, with no accents, no punctuation and no leading "the".
 const nameWords = (text) => ` ${String(text ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ')} `
   .replace(/^ the /, ' ').trim().split(' ').filter(Boolean);

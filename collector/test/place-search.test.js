@@ -299,3 +299,29 @@ test('a model job waits for the second query, then puts the record live, inside 
   assert.equal((await runJob({ ...env, db: secondDb }, job.id, { again: true })).outcome, 'live');
   assert.ok(firstDb.queries <= QUERY_LIMIT && secondDb.queries <= QUERY_LIMIT, `${firstDb.queries} and ${secondDb.queries} queries`);
 });
+
+// ---- The postcode query ----
+
+const postcodeHit = (name) => ({ ...POINTS.london, category: 'place', type: 'postcode', addresstype: 'postcode', place_rank: 23, name });
+
+test('a UK place that no other query finds takes the middle of its full postcode', { skip }, async () => {
+  const address = '275 Pentonville Road, London, n19nl';
+  const { env, asked, again } = await searchTwice({ 'N1 9NL': postcodeHit('N1 9NL') }, at('Scala', address, 'london'));
+  const { place } = await again(at('Scala', address, 'london'));
+  assert.deepEqual(asked, [`Scala, ${address}`, address, 'N1 9NL']);
+  assert.deepEqual([place.lat, place.lon, place.venueId, place.name], [51.5582, -0.282, null, 'Scala']);
+  // The answer is kept for this area alone, because another area's cover may leave the postcode out.
+  assert.equal(env.d1.count('collector_places'), 3);
+  assert.equal(env.d1.rows(`SELECT query FROM collector_places WHERE query LIKE 'postcode:%'`)[0].query, 'postcode: london: N1 9NL');
+});
+
+test('a hit that is not that same postcode is refused, and a US zip code is not searched', { skip }, async () => {
+  for (const hit of [postcodeHit('N1 9NG'), hitAt('london', { name: 'N1 9NL' })]) {
+    const { again } = await searchTwice({ 'N1 9NL': hit }, at('Scala', '275 Pentonville Road, London, N1 9NL', 'london'));
+    assert.deepEqual(await again(at('Scala', '275 Pentonville Road, London, N1 9NL', 'london')), { missing: true });
+  }
+  const zip = at('JCCSF', '3200 California Street, San Francisco, CA, 94118');
+  const { asked, where } = await searchTwice({}, zip);
+  assert.deepEqual(where, { missing: true });
+  assert.equal(asked.length, 2);
+});
