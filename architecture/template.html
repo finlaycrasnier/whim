@@ -13,9 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root { color-scheme: light dark; --bg: #eaf4ff; --surface: #fff; --soft: #f3f8ff; --ink: #16304d; --muted: #4a6178; --line: #cfe0f3; --accent: #0f6ad1; --on: #dcebff;
-  --live: #0f6e4f; --live-bg: #dcf4ea; --part: #7a5200; --part-bg: #fff0c9; --plan: #52647a; --plan-bg: #e4ecf5; }
+  --part: #7a5200; --part-bg: #fff0c9; --plan: #52647a; --plan-bg: #e4ecf5; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0c1b2e; --surface: #14283f; --soft: #1a3250; --ink: #eaf4ff; --muted: #a8bdd3; --line: #2a4a6c; --accent: #7dbbff; --on: #1d4470;
-  --live: #7fe0b8; --live-bg: #103d30; --part: #ffd27a; --part-bg: #4a3608; --plan: #a8bdd3; --plan-bg: #22364d; } }
+  --part: #ffd27a; --part-bg: #4a3608; --plan: #a8bdd3; --plan-bg: #22364d; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.55 "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif; }
 header, main { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
@@ -52,7 +52,7 @@ summary:hover .title { color: var(--accent); }
 .num { color: var(--muted); font-size: 14px; min-width: 38px; }
 .title { font-weight: 800; flex: 1; }
 .state { font-size: 12.5px; font-weight: 800; border-radius: 99px; padding: 1px 10px; white-space: nowrap; }
-.live { color: var(--live); background: var(--live-bg); } .part { color: var(--part); background: var(--part-bg); } .planned { color: var(--plan); background: var(--plan-bg); }
+.part { color: var(--part); background: var(--part-bg); } .planned { color: var(--plan); background: var(--plan-bg); }
 .text { padding: 0 0 14px 50px; max-width: 74ch; }
 .text p { margin: 0 0 10px; }
 .label { display: inline-block; margin-right: 4px; }

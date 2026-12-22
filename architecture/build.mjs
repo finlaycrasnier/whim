@@ -22,7 +22,7 @@ export function parse(markdown) {
     } else if (section && (m = /^### (\d+\.\d+a?) (.+)$/.exec(line))) {
       item = { n: m[1], title: m[2], state: '', gap: '', body: [], alternative: '', cost: '' };
       section.items.push(item);
-    } else if (item && !item.state && (m = /^\*\*(Live in part|Live|Planned)\.?\*\*\s*(.*)$/.exec(line))) {
+    } else if (item && !item.state && (m = /^\*\*(Partly built|Planned)\.?\*\*\s*(.*)$/.exec(line))) {
       item.state = m[1];
       item.gap = m[2];
     } else if (item && (m = /^- \*\*(Alternative|Cost):\*\* (.+)$/.exec(line))) {
@@ -34,7 +34,7 @@ export function parse(markdown) {
   }
   for (const s of sections) {
     if (!s.intro) throw new Error(`section ${s.n} has no intro line`);
-    for (const i of s.items) if (!i.state || !i.body.length) throw new Error(`decision ${i.n} has no state or no text`);
+    for (const i of s.items) if (!i.body.length) throw new Error(`decision ${i.n} has no text`);
   }
   return sections;
 }
@@ -99,10 +99,11 @@ function svg(sections) {
   return `<svg viewBox="0 45 945 455" role="group" aria-label="How the parts of Whim connect"><defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9z"/></marker></defs>${arrows.join('')}${boxes.join('')}</svg>`;
 }
 
-const STATE_CLASS = { Live: 'live', 'Live in part': 'part', Planned: 'planned' };
+// A decision with no mark is running today, so only the others get a label.
+const STATE_CLASS = { 'Partly built': 'part', Planned: 'planned' };
 function decision(i) {
   const row = (label, text) => (text ? `<p><b class="label">${label}:</b> ${inline(text[0].toUpperCase() + text.slice(1))}</p>` : '');
-  return `<details class="decision" id="d${i.n}"><summary><span class="num">${i.n}</span><span class="title">${inline(i.title)}</span><span class="state ${STATE_CLASS[i.state]}">${i.state}</span></summary><div class="text">${i.body.map((p) => `<p>${inline(p)}</p>`).join('')}${row('Alternative', i.alternative)}${row('Cost', i.cost)}${row('Gap', i.gap)}</div></details>`;
+  return `<details class="decision" id="d${i.n}"><summary><span class="num">${i.n}</span><span class="title">${inline(i.title)}</span>${i.state ? `<span class="state ${STATE_CLASS[i.state]}">${i.state}</span>` : ''}</summary><div class="text">${i.body.map((p) => `<p>${inline(p)}</p>`).join('')}${row('Alternative', i.alternative)}${row('Cost', i.cost)}${row('Gap', i.gap)}</div></details>`;
 }
 
 export function page(sections) {
