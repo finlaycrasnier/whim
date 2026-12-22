@@ -59,9 +59,9 @@ The hardest problems:
 
 I've moved on to other projects. These are ideas for anyone who wants to take Whim further.
 
-- **Collect more data.** A reply says little about how much someone enjoyed an evening. With permission, Whim could read heart rate and sleep from a wearable to estimate enjoyment and energy. It could also read public social media profiles to learn someone's taste before the first pick.
+- **Collect more data.** A reply says little about how much someone enjoyed an evening. With permission, Whim could draw on other sources. For example, heart rate and sleep from a wearable could help estimate enjoyment and energy, and public social media profiles could show someone's taste before the first pick.
 - **Bring people together.** Find friends who are free on the same evening and like the same things, then suggest one plan to all of them.
-- **Learn the right moment.** Work out which days and times lead to a yes, and send the pick then.
+- **Get better at timing.** For now, Whim leaves it to the personal agent to choose the right moment. Whim could learn which days and times lead to a yes, and guide the agent.
 - **Cover any city.** Have an agent find a new city's event sites, write the code that reads them and repair it when a site changes.
 
 ## For developers
