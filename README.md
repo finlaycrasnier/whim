@@ -10,9 +10,9 @@ It knows when they are free, what they have enjoyed before and what they would r
 
 <img src="docs/images/example-pick.svg" width="360" align="right" alt="An example pick. Learn to throw a pot: a two-hour beginners' class on the wheel. They fire what you make. Clay studio, Peckham. Thursday, 7:00 pm. £32. 2 hours.">
 
-Most people have free evenings and would like to do more with them. When one arrives, they have to work out what's on, what suits them, what it costs and who has space. They're tired, so they pick up their phone. Social media is engineered to capture attention and deliver easy dopamine, at the expense of the foundation of a fulfilling life: real connection.
+Most people have free time and would like to do more with it. When it comes, they have to work out what's on, what suits them, what it costs and who has space. They're tired, so they pick up their phone. Social media is engineered to capture attention and deliver easy dopamine, at the expense of the foundation of a fulfilling life: real connection.
 
-There is almost no limit to what people could do with an evening. A city has gigs, classes, talks, exhibitions, supper clubs and thousands of places to eat, and more are listed every day. With that many options, choosing becomes a job, and many people put it off until the evening is over. An evening out is still the better use of the time. People meet others, build real friendships and do things they remember a year later.
+There is almost no limit to what people could do with their free time. A city has gigs, classes, talks, exhibitions, supper clubs and thousands of places to eat, and more are listed every day. With that many options, choosing becomes a job, and many people put it off until their free time is over. Going out is still the better use of it. People meet others, build real friendships and do things they remember a year later.
 
 The companies that are best at predicting what people like mostly use it to keep them on a screen. Whim uses the same kind of prediction to get them out of the house.
 
@@ -47,7 +47,7 @@ The hardest problems:
 - **Cold start.** Whim knows nothing about a new person, and a long form would put them off. Setup is two pictures of real activities. They say what they would do in the first and what they wouldn't in the second. Early picks are rough and improve with replies. ([Setup](ARCHITECTURE.md#82-setup-is-two-pictures-and-one-line), [learning](ARCHITECTURE.md#10-learning))
 - **Wrong and outdated listings.** Events sell out, move or get cancelled, and old pages stay online. Whim keeps re-reading its sources, trusts a venue's own site over other listings, and hides an event its source no longer shows. Some mistakes still get through. ([Collecting](ARCHITECTURE.md#5-collecting))
 - **The effort of going out.** People can like an idea and still stay home, because planning and booking feel like work. Whim sends one pick with the details, and the agent can book it when they say yes. ([Who does what](ARCHITECTURE.md#13-whim-chooses-and-the-agent-talks-and-books))
-- **Timing.** The agent tells Whim when a person is free, so a pick fits their schedule. A free evening doesn't show whether they are tired or in the mood. Whim can't read minds, so it relies on the calendar and their feedback. ([Free time](ARCHITECTURE.md#27-whim-filters-on-free-time))
+- **Timing.** The agent tells Whim when a person is free, so a pick fits their schedule. Free time on a calendar doesn't show whether they are tired or in the mood. Whim can't read minds, so it relies on that calendar and their feedback. ([Free time](ARCHITECTURE.md#27-whim-filters-on-free-time))
 
 ## Limits today
 
@@ -59,8 +59,8 @@ The hardest problems:
 
 I've moved on to other projects. These are ideas for anyone who wants to take Whim further.
 
-- **Collect more data.** A reply says little about how much someone enjoyed an evening. With permission, Whim could draw on other sources. For example, heart rate and sleep from a wearable could help estimate enjoyment and energy, and public social media profiles could show someone's taste before the first pick.
-- **Bring people together.** Find friends who are free on the same evening and like the same things, then suggest one plan to all of them.
+- **Collect more data.** A reply says little about how much someone enjoyed an activity. With permission, Whim could draw on other sources. For example, heart rate and sleep from a wearable could help estimate enjoyment and energy, and public social media profiles could show someone's taste before the first pick.
+- **Bring people together.** Find friends who are free at the same time and like the same things, then suggest one plan to all of them.
 - **Get better at timing.** For now, Whim leaves it to the personal agent to choose the right moment. Whim could learn which days and times lead to a yes, and guide the agent.
 - **Cover any city.** Have an agent find a new city's event sites, write the code that reads them and repair it when a site changes.
 
