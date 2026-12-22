@@ -140,6 +140,19 @@ export { inArea, areaOf, isTownName } from '../areas.js';
 // so "Yoga by donation" stays.
 export const NOT_ACTIVITY = /\b(?:season\s+tickets?|gift\s+(?:vouchers?|cards?)|memberships?)(?:\s+\d{4})?\s*$|^\s*(?:make\s+a\s+)?(?:donations?|donate)\b/i;
 
+// Titles that say a venue is shut or hired out: "Closed for a Private Event", "No Dharma Talk (Temple Closed)",
+// "Private Party", "Christmas closure", "Holiday Hours", and a list of holidays that names Christmas Day or Boxing Day
+// and nothing else ("CHRISTMAS EVE, CHRISTMAS DAY & BOXING DAY", The Horn's closing notice). A title with any other
+// word stays ("Boxing Day Rave", "Private Peaceful", "Closed Doors"), and so does "New Year's Eve", which names a party.
+const NOTICES = [
+  /^\s*(?:we(?:['’]re|\s+are)\s+)?closed(?:\s+(?:for|on|until|till|today|tonight|all)\b.*)?[\s!.]*$/i,
+  /\bclosed\s*[)\]]/i,
+  /^\s*(?:closed\s+)?private\s+(?:event|party|hire|function|booking)s?[\s!.]*$/i,
+  /\b(?:christmas|xmas|holiday|venue|temporary|seasonal)\s+(?:closures?|closing|(?:opening\s+)?(?:hours|times))[\s!.]*$/i,
+  /^(?=.*\b(?:christmas|xmas|boxing)\s+day\b)(?:\s|[-–—,&+/]|(?:christmas|xmas|boxing|new\s+year['’]?s?|eve|day|and|bank|holidays?)\b)+$/i,
+];
+export const isNotice = (title) => NOTICES.some((re) => re.test(title));
+
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // A title without a trailing " - <place>" or " | <place>" ("Jazz Jam - The Horn" becomes "Jazz Jam"). The quote
@@ -222,7 +235,7 @@ export function tidyItems(items, source) {
         item.sessions = item.sessions.map((s) => ({ ...s, status: worseStatus(s.status, status) }));
         if (item.description) item.description = item.description.split(written).join(title);
       }
-      if (NOT_ACTIVITY.test(item.title)) continue;
+      if (NOT_ACTIVITY.test(item.title) || isNotice(item.title)) continue;
     }
     if (!item.description && source?.about) item.description = source.about;
     out.push(item);

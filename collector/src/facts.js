@@ -5,7 +5,7 @@ import { siteOf } from './fetch-rules.js';
 import { siteStore } from './site-store.js';
 import { MAX_DELAY_S, ServiceFault } from './jobs.js';
 import { SOURCE_BY_ID } from './sources.js';
-import { areaByKey, nearbyAreas, placeQuery as areaQuery, pointInArea, sameName, secondQuery, viewbox } from './areas.js';
+import { areaByKey, nearbyAreas, placeQuery as areaQuery, pointInArea, postcodeQuery, sameName, secondQuery, viewbox } from './areas.js';
 import { localDate, titleWords, utcText } from './util.js';
 
 // The area of the source a record came from: its dates, currency and place search. Records staged before other
@@ -137,7 +137,8 @@ const vague = (hit) => !(hit.place_rank >= 28) || hit.category === 'highway' || 
 
 // One place search, bounded to the area (its box, or the square around its cover) and its country, and cached under
 // its key. A result outside the area's cover counts as no result, and so does a vague one for a second query
-// (search.second), and so does one for a name query (search.name) whose own name is not the place's (sameName).
+// (search.second), and so does one for a name query (search.name) whose own name is not the place's (sameName). A
+// postcode query (search.postcode) takes only that same postcode.
 // Returns { row } (a collector_places row, its latitude null when the search found nothing) or { later, site } (see
 // locate). Throws a ServiceFault when the search failed.
 async function searchPlace(deps, area, search) {
@@ -161,7 +162,8 @@ async function searchPlace(deps, area, search) {
   // The box is a square around a round cover, so a hit in its corner is outside the area.
   const hitName = hit ? hit.name || String(hit.display_name ?? '').split(',')[0] : '';
   const ok = Number.isFinite(lat) && Number.isFinite(lon) && pointInArea({ lat, lon }, area) && !(search.second && vague(hit))
-    && !(search.name && !sameName(search.name, hitName, area));
+    && !(search.name && !sameName(search.name, hitName, area))
+    && !(search.postcode && !(hit.type === 'postcode' && hitName.toUpperCase() === search.query));
   const row = { latitude: ok ? lat : null, longitude: ok ? lon : null, label: ok && hit.osm_type && hit.osm_id ? `osm:${hit.osm_type}/${hit.osm_id}` : null };
   await db.run(
     `INSERT INTO collector_places (query, latitude, longitude, label, searched_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (query) DO NOTHING`,
@@ -171,7 +173,8 @@ async function searchPlace(deps, area, search) {
 }
 
 // The location of a record: its own map point, then the venue register of its source's city, then the OpenStreetMap
-// search, at most two queries, each cached (placeQuery, then secondQuery when the first found nothing). Returns
+// search, at most three queries, each cached (placeQuery, then secondQuery and, for a UK place, postcodeQuery, each when
+// the one before found nothing). Returns
 // { place } (with lat and lon, and venueId when known), { missing: true } or { later: waitMs, site } (site: the place
 // search's site, which asked for the wait). missing means every query answered and found nothing, because the record
 // is then held for good. A second query that waits or fails leaves the first one's answer cached, so the next try
@@ -197,7 +200,9 @@ export async function locate(deps, record) {
   const second = secondQuery(place, area);
   const other = second?.query.slice(0, 300);
   if (second && plain(other) !== plain(query)) searches.push({ query: other, key: `second: ${keyOf(other)}`, second: true, name: second.name });
-  const cached = await db.all('SELECT query, latitude, longitude, label FROM collector_places WHERE query IN (?1, ?2)', searches[0].key, searches[1]?.key ?? null);
+  const postcode = postcodeQuery(place, area);
+  if (postcode) searches.push({ query: postcode, key: `postcode: ${keyOf(postcode)}`, second: false, name: null, postcode: true });
+  const cached = await db.all('SELECT query, latitude, longitude, label FROM collector_places WHERE query IN (SELECT value FROM json_each(?1))', JSON.stringify(searches.map((s) => s.key)));
   for (const search of searches) {
     let row = cached.find((c) => c.query === search.key);
     if (!row) {
