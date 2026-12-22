@@ -17,15 +17,26 @@ export const KIND_WORDS = Object.freeze({
 // Things sources list that are not Whim activities (design, "Relevance runs once"). A match skips the record.
 const SKIP_RULES = [
   [/\b(city council|board of supervisors|commission meeting|public hearing|town hall meeting|committee meeting|board meeting)\b/i, 'a government meeting'],
-  [/\b(support group|recovery meeting|alcoholics anonymous|narcotics anonymous|al-anon|grief group|12[- ]step)\b/i, 'a support group'],
+  [/\b(support group|recovery meeting|alcoholics anonymous|narcotics anonymous|al-anon|grief group|in recovery|12[- ]step|(?:[1-9]|1[0-2])(?:st|nd|rd|th)[- ]step)\b/i, 'a support group'],
   [/\b(mass|worship service|sunday service|shabbat service|bible study|prayer meeting|liturgy)\b/i, 'a religious service'],
   [/\b(conference|summit|expo|trade show|symposium|convention)\b/i, 'a conference'],
-  [/\b(storytime|story time|toddler|baby ?time|preschool|kids only|for kids|children's|teen (club|program)|ages [0-9]\s*(-|to)\s*1[0-2]\b|homework help)\b/i, 'a children-only programme'],
+  [/\b(storytime|story time|toddler|baby ?time|preschool|kids only|for kids|children's|teen (club|program)|homework help)\b/i, 'a children-only programme'],
   [/\b(league (sign[- ]?up|registration)|season registration|tryouts?)\b/i, 'a season-long league sign-up'],
   [/\b(webinar|virtual event|online event|livestream only|zoom)\b/i, 'online'],
   [/\b(hiring event|career fair|job fair|recruiting|networking for (founders|investors)|pitch night|demo day|investor)\b/i, 'a business event'],
   [/\b(tax help|tax prep|citizenship class|esl class|computer class|benefits enrollment|notary)\b/i, 'a public service'],
 ];
+
+// An age range with an age word next to it: "ages 5-11", "aged 7 to 9", "7-9yrs", "13-16 year olds". A range with no
+// age word is a time, a date or a distance. "5-10 years of jazz" is a length of time.
+const AGE_RANGES = [
+  /\bage[sd]:?\s*(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})(?!\d|[.:/]\d|\s*[ap]\.?m\b)/gi,
+  /(?<![\d.:/])(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*(?:y\/o|(?:yrs?|year)[\s-]*olds?|(?:yrs|years)(?!\s+of\s+(?!age\b)))(?![a-z])/gi,
+];
+
+// True when a range's upper age is under 18. "12-4" is a time, so the lower number must be the smaller.
+const forChildren = (words) => AGE_RANGES.some((re) =>
+  [...words.matchAll(re)].some(([, from, to]) => Number(from) < Number(to) && Number(to) < 18));
 
 // Words that settle a kind, tried in order on the source's category, then the title. First match wins.
 const KIND_RULES = [
@@ -68,6 +79,7 @@ export function keepOrSkip(record) {
   if (record.approval) return { decision: 'skip', why: 'the host approves each guest' };
   const words = `${record.title} | ${record.category ?? ''}`;
   for (const [re, why] of SKIP_RULES) if (re.test(words)) return { decision: 'skip', why };
+  if (forChildren(words)) return { decision: 'skip', why: 'a children-only programme' };
   const audience = audienceOf(record);
   if (audience && !audience.some((a) => ADULT_AUDIENCE.test(a))) return { decision: 'skip', why: `a programme for ${audience.join(', ').toLowerCase()} only` };
   // A source with its own kind lists Whim activities only (club nights, gigs, films, games, tours).

@@ -142,11 +142,14 @@ export const NOT_ACTIVITY = /\b(?:season\s+tickets?|gift\s+(?:vouchers?|cards?)|
 
 // Titles that say a venue is shut or hired out: "Closed for a Private Event", "No Dharma Talk (Temple Closed)",
 // "Private Party", "Christmas closure", "Holiday Hours", and a list of holidays that names Christmas Day or Boxing Day
-// and nothing else ("CHRISTMAS EVE, CHRISTMAS DAY & BOXING DAY", The Horn's closing notice). A title with any other
+// and nothing else ("CHRISTMAS EVE, CHRISTMAS DAY & BOXING DAY", The Horn's closing notice). Zen centres also list an
+// event that is off: "No Dharma Talk 12/27", "not meeting 12/24". A title with any other
 // word stays ("Boxing Day Rave", "Private Peaceful", "Closed Doors"), and so does "New Year's Eve", which names a party.
 const NOTICES = [
   /^\s*(?:we(?:['’]re|\s+are)\s+)?closed(?:\s+(?:for|on|until|till|today|tonight|all)\b.*)?[\s!.]*$/i,
   /\bclosed\s*[)\]]/i,
+  /\bno\s+dharma\s+talk\b/i,
+  /\bnot\s+meeting\s+(?:on\s+)?\d{1,2}\/\d{1,2}\b/i,
   /^\s*(?:closed\s+)?private\s+(?:event|party|hire|function|booking)s?[\s!.]*$/i,
   /\b(?:christmas|xmas|holiday|venue|temporary|seasonal)\s+(?:closures?|closing|(?:opening\s+)?(?:hours|times))[\s!.]*$/i,
   /^(?=.*\b(?:christmas|xmas|boxing)\s+day\b)(?:\s|[-–—,&+/]|(?:christmas|xmas|boxing|new\s+year['’]?s?|eve|day|and|bank|holidays?)\b)+$/i,

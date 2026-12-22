@@ -50,6 +50,30 @@ test('kind and keep-or-skip by rule', () => {
   assert.equal(keepOrSkip({ title: 'Untitled gathering' }).decision, 'unsure');
 });
 
+test('an age range that ends under 18 is a children-only programme', () => {
+  const children = [
+    'FREE BASKETBALL SESSION: FRIDAY:(7-9yrs old) : 6.00-7.00pm @WGGS',
+    'FREE BASKETBALL SESSION: SUNDAY: INTERMEDIATE(13-16yrs) : 11.45am-12.45pm',
+    'FREE BASKETBALL SESSION :SATURDAY: BEGINNERS (10-15yrs)11.00-12.00pm @RMS',
+    'Drama club, ages 5-11', 'Art club for children aged 7 to 9', 'Coding camp 8–12 years', 'Swim school 7-9 year olds',
+    'Chess for 9-13 y/o', 'Ages: 5 - 12 dance', 'Forest school (6-10 years of age)',
+  ];
+  const adults = [
+    'SF SPEED DATING | Singles Ages 25-39', 'Singles Boules Night Social | Ages 25 to 38',
+    'FREE BASKETBALL SESSION: SUNDAY: ADVANCED(16+ ) : 12.45am-1.45pm', 'Ages 16-99 chess night', 'Youth and adult choir 14-18 years',
+    'All ages 6-9pm', 'All Ages 12-4 open day', 'Open mic 6.00-7.00pm', 'Quiz night 7-9pm', 'Pottery course 1/6-1/27', '3-5 mile run',
+    'Celebrating 5-10 years of jazz',
+  ];
+  for (const title of children) assert.deepEqual(keepOrSkip({ title }), { decision: 'skip', why: 'a children-only programme' }, title);
+  assert.deepEqual(adults.filter((title) => keepOrSkip({ title }).decision === 'skip'), []);
+});
+
+test('a recovery meeting is a support group, and recovery as a subject is not', () => {
+  for (const title of ['Meditation in Recovery, CC weekly meeting, Online/Onsite', 'Meditation in Recovery Half-Day: Deep Diving the 11th Step, CC 1/10',
+    'Working the 3rd Step']) assert.deepEqual(keepOrSkip({ title }), { decision: 'skip', why: 'a support group' }, title);
+  for (const title of ['Kintsugi and Art Recovery Workshop', 'Recovery Yoga', 'Texas 2 Step dance class']) assert.notEqual(keepOrSkip({ title }).decision, 'skip', title);
+});
+
 test('the text rules match rewrite.py check', () => {
   assert.deepEqual(banned('A calm walk with no music on Friday at 7pm for $10.'), [
     'has a negation (no)', 'has a day name (friday)', 'has a clock time (7pm)', 'has a price ($1)',
@@ -129,9 +153,11 @@ test('texts asked in parts join into one paragraph in the brief order', async ()
 
 test('a closing notice or a private hire is left out, and a real title with the same words stays', () => {
   const notices = ['CHRISTMAS EVE, CHRISTMAS DAY & BOXING DAY', 'Closed for a Private Event', 'CLOSED', "We're closed until 4 January",
-    'No Dharma Talk (Temple Closed)', 'Private Party', 'Private Event!', 'Christmas closure', 'Holiday Hours', 'Christmas Opening Times'];
+    'No Dharma Talk (Temple Closed)', 'Private Party', 'Private Event!', 'Christmas closure', 'Holiday Hours', 'Christmas Opening Times',
+    'Sunday 10:00am No Dharma Talk 12/27', 'Wednesday 7:30 pm: No Dharma Talk 12/31', 'Thursday Drop-in Practice Session, not meeting 12/24'];
   const real = ['Boxing Day Rave', 'Private Peaceful', "New Year's Eve", 'Christmas Eve Carols', 'Closed Doors', 'Private View: New Prints',
-    "Christmas Day Swim", 'Closure', 'The Enclosed Garden', 'Private Lives', 'Closed Captions Film Club', "No Man's Land"];
+    "Christmas Day Swim", 'Closure', 'The Enclosed Garden', 'Private Lives', 'Closed Captions Film Club', "No Man's Land",
+    'No Talk, All Action Improv', 'Not Meeting Expectations: A Comedy Hour', 'Dharma Talk 12/27'];
   assert.deepEqual(notices.filter((t) => !isNotice(t)), []);
   assert.deepEqual(real.filter(isNotice), []);
   const items = [notices[0], real[0]].map((title) => ({ ...emptyItem(), title }));
