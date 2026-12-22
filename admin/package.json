@@ -1,0 +1,13 @@
+{
+  "name": "whim-admin",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "jose": "6.2.17"
+  }
+}

@@ -1,0 +1,60 @@
+// whim-collector: the automatic event collector (planning/collector-plan.md). Free Workers plan only: every limit
+// it meets is in the plan's appendix, and the code stops at its own caps below each one (src/usage.js).
+//
+// Before the first deploy, Finlay creates the queue and the cards namespace once (they are free):
+//   npx wrangler queues create whim-collector-jobs
+//   npx wrangler kv namespace create whim-cards      (put its id below and in worker/wrangler.jsonc)
+// and applies the migrations from worker/: npx wrangler d1 migrations apply whim --remote
+{
+  "$schema": "../worker/node_modules/wrangler/config-schema.json",
+  "name": "whim-collector",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // No public address: the collector only runs on its timers and its queue.
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    // 10:00 UTC (2 am in San Francisco): discovery, clean-up. 00:30 UTC: the model slice, cards, status line.
+    "crons": ["0 10 * * *", "30 0 * * *"]
+  },
+  // The same database as the connector. One migration history for both, in worker/migrations.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "whim",
+      "database_id": "fdcfc2ca-bc98-4f7e-8c99-8bbddbb5cce1",
+      "migrations_dir": "../worker/migrations"
+    }
+  ],
+  "ai": { "binding": "AI", "remote": true },
+  "queues": {
+    "producers": [{ "binding": "QUEUE", "queue": "whim-collector-jobs" }],
+    "consumers": [
+      {
+        "queue": "whim-collector-jobs",
+        // One job per run, so each run stays inside 10 ms of CPU.
+        "max_batch_size": 1,
+        "max_batch_timeout": 5,
+        // The collector keeps its own retries in D1, so the queue does not retry.
+        "max_retries": 1,
+        "max_concurrency": 4
+      }
+    ]
+  },
+  "kv_namespaces": [
+    // The cards the collector draws; the connector reads them. Created by Finlay (see above).
+    { "binding": "CARDS", "id": "97681c32c84a41b6a35718557be36b3a" },
+    // The connector's log, which the admin site lists: the collector writes one status line a day.
+    { "binding": "LOG", "id": "c348b6f8059f464182a38b451d860966" }
+  ],
+  // The alert email to the owner (src/alerts.js), through Cloudflare's free Email Routing send binding. No address is
+  // written here: the recipient is the secret ALERT_TO (npx wrangler secret put ALERT_TO), a verified Email Routing
+  // destination. Without the secret the collector sends nothing and works as before.
+  "send_email": [{ "name": "ALERT" }],
+  "vars": { "ALERT_FROM": "whim@finlaycrasnier.com" },
+  // Browser Rendering through the binding: no token and no secret.
+  "browser": { "binding": "BROWSER" },
+  "rules": [{ "type": "Data", "globs": ["**/*.woff2"], "fallthrough": false }],
+  "observability": { "enabled": true }
+}

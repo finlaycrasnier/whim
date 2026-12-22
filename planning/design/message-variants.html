@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Whim: recommendation message variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 28px 36px;
+    background: #e4e1d8;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #1f1e1d;
+  }
+  .row { display: flex; gap: 22px; align-items: flex-start; }
+  .col { width: 372px; flex: none; }
+  .label { margin: 0 4px 12px; }
+  .label b { font-size: 17px; display: block; }
+  .label span { font-size: 13px; color: #6b6860; }
+  .chat { background: #f5f4ef; border-radius: 18px; padding: 20px 16px 22px; min-height: 640px; }
+  .user { margin-left: auto; width: fit-content; max-width: 75%; background: #e8e5dc; border-radius: 16px; padding: 8px 14px; margin-bottom: 16px; }
+  .tool { font-size: 12.5px; color: #77756f; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .tool::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8fae7a; }
+  .img { width: 100%; aspect-ratio: 3 / 2; background: #3b6e8f; border-radius: 10px; }
+  .msg p { margin: 0 0 10px; }
+  .msg h3 { font-size: 19px; margin: 14px 0 2px; }
+  .msg strong.name { font-size: 17px; display: block; margin: 14px 0 2px; }
+  .meta { color: #5f5d57; font-size: 14px; }
+  .msg a { color: #2b6cb0; text-decoration: underline; text-underline-offset: 2px; }
+  .ask { margin-top: 14px !important; }
+  .lines p { margin: 0 0 3px; }
+
+  /* D: poster image */
+  .poster { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 10px; background: #3b6e8f; color: #fff;
+    font-family: "M PLUS Rounded 1c", system-ui, sans-serif; padding: 18px 20px; display: flex; flex-direction: column; overflow: hidden; }
+  .poster .top { font-weight: 800; font-size: 13px; letter-spacing: .04em; opacity: .85; display: flex; justify-content: space-between; }
+  .poster .title { margin-top: auto; font-weight: 800; font-size: 31px; line-height: 1.08; }
+  .poster .hook { font-weight: 500; font-size: 15px; margin-top: 6px; opacity: .92; }
+  .poster .chips { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .poster .chips span { background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 800; }
+
+  /* E: native card */
+  .card { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(22,48,77,.08);
+    font-family: "M PLUS Rounded 1c", system-ui, sans-serif; color: #16304d; }
+  .card .cimg { aspect-ratio: 16 / 9; background: #3b6e8f; position: relative; }
+  .card .badge { position: absolute; left: 12px; top: 12px; background: #fff; color: #1479e6; font-weight: 800; font-size: 12.5px;
+    border-radius: 999px; padding: 4px 10px 4px 6px; display: flex; align-items: center; gap: 6px; }
+  .card .badge i { width: 16px; height: 16px; border-radius: 4px; background: #2a8cff; display: inline-block; }
+  .card .body { padding: 14px 16px 16px; }
+  .card .t { font-weight: 800; font-size: 21px; line-height: 1.15; }
+  .card .h { font-weight: 500; font-size: 14.5px; color: #4a6178; margin-top: 4px; line-height: 1.45; }
+  .card .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 12px; font-size: 13.5px; font-weight: 500; }
+  .card .facts div { color: #16304d; }
+  .card .facts em { font-style: normal; color: #4a6178; display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .card .btns { display: flex; gap: 8px; margin-top: 14px; }
+  .card .btns span { flex: 1; text-align: center; border-radius: 999px; padding: 9px 0; font-weight: 800; font-size: 14px; background: #eef6ff; color: #1479e6; }
+  .card .btns span.primary { background: #1479e6; color: #fff; }
+  .card .more { margin-top: 10px; font-size: 13px; text-align: center; color: #0f6ad1; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="row">
+
+  <!-- A -->
+  <div class="col">
+    <div class="label"><b>A. Headline and one meta line</b><span>Markdown text. Name, a hook, then the facts on one line.</span></div>
+    <div class="chat">
+      <div class="user">What should I do today?</div>
+      <div class="tool">Whim: Get activity recommendation</div>
+      <div class="img"></div>
+      <div class="msg">
+        <strong class="name">Musée Mécanique</strong>
+        <p>A hall of antique arcade machines on the wharf, all still working. Bring quarters.</p>
+        <p class="meta">Fisherman's Wharf · Free entry · 1–2 hrs · Open till 8pm</p>
+        <p><a>Details</a></p>
+        <p class="ask">Up for it, or shall I find something else?</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <div class="label"><b>B. A friend's text</b><span>Markdown text. No layout at all, just a well-written note.</span></div>
+    <div class="chat">
+      <div class="user">What should I do today?</div>
+      <div class="tool">Whim: Get activity recommendation</div>
+      <div class="img"></div>
+      <div class="msg">
+        <p style="margin-top:14px">How about <strong>Musée Mécanique</strong> today? It's a big hall of antique arcade machines and music boxes down on the wharf, and they all still work.</p>
+        <p>Free to get in, you just feed them quarters. An hour or two is plenty, and it's open till 8pm.</p>
+        <p class="ask">Want to go?</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <div class="label"><b>C. Fact list</b><span>Markdown text. A heading, a hook, then one fact per line.</span></div>
+    <div class="chat">
+      <div class="user">What should I do today?</div>
+      <div class="tool">Whim: Get activity recommendation</div>
+      <div class="img"></div>
+      <div class="msg">
+        <h3>Musée Mécanique</h3>
+        <p>Antique arcade machines you can still play.</p>
+        <div class="lines">
+          <p>📍 Fisherman's Wharf</p>
+          <p>🕗 Open today till 8pm</p>
+          <p>💵 Free entry, bring quarters</p>
+          <p>⏱️ 1–2 hours</p>
+        </div>
+        <p class="ask">Up for it?</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="col">
+    <div class="label"><b>D. The image carries it</b><span>Whim draws the facts onto the image itself.</span></div>
+    <div class="chat">
+      <div class="user">What should I do today?</div>
+      <div class="tool">Whim: Get activity recommendation</div>
+      <div class="poster">
+        <div class="top"><span>whim · today's pick</span><span>Sun 29 Nov</span></div>
+        <div class="title">Musée Mécanique</div>
+        <div class="hook">Antique arcade machines you can still play</div>
+        <div class="chips"><span>Fisherman's Wharf</span><span>Free entry</span><span>1–2 hrs</span></div>
+      </div>
+      <div class="msg">
+        <p style="margin-top:14px">Open till 8pm. Bring quarters for the machines.</p>
+        <p class="ask">Up for it?</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- E -->
+  <div class="col">
+    <div class="label"><b>E. A card inside the chat</b><span>MCP App card. Buttons record the answer.</span></div>
+    <div class="chat">
+      <div class="user">What should I do today?</div>
+      <div class="tool">Whim: Get activity recommendation</div>
+      <div class="card">
+        <div class="cimg"><div class="badge"><i></i>Today's pick</div></div>
+        <div class="body">
+          <div class="t">Musée Mécanique</div>
+          <div class="h">A hall of antique arcade machines on the wharf, all still working.</div>
+          <div class="facts">
+            <div><em>Where</em>Fisherman's Wharf</div>
+            <div><em>When</em>Open till 8pm</div>
+            <div><em>Cost</em>Free, bring quarters</div>
+            <div><em>Time</em>1–2 hours</div>
+          </div>
+          <div class="btns"><span class="primary">I'm in</span><span>Something else</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

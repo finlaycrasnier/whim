@@ -1,0 +1,54 @@
+{
+ "events": [
+  {
+   "id": 7001,
+   "status": "publish",
+   "url": "https://www.thames21.org.uk/event/example-river-clean-up/",
+   "title": "Example River Clean Up",
+   "description": "<p>An invented morning of litter picking on the foreshore. Gloves are provided.</p>",
+   "image": { "url": "https://example.com/images/7001.jpg" },
+   "all_day": false,
+   "start_date": "2027-01-16 10:00:00",
+   "utc_start_date": "2027-01-16 10:00:00",
+   "utc_end_date": "2027-01-16 13:00:00",
+   "timezone": "Europe/London",
+   "cost": "Free",
+   "cost_details": { "values": ["0"] },
+   "venue": { "id": 1, "venue": "Example Wharf", "address": "1 Example Wharf", "city": "London", "zip": "SE16 0AA", "geo_lat": "51.4985", "geo_lng": "-0.0520" },
+   "categories": [{ "name": "Volunteering" }],
+   "organizer": [{ "organizer": "Example River Trust" }]
+  },
+  {
+   "id": 7002,
+   "status": "publish",
+   "url": "https://www.thames21.org.uk/event/example-summer-river-walk/",
+   "title": "Example Summer River Walk",
+   "description": "<p>An invented guided walk along a tributary.</p>",
+   "all_day": false,
+   "start_date": "2027-06-19 14:00:00",
+   "utc_start_date": "2027-06-19 13:00:00",
+   "utc_end_date": "2027-06-19 16:00:00",
+   "timezone": "Europe/London",
+   "cost": "£5",
+   "cost_details": { "values": ["5"] },
+   "venue": { "id": 2, "venue": "Example Lock", "address": "Example Towpath", "city": "Enfield", "zip": "EN3 0AA", "geo_lat": "51.6500", "geo_lng": "-0.0300" },
+   "categories": [],
+   "organizer": []
+  },
+  {
+   "id": 7003,
+   "status": "publish",
+   "url": "https://www.thames21.org.uk/event/example-upstream-day/",
+   "title": "Example Upstream Day",
+   "all_day": false,
+   "start_date": "2027-01-23 10:00:00",
+   "utc_start_date": "2027-01-23 10:00:00",
+   "utc_end_date": "2027-01-23 15:00:00",
+   "cost": "",
+   "cost_details": { "values": [] },
+   "venue": { "id": 3, "venue": "Example Meadow", "address": "Example Lane", "city": "Oxford", "zip": "OX1 0AA", "geo_lat": "51.7520", "geo_lng": "-1.2577" },
+   "categories": [],
+   "organizer": []
+  }
+ ]
+}

@@ -1,0 +1,729 @@
+[
+  {
+    "id": "sf01",
+    "title": "Habitat restoration with the Parks Conservancy",
+    "kind": "Volunteering",
+    "when": {
+      "type": "one date",
+      "detail": "Sun 2026-11-29, 09:30-14:30"
+    },
+    "duration": "5 hours",
+    "place": {
+      "name": "Marin Headlands",
+      "neighbourhood": "Marin Headlands (Sausalito area)"
+    },
+    "cost": "Free",
+    "setting": "outdoors",
+    "booking": "Register online first",
+    "company": "better with company",
+    "kit": "Sturdy shoes, layers, water",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "A volunteer team works on native plant habitat in the Marin Headlands for most of a day. You do physical outdoor tasks guided by Conservancy staff. Expect cold wind and mud in late November. Groups are small enough that you talk to strangers while you work.",
+    "source_url": "https://www.parksconservancy.org/volunteer",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf02",
+    "title": "Black Point Historic Gardens volunteer morning",
+    "kind": "Volunteering",
+    "when": {
+      "type": "one date",
+      "detail": "Sat 2026-11-28, 10:00-12:30"
+    },
+    "duration": "2.5 hours",
+    "place": {
+      "name": "Black Point Historic Gardens, Fort Mason",
+      "neighbourhood": "Marina / Fort Mason"
+    },
+    "cost": "Free",
+    "setting": "outdoors",
+    "booking": "Register online first",
+    "company": "works alone",
+    "kit": "Gloves if you have them, closed shoes",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "You tend a historic garden at Fort Mason alongside other volunteers. The tasks are light to moderate, such as weeding and tidying beds. The pace is calm and the setting is near the water. It suits someone who wants to be useful without a long commitment.",
+    "source_url": "https://www.parksconservancy.org/volunteer",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf03",
+    "title": "California Academy of Sciences NightLife: Naughty or Nice",
+    "kind": "Arts and culture",
+    "when": {
+      "type": "one date",
+      "detail": "Thu 2026-12-03, 18:00-22:00"
+    },
+    "duration": "3 to 4 hours",
+    "place": {
+      "name": "California Academy of Sciences",
+      "neighbourhood": "Golden Gate Park"
+    },
+    "cost": "$26 ($5 with an EBT card)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "better with company",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "21+",
+    "description": "The natural history museum opens after dark for adults only, with a bar, music and the usual exhibits. This night has a holiday theme. The crowd is mostly adults in their twenties to forties who come in pairs or groups. It is busy and loud compared with a daytime visit. This is the last NightLife until 13 January.",
+    "source_url": "https://www.calacademy.org/nightlife",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf04",
+    "title": "50 Years of Mother Jones talk",
+    "kind": "Learning and making",
+    "when": {
+      "type": "one date",
+      "detail": "Thu 2026-12-03, 18:00-19:00 (doors 17:30)"
+    },
+    "duration": "1 hour",
+    "place": {
+      "name": "Commonwealth Club World Affairs",
+      "neighbourhood": "Embarcadero"
+    },
+    "cost": "$25 in person ($10 online)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "works alone",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "Two people from the nonprofit news magazine Mother Jones talk about its history and its investigations. The talk also covers its lawsuit against OpenAI and how nonprofit news can survive. You sit in an auditorium and listen. Audiences skew older and policy-minded, and there is time for questions.",
+    "source_url": "https://www.commonwealthclub.org/events/2026-12-03/50-years-mother-jones-adam-hochschild-and-monika-bauerlein",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf05",
+    "title": "Sonny & His Rhinestone Sunsets at Bottom of the Hill",
+    "kind": "Live shows",
+    "when": {
+      "type": "one date",
+      "detail": "Sat 2026-12-05, doors 20:00, music 20:30"
+    },
+    "duration": "3 hours",
+    "place": {
+      "name": "Bottom of the Hill",
+      "neighbourhood": "Potrero Hill"
+    },
+    "cost": "$20 ($25.31 online with fee)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "better with company",
+    "kit": "Earplugs",
+    "alcohol_centred": false,
+    "age_limit": "21+",
+    "description": "Three acts play folk, garage and country-leaning rock in a small, long-running club. You stand close to the stage. The room is dim and fills up by the second band. The crowd is mostly local music fans.",
+    "source_url": "https://bottomofthehill.com/20261205.html",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf06",
+    "title": "Sunday hand-building clay workshop",
+    "kind": "Learning and making",
+    "when": {
+      "type": "one date",
+      "detail": "Sun 2026-12-06, 13:00-15:00"
+    },
+    "duration": "2 hours",
+    "place": {
+      "name": "RedBrick Ceramic Studio",
+      "neighbourhood": "Mission"
+    },
+    "cost": "$25 ($28.52 with fee)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "works alone",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "Studio members teach a step-by-step hand-building class in a nonprofit ceramics studio. You make a piece from clay with your hands. The studio sits on a third floor. Class sizes are small, so you talk to the teacher and a few other beginners.",
+    "source_url": "https://www.eventbrite.com/e/redbrick-ceramic-studio-sunday-25-workshops-100-300-pm-tickets-2003309301047",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf07",
+    "title": "Holiday Mixer at the Commonwealth Club",
+    "kind": "Social and games",
+    "when": {
+      "type": "one date",
+      "detail": "Fri 2026-12-11, 18:00-20:30 (doors 17:30)"
+    },
+    "duration": "2.5 hours",
+    "place": {
+      "name": "Commonwealth Club World Affairs",
+      "neighbourhood": "Embarcadero"
+    },
+    "cost": "$50 ($35 members)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "needs company",
+    "kit": "None",
+    "alcohol_centred": true,
+    "age_limit": "Not stated",
+    "description": "A club evening with a jazz band, a poetry reading, an art show and a hosted bar with light bites. You mingle with other attendees, most of them club members and local professionals. It is a standing, talking event, so it asks for small talk with strangers. The ticket price includes the drinks.",
+    "source_url": "https://www.commonwealthclub.org/events/2026-12-11/holiday-mixer-2026",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf08",
+    "title": "Nutcracker at San Francisco Ballet",
+    "kind": "Live shows",
+    "when": {
+      "type": "one date",
+      "detail": "Sat 2026-12-12, 19:00"
+    },
+    "duration": "About 2 hours (47 min, 20 min interval, 50 min)",
+    "place": {
+      "name": "War Memorial Opera House",
+      "neighbourhood": "Civic Center"
+    },
+    "cost": "Ticket price not confirmed",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "better with company",
+    "kit": "Smart clothes",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "The company dances its full-length Nutcracker with live staging in the Opera House. The story and music are familiar, so you can follow without background. The audience mixes families with children and dressed-up couples. Evening shows tend to sell well in December.",
+    "source_url": "https://www.sfballet.org/productions/nutcracker/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf09",
+    "title": "A Merry Christmas Run 5K/10K/half",
+    "kind": "Exercise and sport",
+    "when": {
+      "type": "one date",
+      "detail": "Sat 2026-12-26, waves 07:30, 08:00, 08:30"
+    },
+    "duration": "1 to 3 hours",
+    "place": {
+      "name": "Seal Point Park, San Mateo",
+      "neighbourhood": "San Mateo (about 30 minutes south of SF)"
+    },
+    "cost": "5K $48.70, 10K $54, half $64.60",
+    "setting": "outdoors",
+    "booking": "Register online first",
+    "company": "better with company",
+    "kit": "Running shoes, costume if you like",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "A small private run in festive costume on paths around Seal Point Park, with a capped field in each start wave. You pick 5K, 10K or half marathon. The mood is relaxed and runners are mostly recreational. The course map arrives by email before race day.",
+    "source_url": "https://runsignup.com/Race/CA/SanMateo/AMerryChristmasRun5K10KSANFRANCISCO1226",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf10",
+    "title": "Shannon Shaw New Year's Eve at Bottom of the Hill",
+    "kind": "Live shows",
+    "when": {
+      "type": "one date",
+      "detail": "Thu 2026-12-31, doors 20:00, music 21:00"
+    },
+    "duration": "4 hours",
+    "place": {
+      "name": "Bottom of the Hill",
+      "neighbourhood": "Potrero Hill"
+    },
+    "cost": "$100 ($118.26 with fee)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "needs company",
+    "kit": "Earplugs, ID",
+    "alcohol_centred": false,
+    "age_limit": "All ages",
+    "description": "The soul-rock singer Shannon Shaw plays the last night of a farewell week for the club's current owners, with a folk-rock opener and DJs playing 50s and 60s tunes. The room is small, hot and crowded. It is an expensive night with a party crowd that counts down at midnight.",
+    "source_url": "https://bottomofthehill.com/20261231.html",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf11",
+    "title": "Marina Run Club Saturday run",
+    "kind": "Exercise and sport",
+    "when": {
+      "type": "recurring",
+      "detail": "Every Saturday 08:00"
+    },
+    "duration": "1 to 2 hours (3, 6 or 10+ miles)",
+    "place": {
+      "name": "500 Marina Green (Philz Coffee Truck)",
+      "neighbourhood": "Marina"
+    },
+    "cost": "Free to try",
+    "setting": "outdoors",
+    "booking": "None, drop in",
+    "company": "better with company",
+    "kit": "Running shoes",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "A free group run starts at Marina Green with a choice of three distances. No sign-up or membership is needed to try it. Runners split into pace groups, so you can run alone within the pack or chat. It is a weekly regular crowd, so the first visit means meeting strangers.",
+    "source_url": "https://www.marinarunclub.com/events",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf12",
+    "title": "ZooLights at the San Francisco Zoo",
+    "kind": "Outdoors",
+    "when": {
+      "type": "recurring",
+      "detail": "Wed-Thu & Sun 17:30-21:00, Fri-Sat 17:30-22:00, closed Mon-Tue, to 2027-01-03"
+    },
+    "duration": "2 hours",
+    "place": {
+      "name": "San Francisco Zoo & Gardens",
+      "neighbourhood": "Outer Sunset"
+    },
+    "cost": "$30 adult, $21 child (2-11)",
+    "setting": "outdoors",
+    "booking": "Ticket, book ahead",
+    "company": "better with company",
+    "kit": "Warm coat",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "You walk through the zoo after dark among lit displays and decorations. Carts sell hot chocolate, cider and pretzels. The path is long and mostly flat, and the ocean wind makes it cold. Families with children make up most of the crowd.",
+    "source_url": "https://www.sfzoo.org/zoolights/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf13",
+    "title": "Great Dickens Christmas Fair",
+    "kind": "Arts and culture",
+    "when": {
+      "type": "recurring",
+      "detail": "Weekends 2026-11-21 to 12-20 plus Fri 2026-11-27 (11 days); Twilight entry 15:00-18:00"
+    },
+    "duration": "4 to 6 hours",
+    "place": {
+      "name": "Cow Palace",
+      "neighbourhood": "Daly City (Cow Palace)"
+    },
+    "cost": "$50 adult ($35 Twilight), plus parking",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "better with company",
+    "kit": "Victorian costume if you like",
+    "alcohol_centred": false,
+    "age_limit": "None (adult ticket from 13)",
+    "description": "Performers play Victorian London characters throughout the Cow Palace halls while you wander shops, shows and food stalls. Many visitors come in costume. It is crowded and loud on weekends. Tickets sell only online, with no box office.",
+    "source_url": "https://dickensfair.com/tickets/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf14",
+    "title": "Ferry Plaza Farmers Market",
+    "kind": "Food and drink",
+    "when": {
+      "type": "recurring",
+      "detail": "Tue and Thu 10:00-14:00, Sat 08:00-14:00"
+    },
+    "duration": "1 to 2 hours",
+    "place": {
+      "name": "Ferry Building",
+      "neighbourhood": "Embarcadero"
+    },
+    "cost": "Free entry, food extra",
+    "setting": "outdoors",
+    "booking": "None, drop in",
+    "company": "works alone",
+    "kit": "Bag for shopping",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "Stalls of local farms and food makers line the front of the Ferry Building, and the Saturday market also fills the bay-side plaza. You can graze on hot food and taste produce as you go. Saturday is packed with tourists and locals. Tuesday and Thursday are smaller and calmer.",
+    "source_url": "https://www.ferrybuildingmarketplace.com/farmers-market/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf15",
+    "title": "Wednesday Dharma talk at SF Zen Center",
+    "kind": "Wellbeing",
+    "when": {
+      "type": "recurring",
+      "detail": "Every Wednesday 19:30 (weekday sitting also 17:40-18:20)"
+    },
+    "duration": "1 hour",
+    "place": {
+      "name": "San Francisco Zen Center City Center",
+      "neighbourhood": "Hayes Valley"
+    },
+    "cost": "Free (donations accepted)",
+    "setting": "indoors",
+    "booking": "None, drop in",
+    "company": "works alone",
+    "kit": "Comfortable clothes",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "A teacher gives a public talk in the Buddha Hall, and the Center says it suits beginners. You sit quietly and listen. The mood is calm and reserved, with little socialising. Visitors enter through the Laguna Street door and should arrive early.",
+    "source_url": "https://www.sfzc.org/locations/city-center/zen-meditation-practice-city-center/daily-schedule-city-center",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf16",
+    "title": "Monthly Chess Social at the Mechanics' Institute",
+    "kind": "Social and games",
+    "when": {
+      "type": "recurring",
+      "detail": "First Friday of each month, 17:00 (next 2026-12-04)"
+    },
+    "duration": "2 hours",
+    "place": {
+      "name": "Mechanics' Institute Chess Room",
+      "neighbourhood": "Financial District"
+    },
+    "cost": "Cost not confirmed",
+    "setting": "indoors",
+    "booking": "None, drop in",
+    "company": "better with company",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "Players meet in the historic chess room of a members' library to play casual games. You can turn up alone and find an opponent. The room is quiet and the crowd ranges from beginners to rated players. The Institute also hosts rated tournaments on other dates.",
+    "source_url": "https://www.milibrary.org/chess",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf17",
+    "title": "Warehouse volunteer shift at the SF-Marin Food Bank",
+    "kind": "Volunteering",
+    "when": {
+      "type": "recurring",
+      "detail": "Shifts run most days; book a slot online (clock times not confirmed)"
+    },
+    "duration": "About 3 hours",
+    "place": {
+      "name": "SF-Marin Food Bank Illinois Warehouse",
+      "neighbourhood": "Dogpatch / Potrero Hill"
+    },
+    "cost": "Free",
+    "setting": "indoors",
+    "booking": "Register online first",
+    "company": "better with company",
+    "kit": "Closed shoes, waiver form",
+    "alcohol_centred": false,
+    "age_limit": "Not confirmed (13+ reported)",
+    "description": "Volunteers sort produce, repack dry goods and fill grocery boxes on a warehouse floor. The work is repetitive and on your feet. Groups of coworkers and friends are common, and individuals join in too. You must book a space before you go.",
+    "source_url": "https://www.sfmfoodbank.org/volunteer/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf18",
+    "title": "Exploratorium After Dark",
+    "kind": "Learning and making",
+    "when": {
+      "type": "recurring",
+      "detail": "Every Thursday 18:00-22:00 (Dec 3 Rule Breakers, Dec 10 Unplug and Play, Dec 17 Solstice)"
+    },
+    "duration": "3 to 4 hours",
+    "place": {
+      "name": "Exploratorium, Pier 15",
+      "neighbourhood": "Embarcadero"
+    },
+    "cost": "Adult ticket price not confirmed (free for members)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "better with company",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "18+",
+    "description": "The hands-on science museum opens for adults only, with a different theme each Thursday. You try exhibits and meet other visitors. It is lively and social but quieter than a school-day visit. Dates after 17 December were not listed.",
+    "source_url": "https://www.exploratorium.edu/visit/calendar/after-dark",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf19",
+    "title": "Dark Alleys goth bowling night",
+    "kind": "Social and games",
+    "when": {
+      "type": "recurring",
+      "detail": "First Monday of each month (next 2026-12-07), time not confirmed"
+    },
+    "duration": "2 to 3 hours",
+    "place": {
+      "name": "Mission Bowling Club",
+      "neighbourhood": "Mission"
+    },
+    "cost": "Lane price $58-78 per session (shared); night ticket not confirmed",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "needs company",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "21+ after 18:00",
+    "description": "A monthly goth-themed night at a modern bowling alley with a bar and food. You bowl in teams on shared lanes. Costumes and dark music set the tone. It works best with friends.",
+    "source_url": "https://www.missionbowlingclub.com/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf20",
+    "title": "Banya Women's Night",
+    "kind": "Wellbeing",
+    "when": {
+      "type": "recurring",
+      "detail": "First Tuesday of each month, 17:00-22:00 (next 2026-12-01)"
+    },
+    "duration": "3 hours",
+    "place": {
+      "name": "Archimedes Banya",
+      "neighbourhood": "Bayview"
+    },
+    "cost": "Pass price not confirmed for this night (Basic pass $72)",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "works alone",
+    "kit": "ID, towel",
+    "alcohol_centred": false,
+    "age_limit": "18+",
+    "description": "A Russian-style bathhouse opens its steam rooms, plunge pools and bar to women only. You move between hot and cold rooms and rest in between. It is quiet and body-aware, with little pressure to chat. The night is open to all who identify as women.",
+    "source_url": "https://banyasf.com/hours/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf21",
+    "title": "Muir Woods National Monument",
+    "kind": "Outdoors",
+    "when": {
+      "type": "any time",
+      "detail": "Daily 08:00-17:00 in winter"
+    },
+    "duration": "2 to 3 hours",
+    "place": {
+      "name": "Muir Woods National Monument",
+      "neighbourhood": "Mill Valley, Marin (about 40 minutes from SF)"
+    },
+    "cost": "$15 entry per adult plus parking or shuttle reservation (reservation fee not checked)",
+    "setting": "outdoors",
+    "booking": "Ticket, book ahead",
+    "company": "works alone",
+    "kit": "Walking shoes, layers",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "You walk boardwalks and trails among old coast redwoods. The park requires a parking or shuttle reservation, and these sell out on weekends. It is quiet on weekday mornings and crowded at midday. The shuttle runs only on seasonal weekends and holidays.",
+    "source_url": "https://www.nps.gov/muwo/planyourvisit/know-before-you-go.htm",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf22",
+    "title": "Lands End Coastal Trail",
+    "kind": "Outdoors",
+    "when": {
+      "type": "any time",
+      "detail": "Open daily; Lookout visitor centre hours not confirmed"
+    },
+    "duration": "1.5 to 2 hours",
+    "place": {
+      "name": "Lands End",
+      "neighbourhood": "Outer Richmond"
+    },
+    "cost": "Free (fee not stated on the page)",
+    "setting": "outdoors",
+    "booking": "None, drop in",
+    "company": "works alone",
+    "kit": "Walking shoes, windproof jacket",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "A cliffside trail passes cypress groves, ocean views and the Sutro Baths ruins, with a view of the Golden Gate. The Legion of Honor overlook and a WWII memorial sit along the route. It is popular with locals and visitors, and fog often rolls in. The path is rocky in places.",
+    "source_url": "https://www.nps.gov/goga/planyourvisit/landsend.htm",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf23",
+    "title": "Marin Headlands and Point Bonita trail",
+    "kind": "Outdoors",
+    "when": {
+      "type": "any time",
+      "detail": "Open daily; lighthouse tunnel open only some afternoons (hours conflict between sources)"
+    },
+    "duration": "1 to 3 hours",
+    "place": {
+      "name": "Marin Headlands",
+      "neighbourhood": "Marin Headlands (about 30 minutes from SF)"
+    },
+    "cost": "Free (fee not confirmed)",
+    "setting": "outdoors",
+    "booking": "None, drop in",
+    "company": "works alone",
+    "kit": "Hiking shoes, layers",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "Trails cross coastal hills with views of the Golden Gate and the ocean, and the Point Bonita trail is a half-mile walk of about an hour. It is steep and loose in places. The suspension bridge to the lighthouse is closed, so you reach only the end of the trail. Phone signal is poor.",
+    "source_url": "https://www.nps.gov/goga/planyourvisit/point-bonita-lighthouse-trail.htm",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf24",
+    "title": "Musée Mécanique",
+    "kind": "Arts and culture",
+    "when": {
+      "type": "any time",
+      "detail": "Open every day of the year; hours reported as 10:00-20:00 (not confirmed on the official page)"
+    },
+    "duration": "1 to 2 hours",
+    "place": {
+      "name": "Musée Mécanique",
+      "neighbourhood": "Fisherman's Wharf"
+    },
+    "cost": "Free entry, coins for games",
+    "setting": "indoors",
+    "booking": "None, drop in",
+    "company": "works alone",
+    "kit": "Coins",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "A large collection of working antique arcade machines and mechanical music boxes fills a hall on the wharf. You pay coins to play. It is noisy and packed with tourists in summer. Entry is free.",
+    "source_url": "https://museemecanique.com/visit",
+    "checked": "2026-11-27",
+    "card": {
+      "hook": "An antique arcade museum with 300+ machines you can play.",
+      "where": "Fisherman's Wharf",
+      "when": "Usually till 8pm",
+      "cost": "Free, bring quarters",
+      "time": "1–2 hours"
+    }
+  },
+  {
+    "id": "sf25",
+    "title": "SFMOMA",
+    "kind": "Arts and culture",
+    "when": {
+      "type": "any time",
+      "detail": "Mon-Tue 10:00-17:00, Wed closed, Thu 12:00-20:00, Fri-Sun 10:00-17:00"
+    },
+    "duration": "2 to 3 hours",
+    "place": {
+      "name": "San Francisco Museum of Modern Art",
+      "neighbourhood": "SoMa"
+    },
+    "cost": "$30 adult, free under 19",
+    "setting": "indoors",
+    "booking": "Ticket, book ahead",
+    "company": "works alone",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "A seven-floor museum of modern and contemporary art. You walk at your own pace, with sculpture, photography and painting on different floors. It is quiet on weekday afternoons. Closed Thanksgiving and Christmas Day.",
+    "source_url": "https://www.sfmoma.org/visit/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf26",
+    "title": "Mission Cliffs climbing gym",
+    "kind": "Exercise and sport",
+    "when": {
+      "type": "any time",
+      "detail": "Mon-Fri 06:00-22:00, Sat-Sun 09:00-19:00"
+    },
+    "duration": "2 hours",
+    "place": {
+      "name": "Mission Cliffs",
+      "neighbourhood": "Mission"
+    },
+    "cost": "$35 day pass ($30 before 15:00 Mon-Fri); shoe rental price not confirmed",
+    "setting": "indoors",
+    "booking": "None, drop in",
+    "company": "better with company",
+    "kit": "Climbing shoes (rentable), chalk",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "An indoor climbing gym with roped walls and bouldering. First-time visitors sign a waiver online. Evenings are busy with after-work climbers. You can climb alone or pair up with a partner for belaying.",
+    "source_url": "https://touchstoneclimbing.com/mission-cliffs/welcome/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf27",
+    "title": "Archimedes Banya",
+    "kind": "Wellbeing",
+    "when": {
+      "type": "any time",
+      "detail": "Mon, Wed-Fri 12:00-23:00, Sat-Sun 10:00-23:00, Tue gender nights only"
+    },
+    "duration": "3 hours",
+    "place": {
+      "name": "Archimedes Banya",
+      "neighbourhood": "Bayview"
+    },
+    "cost": "$72 (3-hour pass), $95 all day",
+    "setting": "indoors",
+    "booking": "None, drop in",
+    "company": "works alone",
+    "kit": "ID, towel, swimwear (rules not confirmed)",
+    "alcohol_centred": false,
+    "age_limit": "18+",
+    "description": "A Russian-style bathhouse with steam rooms, a hot room and cold plunges. You cycle between heat and cold and rest on loungers. A bar and food are on site. The mood is quiet and intense, and the entry price is high.",
+    "source_url": "https://banyasf.com/essentials/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf28",
+    "title": "Kabuki Springs & Spa bathing",
+    "kind": "Wellbeing",
+    "when": {
+      "type": "any time",
+      "detail": "Mon 14:00-20:00, Tue-Sun 10:00-21:30"
+    },
+    "duration": "2.5 hours",
+    "place": {
+      "name": "Kabuki Springs & Spa",
+      "neighbourhood": "Japantown"
+    },
+    "cost": "$49 for the communal baths",
+    "setting": "indoors",
+    "booking": "Reservation required, in 2.5-hour slots",
+    "company": "works alone",
+    "kit": "Photo ID, swimsuit on Mon and Tue",
+    "alcohol_centred": false,
+    "age_limit": "12+, and 12 to 18 only with a parent or guardian",
+    "description": "A Japanese-style communal bath house with hot and cold pools, steam and sauna. Wed, Fri and Sun are women's days, Thu and Sat are men's days, and Mon and Tue are all-gender with swimsuits required. The mood is hushed and no phones. The baths take reservations only, and every guest shows photo ID.",
+    "source_url": "https://kabukisprings.com/springs-pricing-info/",
+    "checked": "2026-11-29"
+  },
+  {
+    "id": "sf29",
+    "title": "Hog Island Oyster Co at the Ferry Building",
+    "kind": "Food and drink",
+    "when": {
+      "type": "any time",
+      "detail": "Mon-Thu 11:30-20:00, Fri-Sun 11:00-20:00"
+    },
+    "duration": "1 to 1.5 hours",
+    "place": {
+      "name": "Hog Island Oyster Co",
+      "neighbourhood": "Embarcadero"
+    },
+    "cost": "Menu prices not checked",
+    "setting": "indoors",
+    "booking": "None, drop in",
+    "company": "better with company",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "None",
+    "description": "A dine-in oyster bar at the Ferry Building, with raw oysters, chowder and a drinks list. It takes no reservations, so you wait in line at busy times. Seats at the counter face the shuckers. Closed Thanksgiving and Christmas Day.",
+    "source_url": "https://hogislandoysters.com/restaurants/ferry-building/",
+    "checked": "2026-11-27"
+  },
+  {
+    "id": "sf30",
+    "title": "Dogpatch Holiday Market",
+    "kind": "Food and drink",
+    "when": {
+      "type": "one date",
+      "detail": "Sat 2026-12-12, 11:00-17:00"
+    },
+    "duration": "2 to 3 hours",
+    "place": {
+      "name": "22nd Street between Illinois and Indiana",
+      "neighbourhood": "Dogpatch"
+    },
+    "cost": "Free (reserve a spot)",
+    "setting": "outdoors",
+    "booking": "Register online first",
+    "company": "better with company",
+    "kit": "None",
+    "alcohol_centred": false,
+    "age_limit": "Not stated",
+    "description": "A street fair with local makers, artists and neighbourhood eateries on 22nd Street, plus live music and open studios. You browse stalls, eat and drink as you go. The crowd is mixed ages, with many local families. It is busy at midday.",
+    "source_url": "https://www.eventbrite.com/e/2026-dogpatch-holiday-market-tickets-2003713587278",
+    "checked": "2026-11-27"
+  }
+]

@@ -1,0 +1,64 @@
+{
+ "events": [
+  {
+   "id": 301,
+   "status": "publish",
+   "title": "Example Garden Volunteer Day",
+   "url": "https://example.com/events/301/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/301.jpg"
+   },
+   "all_day": false,
+   "start_date": "2026-12-13 09:00:00",
+   "utc_start_date": "2026-12-13 17:00:00",
+   "utc_end_date": "2026-12-13 18:30:00",
+   "cost": "Free",
+   "cost_details": {
+    "values": []
+   },
+   "venue": {
+    "id": 900,
+    "venue": "Example Garden",
+    "address": "100 Example St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": "94129",
+    "geo_lat": "37.7694",
+    "geo_lng": "-122.4862"
+   },
+   "categories": [],
+   "organizer": []
+  },
+  {
+   "id": 302,
+   "status": "publish",
+   "title": "Example Plant Talk",
+   "url": "https://example.com/events/302/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/302.jpg"
+   },
+   "all_day": false,
+   "start_date": "2026-12-13 09:00:00",
+   "utc_start_date": "2026-12-13 17:00:00",
+   "utc_end_date": "2026-12-13 18:30:00",
+   "cost": "$10",
+   "cost_details": {
+    "values": []
+   },
+   "venue": {
+    "id": 900,
+    "venue": "Example Pavilion",
+    "address": "100 Example St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": "94129",
+    "geo_lat": "",
+    "geo_lng": ""
+   },
+   "categories": [],
+   "organizer": []
+  }
+ ]
+}

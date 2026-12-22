@@ -1,0 +1,454 @@
+{
+ "about": "Register of the organiser and act ids used in the San Francisco and Watford record files, made on 1 December 2026. An organiser id is org: plus a slug of the name of the body that runs the activity, as a source page names it. An act id is act: plus a slug of the performer, team or series. A slug is the name in lower case with & written as and, accents and punctuation removed, and hyphens between words; a leading \"The\" is dropped from organiser names and kept in act names. Where a series name is a common word, the organiser name is added. The same body gets the same id in both files. Two names that may be the same body keep separate ids until that is settled. When a promoter or producer is named as presenting an event, it is the organiser; otherwise the organiser is the body that owns the official page.",
+ "organisers": [
+  {
+   "id": "org:aldenham-country-park",
+   "name": "Aldenham Country Park",
+   "records": [
+    "wf05"
+   ]
+  },
+  {
+   "id": "org:batchworth-community-council",
+   "name": "Batchworth Community Council",
+   "records": [
+    "wf30"
+   ]
+  },
+  {
+   "id": "org:bhaktivedanta-manor",
+   "name": "Bhaktivedanta Manor (International Society for Krishna Consciousness)",
+   "records": [
+    "wf07"
+   ]
+  },
+  {
+   "id": "org:bottom-of-the-hill",
+   "name": "Bottom of the Hill",
+   "records": [
+    "sf05",
+    "sf10"
+   ]
+  },
+  {
+   "id": "org:bushey-museum-trust",
+   "name": "Bushey Museum Trust",
+   "records": [
+    "wf02"
+   ]
+  },
+  {
+   "id": "org:california-academy-of-sciences",
+   "name": "California Academy of Sciences",
+   "records": [
+    "sf03"
+   ]
+  },
+  {
+   "id": "org:carrot-productions",
+   "name": "Carrot Productions",
+   "records": [
+    "wf16"
+   ]
+  },
+  {
+   "id": "org:chuckl",
+   "name": "Chuckl.",
+   "records": [
+    "wf14"
+   ]
+  },
+  {
+   "id": "org:commonwealth-club-world-affairs-of-california",
+   "name": "Commonwealth Club World Affairs of California",
+   "records": [
+    "sf04",
+    "sf07"
+   ]
+  },
+  {
+   "id": "org:croxley-green-parish-council",
+   "name": "Croxley Green Parish Council",
+   "records": [
+    "wf29"
+   ]
+  },
+  {
+   "id": "org:d20-board-game-cafe",
+   "name": "d20 Board Game Cafe",
+   "records": [
+    "wf10"
+   ]
+  },
+  {
+   "id": "org:dogpatch-art-and-business-association",
+   "name": "Dogpatch Art & Business Association (DABA)",
+   "records": [
+    "sf30"
+   ]
+  },
+  {
+   "id": "org:exploratorium",
+   "name": "Exploratorium",
+   "records": [
+    "sf18"
+   ]
+  },
+  {
+   "id": "org:flip-out",
+   "name": "Flip Out",
+   "records": [
+    "wf08"
+   ]
+  },
+  {
+   "id": "org:foodwise",
+   "name": "Foodwise",
+   "records": [
+    "sf14"
+   ]
+  },
+  {
+   "id": "org:friends-of-cassiobury-park",
+   "name": "Friends of Cassiobury Park",
+   "records": [
+    "wf26",
+    "wf27"
+   ]
+  },
+  {
+   "id": "org:golden-gate-national-parks-conservancy",
+   "name": "Golden Gate National Parks Conservancy",
+   "records": [
+    "sf01",
+    "sf02"
+   ]
+  },
+  {
+   "id": "org:hertfordshire-libraries",
+   "name": "Hertfordshire Libraries",
+   "records": [
+    "wf28"
+   ]
+  },
+  {
+   "id": "org:herts-and-middlesex-wildlife-trust",
+   "name": "Herts and Middlesex Wildlife Trust",
+   "records": [
+    "wf09"
+   ]
+  },
+  {
+   "id": "org:hog-island-oyster-company",
+   "name": "Hog Island Oyster Company",
+   "records": [
+    "sf29"
+   ]
+  },
+  {
+   "id": "org:kabuki-springs-and-spa",
+   "name": "Kabuki Springs & Spa",
+   "records": [
+    "sf28"
+   ]
+  },
+  {
+   "id": "org:marina-run-club",
+   "name": "Marina Run Club",
+   "records": [
+    "sf11"
+   ]
+  },
+  {
+   "id": "org:mechanics-institute",
+   "name": "Mechanics' Institute",
+   "records": [
+    "sf16"
+   ]
+  },
+  {
+   "id": "org:mission-bowling-club",
+   "name": "Mission Bowling Club",
+   "records": [
+    "sf19"
+   ]
+  },
+  {
+   "id": "org:musee-mecanique",
+   "name": "Musée Mécanique",
+   "records": [
+    "sf24"
+   ]
+  },
+  {
+   "id": "org:national-park-service",
+   "name": "National Park Service",
+   "records": [
+    "sf21",
+    "sf22",
+    "sf23"
+   ]
+  },
+  {
+   "id": "org:parkrun",
+   "name": "parkrun",
+   "records": [
+    "wf24",
+    "wf25"
+   ]
+  },
+  {
+   "id": "org:red-barn-productions",
+   "name": "Red Barn Productions",
+   "records": [
+    "sf13"
+   ]
+  },
+  {
+   "id": "org:redbrick-ceramic-studio",
+   "name": "RedBrick Ceramic Studio",
+   "records": [
+    "sf06"
+   ]
+  },
+  {
+   "id": "org:rock-up",
+   "name": "Rock Up",
+   "records": [
+    "wf11"
+   ]
+  },
+  {
+   "id": "org:san-francisco-ballet",
+   "name": "San Francisco Ballet",
+   "records": [
+    "sf08"
+   ]
+  },
+  {
+   "id": "org:san-francisco-marin-food-bank",
+   "name": "San Francisco-Marin Food Bank",
+   "records": [
+    "sf17"
+   ]
+  },
+  {
+   "id": "org:san-francisco-museum-of-modern-art",
+   "name": "San Francisco Museum of Modern Art",
+   "records": [
+    "sf25"
+   ]
+  },
+  {
+   "id": "org:san-francisco-zen-center",
+   "name": "San Francisco Zen Center",
+   "records": [
+    "sf15"
+   ]
+  },
+  {
+   "id": "org:san-francisco-zoo-and-gardens",
+   "name": "San Francisco Zoo & Gardens",
+   "records": [
+    "sf12"
+   ]
+  },
+  {
+   "id": "org:three-rivers-district-council",
+   "name": "Three Rivers District Council",
+   "records": [
+    "wf03"
+   ]
+  },
+  {
+   "id": "org:touchstone-climbing",
+   "name": "Touchstone Climbing",
+   "records": [
+    "sf26"
+   ]
+  },
+  {
+   "id": "org:upstage-productions",
+   "name": "Upstage Productions",
+   "records": [
+    "wf19"
+   ]
+  },
+  {
+   "id": "org:warner-bros-studio-tour-london",
+   "name": "Warner Bros. Studio Tour London",
+   "records": [
+    "wf01",
+    "wf23"
+   ]
+  },
+  {
+   "id": "org:watersmeet",
+   "name": "Watersmeet",
+   "records": [
+    "wf18",
+    "wf21"
+   ]
+  },
+  {
+   "id": "org:watford-borough-council",
+   "name": "Watford Borough Council",
+   "records": [
+    "wf04",
+    "wf06"
+   ]
+  },
+  {
+   "id": "org:watford-borough-council-and-mace-foundation",
+   "name": "Watford Borough Council & MACE Foundation",
+   "records": [
+    "wf22"
+   ]
+  },
+  {
+   "id": "org:watford-colosseum",
+   "name": "Watford Colosseum",
+   "records": [
+    "wf12",
+    "wf13",
+    "wf15"
+   ]
+  },
+  {
+   "id": "org:watford-fc",
+   "name": "Watford FC",
+   "records": [
+    "wf17"
+   ]
+  },
+  {
+   "id": "org:watford-palace-theatre",
+   "name": "Watford Palace Theatre",
+   "records": [
+    "wf20"
+   ]
+  }
+ ],
+ "acts": [
+  {
+   "id": "act:after-dark-thursday-nights",
+   "name": "After Dark Thursday Nights (Exploratorium)",
+   "type": "series",
+   "records": [
+    "sf18"
+   ]
+  },
+  {
+   "id": "act:anton-du-beke",
+   "name": "Anton Du Beke",
+   "type": "performer",
+   "records": [
+    "wf13"
+   ]
+  },
+  {
+   "id": "act:borrowbox-watch-parties",
+   "name": "BorrowBox Watch Parties",
+   "type": "series",
+   "records": [
+    "wf28"
+   ]
+  },
+  {
+   "id": "act:dark-alleys",
+   "name": "Dark Alleys",
+   "type": "series",
+   "records": [
+    "sf19"
+   ]
+  },
+  {
+   "id": "act:harry-redknapp",
+   "name": "Harry Redknapp",
+   "type": "performer",
+   "records": [
+    "wf15"
+   ]
+  },
+  {
+   "id": "act:jack-dee",
+   "name": "Jack Dee",
+   "type": "performer",
+   "records": [
+    "wf14"
+   ]
+  },
+  {
+   "id": "act:nadiya-bychkova",
+   "name": "Nadiya Bychkova",
+   "type": "performer",
+   "records": [
+    "wf18"
+   ]
+  },
+  {
+   "id": "act:national-theatre-live",
+   "name": "National Theatre Live",
+   "type": "series",
+   "records": [
+    "wf21"
+   ]
+  },
+  {
+   "id": "act:nightlife-california-academy-of-sciences",
+   "name": "NightLife (California Academy of Sciences)",
+   "type": "series",
+   "records": [
+    "sf03"
+   ]
+  },
+  {
+   "id": "act:san-francisco-ballet",
+   "name": "San Francisco Ballet",
+   "type": "performer",
+   "records": [
+    "sf08"
+   ]
+  },
+  {
+   "id": "act:shannon-shaw",
+   "name": "Shannon Shaw",
+   "type": "performer",
+   "records": [
+    "sf10"
+   ]
+  },
+  {
+   "id": "act:sonny-and-his-rhinestone-sunsets",
+   "name": "Sonny & His Rhinestone Sunsets",
+   "type": "performer",
+   "records": [
+    "sf05"
+   ]
+  },
+  {
+   "id": "act:the-damned",
+   "name": "The Damned",
+   "type": "performer",
+   "records": [
+    "wf12"
+   ]
+  },
+  {
+   "id": "act:the-snowman-with-live-orchestra",
+   "name": "The Snowman with Live Orchestra",
+   "type": "series",
+   "records": [
+    "wf16"
+   ]
+  },
+  {
+   "id": "act:watford-fc",
+   "name": "Watford FC",
+   "type": "team",
+   "records": [
+    "wf17"
+   ]
+  }
+ ]
+}

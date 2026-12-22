@@ -1,0 +1,37 @@
+{
+ "sf9001": {
+  "file": "sf9001.jpg",
+  "width": 2400,
+  "height": 1500,
+  "kind": "photo",
+  "source": "eventbrite.com"
+ },
+ "sf9002": {
+  "file": "sf9002.jpg",
+  "width": 2400,
+  "height": 1800,
+  "kind": "flyer",
+  "source": "zinefair.example"
+ },
+ "sf9003": {
+  "file": "sf9003.jpg",
+  "width": 1000,
+  "height": 1500,
+  "kind": "photo",
+  "source": "mrtipples.com"
+ },
+ "sf9005": {
+  "file": "sf9005.jpg",
+  "width": 1200,
+  "height": 800,
+  "kind": "photo",
+  "source": "missing.example"
+ },
+ "sf9006": {
+  "file": "sf9006.jpg",
+  "width": 480,
+  "height": 320,
+  "kind": "photo",
+  "source": "tinygallery.example"
+ }
+}

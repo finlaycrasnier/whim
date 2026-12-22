@@ -1,0 +1,17 @@
+{
+ "about": "What the hand-made records themselves say about demand, read from each record's own saved page on 2026-12-01. worker/scripts/set-handmade-marks.mjs reads this file. A record with an entry here gets a mark from its own evidence. Every other hand-made record takes the collector's lookup. Only a stated fact counts: a line on the page that the activity sells out. Adjectives such as 'beloved' or 'must see' and testimonials the organiser picked do not count.",
+ "signals": {
+  "sf09": {
+   "kind": "sells_out",
+   "url": "https://runsignup.com/Race/CA/SanMateo/AMerryChristmasRun5K10KSANFRANCISCO1226"
+  },
+  "sf21": {
+   "kind": "sells_out",
+   "url": "https://www.nps.gov/muwo/planyourvisit/know-before-you-go.htm"
+  },
+  "wf16": {
+   "kind": "sells_out",
+   "url": "https://www.watfordcolosseum.co.uk/events/the-snowman"
+  }
+ }
+}

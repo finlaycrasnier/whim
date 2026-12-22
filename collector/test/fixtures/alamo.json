@@ -1,0 +1,150 @@
+{
+ "data": {
+  "market": [
+   {
+    "slug": "sf",
+    "cinemas": [
+     {
+      "id": "0801",
+      "slug": "new-mission",
+      "name": "Example Mission Cinema",
+      "street1": "100 Example St",
+      "city": "San Francisco",
+      "state": "CA",
+      "postalCode": "94110",
+      "latitude": 37.7561,
+      "longitude": -122.4193
+     },
+     {
+      "id": "0802",
+      "slug": "other-cinema",
+      "name": "Example Other Cinema"
+     }
+    ]
+   }
+  ],
+  "presentations": [
+   {
+    "slug": "example-lighthouse",
+    "show": {
+     "title": "The Example Lighthouse",
+     "headline": "An invented film.",
+     "certification": "PG-13",
+     "landscapeHeroImage": {
+      "uri": "https://example.com/films/example-lighthouse.jpg"
+     }
+    }
+   },
+   {
+    "slug": "example-heist",
+    "show": {
+     "title": "Example Heist",
+     "headline": "An invented film.",
+     "certification": "PG-13",
+     "landscapeHeroImage": {
+      "uri": "https://example.com/films/example-heist.jpg"
+     }
+    }
+   },
+   {
+    "slug": "example-musical",
+    "show": {
+     "title": "Example Musical Sing-Along",
+     "headline": "An invented film.",
+     "certification": "PG-13",
+     "landscapeHeroImage": {
+      "uri": "https://example.com/films/example-musical.jpg"
+     }
+    }
+   },
+   {
+    "slug": "example-hidden",
+    "show": {
+     "title": "Example Hidden Film",
+     "headline": "An invented film.",
+     "certification": "PG-13",
+     "landscapeHeroImage": {
+      "uri": "https://example.com/films/example-hidden.jpg"
+     }
+    },
+    "isHidden": true
+   },
+   {
+    "slug": "example-no-title",
+    "show": {}
+   }
+  ],
+  "sessions": [
+   {
+    "presentationSlug": "example-lighthouse",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-14T03:00:00",
+    "status": "ONSALE",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-lighthouse",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-15T03:00:00",
+    "status": "ONSALE",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-lighthouse",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-16T03:00:00",
+    "status": "SOLDOUT",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-lighthouse",
+    "cinemaId": "0802",
+    "showTimeUtc": "2026-12-14T03:00:00",
+    "status": "ONSALE",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-heist",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-14T05:30:00",
+    "status": "ONSALE",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-heist",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-15T05:30:00",
+    "status": "ONSALE",
+    "isHidden": true
+   },
+   {
+    "presentationSlug": "example-musical",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-19T22:00:00",
+    "status": "ONSALE",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-musical",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-20T22:00:00",
+    "status": "CLOSED",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-hidden",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-14T03:00:00",
+    "status": "ONSALE",
+    "isHidden": false
+   },
+   {
+    "presentationSlug": "example-no-title",
+    "cinemaId": "0801",
+    "showTimeUtc": "2026-12-14T03:00:00",
+    "status": "ONSALE",
+    "isHidden": false
+   }
+  ]
+ }
+}

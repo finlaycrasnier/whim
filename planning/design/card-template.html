@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=block" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1080px;overflow:hidden;font-family:"M PLUS Rounded 1c",sans-serif;color:#16304d;background:#fff;display:flex;flex-direction:column}
+.top{height:470px;background:#3b6e8f url({{photo}}) center 22%/cover;position:relative}
+.top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 45%)}
+.pill{z-index:1}
+.credit{position:absolute;right:16px;bottom:10px;z-index:1;color:#fff;font-size:20px;font-weight:500;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.pill{position:absolute;left:48px;top:48px;background:#fff;color:#1479e6;font-weight:800;font-size:42px;border-radius:99px;padding:12px 34px 12px 14px;display:flex;align-items:center;gap:16px;line-height:1}
+.pill svg{width:58px;height:58px}
+.date{position:absolute;right:52px;top:66px;color:#fff;font-weight:800;font-size:42px;line-height:1}
+.body{padding:44px 60px 0}
+h1{font-weight:800;font-size:92px;line-height:1.05}
+p{font-weight:500;font-size:46px;line-height:1.3;color:#4a6178;margin-top:14px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;margin-top:38px;font-weight:500;font-size:44px;line-height:1.2}
+.f b{display:block;font-weight:800;font-size:32px;letter-spacing:.06em;color:#4a6178;margin-bottom:4px}
+.f b i{font-style:normal;font-size:36px;margin-right:10px;letter-spacing:0;vertical-align:-2px}
+</style></head><body>
+<div class="top"><div class="pill"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#2A8CFF"/><path d="M15 23Q11.8 25 13.6 27.3Q14.8 28.9 12 29.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M17 4.5 8.5 12l8 .8z" fill="#FF6B5E"/><path d="M17 4.5 24.5 13l-8-.2z" fill="#FFD23F"/><path d="M24.5 13 15 23l1.5-10.2z" fill="#FF8AD4"/><path d="M8.5 12 15 23l1.5-10.2z" fill="#fff"/></svg>whim · today's pick</div><div class="credit">{{credit}}</div></div>
+<div class="body"><h1>{{title}}</h1><p>{{hook}}</p>
+<div class="f"><div><b><i>📍</i>WHERE</b>{{where}}</div><div><b><i>🕗</i>WHEN</b>{{when}}</div><div><b><i>💵</i>COST</b>{{cost}}</div><div><b><i>⏱️</i>TIME</b>{{time}}</div></div></div>
+</body></html>

@@ -1,0 +1,2238 @@
+{
+ "about": "The 30 San Francisco entries in the typed activity record. Each record describes one activity. Its time holds dated sessions, weekly opening hours, or both. null means unknown. Times are local to San Francisco. price.amount is the standard adult price in price.currency, the lowest when several standard options exist. restrictions.min_age 0 means the official page says all ages. Each text field keeps the wording for the card. normal_reach_minutes and normal_price_usd are estimates per kind of activity and are never shown as facts. Converted on 2026-11-29. Four fields feed the embedding step, added on 2026-12-01: venue_id is the OpenStreetMap id of the place, organiser_id and act_id are listed in id-register.json, and genre is the subtype a source page states. The page behind each fact and the page text are kept outside this repo.",
+ "records": [
+  {
+   "id": "sf01",
+   "title": "Habitat restoration with the Parks Conservancy",
+   "description": "A volunteer team works on native plant habitat in the Marin Headlands for most of a day. You do physical outdoor tasks guided by Conservancy staff. Expect cold wind and mud in late November. Groups are small enough that you talk to strangers while you work.",
+   "link": "https://www.parksconservancy.org/volunteer",
+   "place_name": "Marin Headlands",
+   "map_location": null,
+   "venue_id": null,
+   "organiser_id": "org:golden-gate-national-parks-conservancy",
+   "act_id": null,
+   "kind": "Volunteering",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sun 2026-11-29, 09:30-14:30",
+    "repeats": "Monthly sessions, places vary",
+    "sessions": [
+     {
+      "start": "2026-11-29T09:30:00-08:00",
+      "end": "2026-11-29T14:30:00-08:00",
+      "status": "past"
+     },
+     {
+      "start": "2026-12-13T09:30:00-08:00",
+      "end": "2026-12-13T14:30:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 300,
+    "max": 300
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": 24,
+    "text": "Register before the day of the session"
+   },
+   "restrictions": {
+    "min_age": 10,
+    "id_required": null,
+    "text": "From age 10. Everyone signs a volunteer form, and a parent or guardian signs for under 18s"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Sturdy shoes, layers, water",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 0,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (golden-gate-national-parks-conservancy) in the collected records: the median of 12 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf02",
+   "title": "Black Point Historic Gardens volunteer morning",
+   "description": "You tend a historic garden at Fort Mason alongside other volunteers. The tasks are light to moderate, such as weeding and tidying beds. The pace is calm and the setting is near the water. It suits someone who wants to be useful without a long commitment.",
+   "link": "https://www.parksconservancy.org/volunteer",
+   "place_name": "Black Point Historic Gardens, Fort Mason",
+   "map_location": {
+    "lat": 37.80628,
+    "lon": -122.42899
+   },
+   "venue_id": "osm:way/82207054",
+   "organiser_id": "org:golden-gate-national-parks-conservancy",
+   "act_id": null,
+   "kind": "Volunteering",
+   "genre": "gardening",
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sat 2026-11-28, 10:00-12:30",
+    "repeats": "Saturdays 10:00-12:30",
+    "sessions": [
+     {
+      "start": "2026-11-28T10:00:00-08:00",
+      "end": "2026-11-28T12:30:00-08:00",
+      "status": "past"
+     },
+     {
+      "start": "2026-12-05T10:00:00-08:00",
+      "end": "2026-12-05T12:30:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 150,
+    "max": 150
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": null,
+    "text": "Registration is required"
+   },
+   "restrictions": {
+    "min_age": 15,
+    "id_required": null,
+    "text": "From age 15. Wear long trousers and closed shoes"
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Gloves if you have them, closed shoes",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 0,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (golden-gate-national-parks-conservancy) in the collected records: the median of 12 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf03",
+   "title": "California Academy of Sciences NightLife: Naughty or Nice",
+   "description": "The natural history museum opens after dark for adults only, with a bar, music and the usual exhibits. This night has a holiday theme. The crowd is mostly adults in their twenties to forties who come in pairs or groups. It is busy and loud compared with a daytime visit. This is the last NightLife until 13 January.",
+   "link": "https://www.calacademy.org/nightlife",
+   "place_name": "California Academy of Sciences",
+   "map_location": {
+    "lat": 37.76982,
+    "lon": -122.4661
+   },
+   "venue_id": "osm:way/28695389",
+   "organiser_id": "org:california-academy-of-sciences",
+   "act_id": "act:nightlife-california-academy-of-sciences",
+   "kind": "Arts and culture",
+   "genre": null,
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Thu 2026-12-03, 18:00-22:00",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-03T18:00:00-08:00",
+      "end": "2026-12-03T22:00:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 180,
+    "max": 240
+   },
+   "price": {
+    "amount": 26,
+    "currency": "USD",
+    "text": "$26 ($5 with an EBT card)"
+   },
+   "booking": {
+    "required": false,
+    "lead_hours": 0,
+    "text": "Buy ahead to skip the queue. $5 EBT tickets are sold at the ticket window"
+   },
+   "restrictions": {
+    "min_age": 21,
+    "id_required": true,
+    "text": "21 and over, with a physical photo ID"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "Main entrance wheelchair-accessible (street level or elevator from garage); ADA ramps to all exhibits; reserved disabled seating in planetarium and Forum Theater"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 40,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (california-academy-of-sciences) in the collected records: the median of 2 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf04",
+   "title": "50 Years of Mother Jones talk",
+   "description": "Two people from the nonprofit news magazine Mother Jones talk about its history and its investigations. The talk also covers its lawsuit against OpenAI and how nonprofit news can survive. You sit in an auditorium and listen. Audiences skew older and policy-minded, and there is time for questions.",
+   "link": "https://www.commonwealthclub.org/events/2026-12-03/50-years-mother-jones-adam-hochschild-and-monika-bauerlein",
+   "place_name": "Commonwealth Club World Affairs",
+   "map_location": {
+    "lat": 37.79324,
+    "lon": -122.39265
+   },
+   "venue_id": "osm:node/9659886917",
+   "organiser_id": "org:commonwealth-club-world-affairs-of-california",
+   "act_id": null,
+   "kind": "Learning and making",
+   "genre": null,
+   "setting": "indoors",
+   "status": "cancelled",
+   "time": {
+    "fixed_start": true,
+    "text": "Thu 2026-12-03, 18:00-19:00 (doors 17:30)",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-03T18:00:00-08:00",
+      "end": "2026-12-03T19:00:00-08:00",
+      "status": "cancelled"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 60
+   },
+   "price": {
+    "amount": 25,
+    "currency": "USD",
+    "text": "$25 in person ($10 online)"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Building wheelchair accessible; accessible restrooms on all floors; auditoriums have movable seating for wheelchairs; hearing loop in both auditoriums"
+   },
+   "normal_reach_minutes": 35,
+   "normal_price_usd": 25,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf05",
+   "title": "Sonny & His Rhinestone Sunsets at Bottom of the Hill",
+   "description": "Three acts play folk, garage and country-leaning rock in a small, long-running club. You stand close to the stage. The room is dim and fills up by the second band. The crowd is mostly local music fans.",
+   "link": "https://bottomofthehill.com/20261205.html",
+   "place_name": "Bottom of the Hill",
+   "map_location": {
+    "lat": 37.76496,
+    "lon": -122.39641
+   },
+   "venue_id": "osm:way/267242909",
+   "organiser_id": "org:bottom-of-the-hill",
+   "act_id": "act:sonny-and-his-rhinestone-sunsets",
+   "kind": "Live shows",
+   "genre": "folk garage rock indie pop",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sat 2026-12-05, doors 20:00, music 20:30",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-05T20:00:00-08:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 180,
+    "max": 180
+   },
+   "price": {
+    "amount": 20,
+    "currency": "USD",
+    "text": "$20 ($25.31 online with fee)"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": 21,
+    "id_required": null,
+    "text": "21 and over"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Earplugs",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "Wheelchair accessible via front door; staff can set up seating if asked 1 day ahead; only the men's room is accessible (staff help women)"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 45,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the organiser (bottom-of-the-hill) in the collected records: the median of 17 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf06",
+   "title": "Sunday hand-building clay workshop",
+   "description": "Studio members teach a step-by-step hand-building class in a nonprofit ceramics studio. You make a piece from clay with your hands. The studio sits on a third floor. Class sizes are small, so you talk to the teacher and a few other beginners.",
+   "link": "https://www.eventbrite.com/e/redbrick-ceramic-studio-sunday-25-workshops-100-300-pm-tickets-2003309301047",
+   "place_name": "RedBrick Ceramic Studio",
+   "map_location": {
+    "lat": 37.76327,
+    "lon": -122.41939
+   },
+   "venue_id": null,
+   "organiser_id": "org:redbrick-ceramic-studio",
+   "act_id": null,
+   "kind": "Learning and making",
+   "genre": "ceramic hand building workshops",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sun 2026-12-06, 13:00-15:00",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-06T13:00:00-08:00",
+      "end": "2026-12-06T15:00:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 120
+   },
+   "price": {
+    "amount": 28.52,
+    "currency": "USD",
+    "text": "$25 ($28.52 with fee)"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": 3,
+    "text": "Online sales stop 3 hours before the start"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Studio is in a building with elevator access (stated for members on the studio home page)"
+   },
+   "normal_reach_minutes": 35,
+   "normal_price_usd": 90,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the organiser (redbrick-ceramic-studio) in the collected records: the median of 2 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf07",
+   "title": "Holiday Mixer at the Commonwealth Club",
+   "description": "A club evening with a jazz band, a poetry reading, an art show and a hosted bar with light bites. You mingle with other attendees, most of them club members and local professionals. It is a standing, talking event, so it asks for small talk with strangers. The ticket price includes the drinks.",
+   "link": "https://www.commonwealthclub.org/events/2026-12-11/holiday-mixer-2026",
+   "place_name": "Commonwealth Club World Affairs",
+   "map_location": {
+    "lat": 37.79324,
+    "lon": -122.39265
+   },
+   "venue_id": "osm:node/9659886917",
+   "organiser_id": "org:commonwealth-club-world-affairs-of-california",
+   "act_id": null,
+   "kind": "Social and games",
+   "genre": "holiday mixer",
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": false,
+    "text": "Fri 2026-12-11, 18:00-20:30 (doors 17:30)",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-11T18:00:00-08:00",
+      "end": "2026-12-11T20:30:00-08:00",
+      "status": null
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 150,
+    "max": 150
+   },
+   "price": {
+    "amount": 50,
+    "currency": "USD",
+    "text": "$50 ($35 members)"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "needs_company",
+   "kit_or_skill": "none",
+   "alcohol_centred": true,
+   "access": {
+    "step_free": null,
+    "text": "Building wheelchair accessible; accessible restrooms on all floors; auditoriums have movable seating for wheelchairs; hearing loop in both auditoriums"
+   },
+   "normal_reach_minutes": 35,
+   "normal_price_usd": 40,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf08",
+   "title": "Nutcracker at San Francisco Ballet",
+   "description": "The company dances its full-length Nutcracker with live staging in the Opera House. The story and music are familiar, so you can follow without background. The audience mixes families with children and dressed-up couples. Evening shows tend to sell well in December.",
+   "link": "https://www.sfballet.org/productions/nutcracker/",
+   "place_name": "War Memorial Opera House",
+   "map_location": {
+    "lat": 37.77854,
+    "lon": -122.42093
+   },
+   "venue_id": "osm:way/32865161",
+   "organiser_id": "org:san-francisco-ballet",
+   "act_id": "act:san-francisco-ballet",
+   "kind": "Live shows",
+   "genre": "ballet",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sat 2026-12-12, 19:00",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-12T19:00:00-08:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 120
+   },
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": 3,
+    "id_required": null,
+    "text": "From age 3. Every child needs a ticket and a seat"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Smart clothes",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "Van Ness, Grove and Carriage entrances wheelchair accessible without stairs; elevators to all floors except 5th-floor Balcony (stairs); wheelchair spaces in Orchestra and Dress Circle; accessible restrooms"
+   },
+   "normal_reach_minutes": 60,
+   "normal_price_usd": 200,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the act (san-francisco-ballet) in the collected records: the median of 4 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf09",
+   "title": "A Merry Christmas Run 5K/10K/half",
+   "description": "A small private run in festive costume on paths around Seal Point Park, with a capped field in each start wave. You pick 5K, 10K or half marathon. The mood is relaxed and runners are mostly recreational. The course map arrives by email before race day.",
+   "link": "https://runsignup.com/Race/CA/SanMateo/AMerryChristmasRun5K10KSANFRANCISCO1226",
+   "place_name": "Seal Point Park, San Mateo",
+   "map_location": {
+    "lat": 37.57397,
+    "lon": -122.30119
+   },
+   "venue_id": "osm:way/334389000",
+   "organiser_id": null,
+   "act_id": null,
+   "kind": "Exercise and sport",
+   "genre": "holiday run",
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sat 2026-12-26, waves 07:30, 08:00, 08:30",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-26T07:30:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-26T08:00:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-26T08:30:00-08:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 180
+   },
+   "price": {
+    "amount": 52.94,
+    "currency": "USD",
+    "text": "5K $52.94, 10K $59.30, half marathon $69.90, fees included"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": 9.5,
+    "text": "Register by 22:00 on 25 December 2026. A wave can fill earlier"
+   },
+   "restrictions": {
+    "min_age": 0,
+    "id_required": null,
+    "text": "Under 18 with a guardian"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Running shoes, costume if you like",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 50,
+   "normal_price_usd": 75,
+   "sentiment": {
+    "mark": 4,
+    "reason": "The record's own page says it sells out, a sign of demand. No rating was read.",
+    "date": "2026-12-01",
+    "pages": [
+     "https://runsignup.com/Race/CA/SanMateo/AMerryChristmasRun5K10KSANFRANCISCO1226"
+    ]
+   }
+  },
+  {
+   "id": "sf10",
+   "title": "Shannon Shaw New Year's Eve at Bottom of the Hill",
+   "description": "The soul-rock singer Shannon Shaw plays the last night of a farewell week for the club's current owners, with a folk-rock opener and DJs playing 50s and 60s tunes. The room is small, hot and crowded. It is an expensive night with a party crowd that counts down at midnight.",
+   "link": "https://bottomofthehill.com/20261231.html",
+   "place_name": "Bottom of the Hill",
+   "map_location": {
+    "lat": 37.76496,
+    "lon": -122.39641
+   },
+   "venue_id": "osm:way/267242909",
+   "organiser_id": "org:bottom-of-the-hill",
+   "act_id": "act:shannon-shaw",
+   "kind": "Live shows",
+   "genre": "instrumental alternative rock",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Thu 2026-12-31, doors 20:00, music 21:00",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-31T20:00:00-08:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 240,
+    "max": 240
+   },
+   "price": {
+    "amount": 100,
+    "currency": "USD",
+    "text": "$100 ($118.26 with fee)"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": 0,
+    "id_required": null,
+    "text": "none (all ages)"
+   },
+   "company": "needs_company",
+   "kit_or_skill": "Earplugs, ID",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "Wheelchair accessible via front door; staff can set up seating if asked 1 day ahead; only the men's room is accessible (staff help women)"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 45,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the act (shannon-shaw) in the collected records: the median of 2 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf11",
+   "title": "Marina Run Club Saturday run",
+   "description": "A free group run starts at Marina Green with a choice of three distances. No sign-up or membership is needed to try it. Runners split into pace groups, so you can run alone within the pack or chat. It is a weekly regular crowd, so the first visit means meeting strangers.",
+   "link": "https://www.marinarunclub.com/events",
+   "place_name": "500 Marina Green (Philz Coffee Truck)",
+   "map_location": {
+    "lat": 37.80591,
+    "lon": -122.44203
+   },
+   "venue_id": "osm:way/16761472",
+   "organiser_id": "org:marina-run-club",
+   "act_id": null,
+   "kind": "Exercise and sport",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Every Saturday 08:00",
+    "repeats": "Every Saturday 08:00",
+    "sessions": [
+     {
+      "start": "2026-12-05T08:00:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-12T08:00:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-19T08:00:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-26T08:00:00-08:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 120
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free to try"
+   },
+   "booking": {
+    "required": false,
+    "lead_hours": 0,
+    "text": "none"
+   },
+   "restrictions": {
+    "min_age": 0,
+    "id_required": null,
+    "text": "none"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Running shoes",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 25,
+   "normal_price_usd": 0,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf12",
+   "title": "ZooLights at the San Francisco Zoo",
+   "description": "You walk through the zoo after dark among lit displays and decorations. Carts sell hot chocolate, cider and pretzels. The path is long and mostly flat, and the ocean wind makes it cold. Families with children make up most of the crowd.",
+   "link": "https://www.sfzoo.org/zoolights/",
+   "place_name": "San Francisco Zoo & Gardens",
+   "map_location": {
+    "lat": 37.73275,
+    "lon": -122.50239
+   },
+   "venue_id": "osm:way/404847048",
+   "organiser_id": "org:san-francisco-zoo-and-gardens",
+   "act_id": null,
+   "kind": "Outdoors",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Wed-Thu & Sun 17:30-21:00, Fri-Sat 17:30-22:00, closed Mon-Tue, to 2027-01-03",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "wed",
+       "thu",
+       "sun"
+      ],
+      "open": "17:30",
+      "close": "21:00"
+     },
+     {
+      "days": [
+       "fri",
+       "sat"
+      ],
+      "open": "17:30",
+      "close": "22:00"
+     }
+    ],
+    "until": "2027-01-03",
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 120
+   },
+   "price": {
+    "amount": 30,
+    "currency": "USD",
+    "text": "$30 adult, $21 child (2-11)"
+   },
+   "booking": {
+    "required": false,
+    "lead_hours": 0,
+    "text": "none"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Warm coat",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Wheelchairs and strollers for rent at the main family entrance. A sensory guide is available"
+   },
+   "normal_reach_minutes": 50,
+   "normal_price_usd": 35,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf13",
+   "title": "Great Dickens Christmas Fair",
+   "description": "Performers play Victorian London characters throughout the Cow Palace halls while you wander shops, shows and food stalls. Many visitors come in costume. It is crowded and loud on weekends. Tickets sell only online, with no box office.",
+   "link": "https://dickensfair.com/tickets/",
+   "place_name": "Cow Palace",
+   "map_location": {
+    "lat": 37.70618,
+    "lon": -122.42021
+   },
+   "venue_id": "osm:way/24539226",
+   "organiser_id": "org:red-barn-productions",
+   "act_id": null,
+   "kind": "Arts and culture",
+   "genre": null,
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Weekends 2026-11-21 to 12-20 plus Fri 2026-11-27 (11 days); Twilight entry 15:00-18:00",
+    "repeats": "Weekends to 2026-12-20",
+    "sessions": [
+     {
+      "start": "2026-12-05T10:00:00-08:00",
+      "end": "2026-12-05T18:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-06T10:00:00-08:00",
+      "end": "2026-12-06T18:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-12T10:00:00-08:00",
+      "end": "2026-12-12T18:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-13T10:00:00-08:00",
+      "end": "2026-12-13T18:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-19T10:00:00-08:00",
+      "end": "2026-12-19T18:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-20T10:00:00-08:00",
+      "end": "2026-12-20T18:00:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 240,
+    "max": 360
+   },
+   "price": {
+    "amount": 50,
+    "currency": "USD",
+    "text": "$50 adult ($35 Twilight), plus parking"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": null,
+    "text": "Online tickets only, for a set date. Daily numbers are limited"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": "None (adult ticket from 13)"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Victorian costume if you like",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "Wheelchairs rent for $15 per half day. Accessible toilets, reserved seating and golf cart shuttles. The way down to the Fair is a steep ramp, with a shuttle or help on offer"
+   },
+   "normal_reach_minutes": 60,
+   "normal_price_usd": 60,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf14",
+   "title": "Ferry Plaza Farmers Market",
+   "description": "Stalls of local farms and food makers line the front of the Ferry Building, and the Saturday market also fills the bay-side plaza. You can graze on hot food and taste produce as you go. Saturday is packed with tourists and locals. Tuesday and Thursday are smaller and calmer.",
+   "link": "https://www.ferrybuildingmarketplace.com/farmers-market/",
+   "place_name": "Ferry Building",
+   "map_location": {
+    "lat": 37.79555,
+    "lon": -122.39347
+   },
+   "venue_id": "osm:way/558731934",
+   "organiser_id": "org:foodwise",
+   "act_id": null,
+   "kind": "Food and drink",
+   "genre": "farmers market",
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Tue and Thu 10:00-14:00, Sat 08:00-14:00",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "tue",
+       "thu"
+      ],
+      "open": "10:00",
+      "close": "14:00"
+     },
+     {
+      "days": [
+       "sat"
+      ],
+      "open": "08:00",
+      "close": "14:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 120
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free entry, food extra"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": "No pets or dogs in the market; service animals allowed. No age limit stated."
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Bag for shopping",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "ADA accessible parking in Ferry Building lots; curb drop-off in front. Public restrooms are ADA accessible."
+   },
+   "normal_reach_minutes": 25,
+   "normal_price_usd": 0,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (foodwise) in the collected records: the median of 2 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf15",
+   "title": "Wednesday Dharma talk at SF Zen Center",
+   "description": "A teacher gives a public talk in the Buddha Hall, and the Center says it suits beginners. You sit quietly and listen. The mood is calm and reserved, with little socialising. Visitors enter through the Laguna Street door and should arrive early.",
+   "link": "https://www.sfzc.org/locations/city-center/zen-meditation-practice-city-center/daily-schedule-city-center",
+   "place_name": "San Francisco Zen Center City Center",
+   "map_location": {
+    "lat": 37.77391,
+    "lon": -122.42612
+   },
+   "venue_id": "osm:relation/3439271",
+   "organiser_id": "org:san-francisco-zen-center",
+   "act_id": null,
+   "kind": "Wellbeing",
+   "genre": "dharma talk",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Every Wednesday 19:30 (weekday sitting also 17:40-18:20)",
+    "repeats": "Every Wednesday 19:30",
+    "sessions": [
+     {
+      "start": "2026-12-02T19:30:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-09T19:30:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-16T19:30:00-08:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-23T19:30:00-08:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 60
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free (donations accepted)"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": 0,
+    "id_required": null,
+    "text": "none"
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Comfortable clothes",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Building renovated in 2024 with new bathrooms, a Welcome Center and an elevator."
+   },
+   "normal_reach_minutes": 30,
+   "normal_price_usd": 15,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (san-francisco-zen-center) in the collected records: the median of 6 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf16",
+   "title": "Monthly Chess Social at the Mechanics' Institute",
+   "description": "Players meet in the historic chess room of a members' library to play casual games. You can turn up alone and find an opponent. The room is quiet and the crowd ranges from beginners to rated players. The Institute also hosts rated tournaments on other dates.",
+   "link": "https://www.milibrary.org/chess",
+   "place_name": "Mechanics' Institute Chess Room",
+   "map_location": {
+    "lat": 37.78885,
+    "lon": -122.40304
+   },
+   "venue_id": "osm:node/392199341",
+   "organiser_id": "org:mechanics-institute",
+   "act_id": null,
+   "kind": "Social and games",
+   "genre": "chess socials",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "First Friday of each month, 17:00 (next 2026-12-04)",
+    "repeats": "First Friday of each month, 17:00",
+    "sessions": [
+     {
+      "start": "2026-12-04T17:00:00-08:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 120
+   },
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 30,
+   "normal_price_usd": 15,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (mechanics-institute) in the collected records: the median of 5 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf17",
+   "title": "Warehouse volunteer shift at the SF-Marin Food Bank",
+   "description": "Volunteers sort produce, repack dry goods and fill grocery boxes on a warehouse floor. The work is repetitive and on your feet. Groups of coworkers and friends are common, and individuals join in too. You must book a space before you go.",
+   "link": "https://www.sfmfoodbank.org/volunteer/",
+   "place_name": "SF-Marin Food Bank Illinois Warehouse",
+   "map_location": {
+    "lat": 37.74912,
+    "lon": -122.38693
+   },
+   "venue_id": null,
+   "organiser_id": "org:san-francisco-marin-food-bank",
+   "act_id": null,
+   "kind": "Volunteering",
+   "genre": "volunteer in the warehouse",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Shifts run most days; book a slot online (clock times not confirmed)",
+    "repeats": "Shifts most days, times not stated",
+    "sessions": [],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 180,
+    "max": 180
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": null,
+    "text": "Each person registers and books a slot online"
+   },
+   "restrictions": {
+    "min_age": 11,
+    "id_required": null,
+    "text": "Illinois Warehouse minimum age 11"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Closed shoes, waiver form",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 40,
+   "normal_price_usd": 0,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf18",
+   "title": "Exploratorium After Dark",
+   "description": "The hands-on science museum opens for adults only, with a different theme each Thursday. You try exhibits and meet other visitors. It is lively and social but quieter than a school-day visit. Dates after 17 December were not listed.",
+   "link": "https://www.exploratorium.edu/visit/calendar/after-dark",
+   "place_name": "Exploratorium, Pier 15",
+   "map_location": {
+    "lat": 37.80162,
+    "lon": -122.39737
+   },
+   "venue_id": "osm:node/621529017",
+   "organiser_id": "org:exploratorium",
+   "act_id": "act:after-dark-thursday-nights",
+   "kind": "Learning and making",
+   "genre": null,
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Every Thursday 18:00-22:00 (Dec 3 Rule Breakers, Dec 10 Unplug and Play, Dec 17 Solstice)",
+    "repeats": "Every Thursday 18:00-22:00",
+    "sessions": [
+     {
+      "start": "2026-12-03T18:00:00-08:00",
+      "end": "2026-12-03T22:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-10T18:00:00-08:00",
+      "end": "2026-12-10T22:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-17T18:00:00-08:00",
+      "end": "2026-12-17T22:00:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 180,
+    "max": 240
+   },
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "text": null
+   },
+   "booking": {
+    "required": false,
+    "lead_hours": 0,
+    "text": "Tickets online or at the museum, while places last"
+   },
+   "restrictions": {
+    "min_age": 18,
+    "id_required": null,
+    "text": "18 and over. Free for members and donors with their card and ID"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "All spaces navigable by wheelchair. Free wheelchair loan (ID deposit), automatic doors, elevator to 2nd floor. Tactile Dome: only first room wheelchair accessible. Sensory kits and ASL with 1 week notice."
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 40,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf19",
+   "title": "Dark Alleys goth bowling night",
+   "description": "A monthly goth-themed night at a modern bowling alley with a bar and food. You bowl in teams on shared lanes. Costumes and dark music set the tone. It works best with friends.",
+   "link": "https://www.missionbowlingclub.com/",
+   "place_name": "Mission Bowling Club",
+   "map_location": {
+    "lat": 37.76392,
+    "lon": -122.4167
+   },
+   "venue_id": "osm:way/224919831",
+   "organiser_id": "org:mission-bowling-club",
+   "act_id": "act:dark-alleys",
+   "kind": "Social and games",
+   "genre": "darkwave bowling",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "First Monday of each month, 18:00-22:00 (next 2026-12-07)",
+    "repeats": "First Monday of each month, 18:00-22:00",
+    "sessions": [
+     {
+      "start": "2026-12-07T18:00:00-08:00",
+      "end": "2026-12-07T22:00:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 180
+   },
+   "price": {
+    "amount": 12,
+    "currency": "USD",
+    "text": "$12 entry, bowling and shoe rental included"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": 21,
+    "id_required": null,
+    "text": "21+ for Dark Alleys night (6-10pm)"
+   },
+   "company": "needs_company",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 35,
+   "normal_price_usd": 25,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (mission-bowling-club) in the collected records: the median of 2 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf20",
+   "title": "Banya Women's Night",
+   "description": "A Russian-style bathhouse opens its steam rooms, plunge pools and bar to women only. You move between hot and cold rooms and rest in between. It is quiet and body-aware, with little pressure to chat. The night is open to all who identify as women.",
+   "link": "https://banyasf.com/hours/",
+   "place_name": "Archimedes Banya",
+   "map_location": {
+    "lat": 37.73055,
+    "lon": -122.37273
+   },
+   "venue_id": "osm:node/1575668183",
+   "organiser_id": null,
+   "act_id": null,
+   "kind": "Wellbeing",
+   "genre": null,
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "First Tuesday of each month, 17:00-22:00 (next 2026-12-01)",
+    "repeats": "First Tuesday of each month, 17:00-22:00",
+    "sessions": [
+     {
+      "start": "2026-12-01T17:00:00-08:00",
+      "end": "2026-12-01T22:00:00-08:00",
+      "status": "live",
+      "who": "women"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 180,
+    "max": 180
+   },
+   "price": {
+    "amount": 72,
+    "currency": "USD",
+    "text": "$72 Basic 3-hour pass. The price for this night is not stated"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Entry needs a pass. Packages and services need a booking, with 24 hours to cancel"
+   },
+   "restrictions": {
+    "min_age": 18,
+    "id_required": true,
+    "text": "18 and over with government ID. Women's Night is for women"
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "ID, towel",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 80,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-11-29",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf21",
+   "title": "Muir Woods National Monument",
+   "description": "You walk boardwalks and trails among old coast redwoods. The park requires a parking or shuttle reservation, and these sell out on weekends. It is quiet on weekday mornings and crowded at midday. The shuttle runs only on seasonal weekends and holidays.",
+   "link": "https://www.nps.gov/muwo/planyourvisit/know-before-you-go.htm",
+   "place_name": "Muir Woods National Monument",
+   "map_location": {
+    "lat": 37.89639,
+    "lon": -122.58022
+   },
+   "venue_id": "osm:relation/6229828",
+   "organiser_id": "org:national-park-service",
+   "act_id": null,
+   "kind": "Outdoors",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Daily 08:00-17:00 in winter",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat",
+       "sun"
+      ],
+      "open": "08:00",
+      "close": "17:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 180
+   },
+   "price": {
+    "amount": 15,
+    "currency": "USD",
+    "text": "$15 entry per adult, plus a parking or shuttle reservation"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": null,
+    "text": "Parking reservation required online ahead; shuttle reservation required; hikers/bikers need no parking reservation"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": "No pets (service animals only), no bikes on trails, eating only in plaza or cafe patio. No age limit listed."
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Walking shoes, layers",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "About 2 miles firm flat trails with benches; raised boardwalk; accessible parking, restrooms, cafe; free loan wheelchairs; Braille map, listening devices."
+   },
+   "normal_reach_minutes": 90,
+   "normal_price_usd": 20,
+   "sentiment": {
+    "mark": 4,
+    "reason": "The record's own page says it sells out, a sign of demand. No rating was read.",
+    "date": "2026-12-01",
+    "pages": [
+     "https://www.nps.gov/muwo/planyourvisit/know-before-you-go.htm"
+    ]
+   }
+  },
+  {
+   "id": "sf22",
+   "title": "Lands End Coastal Trail",
+   "description": "A cliffside trail passes cypress groves, ocean views and the Sutro Baths ruins, with a view of the Golden Gate. The Legion of Honor overlook and a WWII memorial sit along the route. It is popular with locals and visitors, and fog often rolls in. The path is rocky in places.",
+   "link": "https://www.nps.gov/goga/planyourvisit/landsend.htm",
+   "place_name": "Lands End",
+   "map_location": {
+    "lat": 37.77976,
+    "lon": -122.5116
+   },
+   "venue_id": "osm:relation/2142026",
+   "organiser_id": "org:national-park-service",
+   "act_id": null,
+   "kind": "Outdoors",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Open daily",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat",
+       "sun"
+      ],
+      "open": null,
+      "close": null
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 90,
+    "max": 120
+   },
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Walking shoes, windproof jacket",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "Wheelchair-accessible trails start at the Merrie Way car park. Stairs and toilets not stated"
+   },
+   "normal_reach_minutes": 30,
+   "normal_price_usd": 0,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the organiser (national-park-service) in the collected records: the median of 1 stored mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf23",
+   "title": "Marin Headlands and Point Bonita trail",
+   "description": "Trails cross coastal hills with views of the Golden Gate and the ocean, and the Point Bonita trail is a half-mile walk of about an hour. It is steep and loose in places. The suspension bridge to the lighthouse is closed, so you reach only the end of the trail. Phone signal is poor.",
+   "link": "https://www.nps.gov/goga/planyourvisit/point-bonita-lighthouse-trail.htm",
+   "place_name": "Marin Headlands",
+   "map_location": {
+    "lat": 37.8158,
+    "lon": -122.52816
+   },
+   "venue_id": "osm:node/8964018473",
+   "organiser_id": "org:national-park-service",
+   "act_id": null,
+   "kind": "Outdoors",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Open daily. The suspension bridge is closed for maintenance, so the lighthouse cannot be reached",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat",
+       "sun"
+      ],
+      "open": null,
+      "close": null
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 180
+   },
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": "No pets and no bikes. Stay on the trail, keep food close and do not feed the wildlife"
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Hiking shoes, layers",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": false,
+    "text": "Half-mile trail steep and uneven with loose gravel; wheelchairs not advised; ADA parking spots; accessible restroom at parking area, none at lighthouse."
+   },
+   "normal_reach_minutes": 90,
+   "normal_price_usd": 20,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the organiser (national-park-service) in the collected records: the median of 1 stored mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf24",
+   "title": "Musée Mécanique",
+   "description": "A large collection of working antique arcade machines and mechanical music boxes fills a hall on the wharf. You pay coins to play. It is noisy and packed with tourists in summer. Entry is free.",
+   "link": "https://museemecanique.com/visit",
+   "place_name": "Musée Mécanique",
+   "map_location": {
+    "lat": 37.80925,
+    "lon": -122.41579
+   },
+   "venue_id": "osm:node/368166365",
+   "organiser_id": "org:musee-mecanique",
+   "act_id": null,
+   "kind": "Arts and culture",
+   "genre": null,
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Every day 10:00-20:00",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat",
+       "sun"
+      ],
+      "open": "10:00",
+      "close": "20:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 120
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free entry, coins for games"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Coins",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 40,
+   "normal_price_usd": 30,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the venue (Musée Mécanique) in the collected records: the median of 1 stored mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf25",
+   "title": "SFMOMA",
+   "description": "A seven-floor museum of modern and contemporary art. You walk at your own pace, with sculpture, photography and painting on different floors. It is quiet on weekday afternoons. Closed Thanksgiving and Christmas Day.",
+   "link": "https://www.sfmoma.org/visit/",
+   "place_name": "San Francisco Museum of Modern Art",
+   "map_location": {
+    "lat": 37.78592,
+    "lon": -122.40074
+   },
+   "venue_id": "osm:way/41692824",
+   "organiser_id": "org:san-francisco-museum-of-modern-art",
+   "act_id": null,
+   "kind": "Arts and culture",
+   "genre": "modern and contemporary art museum",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Mon-Tue 10:00-17:00, Wed closed, Thu 12:00-20:00, Fri-Sun 10:00-17:00",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "fri",
+       "sat",
+       "sun"
+      ],
+      "open": "10:00",
+      "close": "17:00"
+     },
+     {
+      "days": [
+       "thu"
+      ],
+      "open": "12:00",
+      "close": "20:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": [
+     "2026-12-25"
+    ]
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 180
+   },
+   "price": {
+    "amount": 30,
+    "currency": "USD",
+    "text": "$30 adult, free under 19"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Buy tickets online via the Get Tickets link; page does not state a required lead time"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": true,
+    "text": "Entrance and floors accessible to wheeled devices; Third St drop-off; elevators; free stools, wheelchairs, canes at coat check; Braille/large-print maps; audio descriptions; single-stall restrooms floors 2 and 4."
+   },
+   "normal_reach_minutes": 40,
+   "normal_price_usd": 30,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf26",
+   "title": "Mission Cliffs climbing gym",
+   "description": "An indoor climbing gym with roped walls and bouldering. First-time visitors sign a waiver online. Evenings are busy with after-work climbers. You can climb alone or pair up with a partner for belaying.",
+   "link": "https://touchstoneclimbing.com/mission-cliffs/welcome/",
+   "place_name": "Mission Cliffs",
+   "map_location": {
+    "lat": 37.76067,
+    "lon": -122.41241
+   },
+   "venue_id": "osm:way/113283290",
+   "organiser_id": "org:touchstone-climbing",
+   "act_id": null,
+   "kind": "Exercise and sport",
+   "genre": "rock climbing",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Mon-Fri 06:00-22:00, Sat-Sun 09:00-19:00",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri"
+      ],
+      "open": "06:00",
+      "close": "22:00"
+     },
+     {
+      "days": [
+       "sat",
+       "sun"
+      ],
+      "open": "09:00",
+      "close": "19:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 120
+   },
+   "price": {
+    "amount": 35,
+    "currency": "USD",
+    "text": "$35 day pass ($30 before 15:00 Mon-Fri)"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "No booking stated for a day pass. Classes need an online booking, open from 24 hours before"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": "Online waiver. Under 14s need supervision. Youth programmes start at age 7. The $15 access pass needs photo ID with an EBT or MediCal card"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Climbing shoes (rentable), chalk",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 35,
+   "normal_price_usd": 40,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (touchstone-climbing) in the collected records: the median of 3 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf27",
+   "title": "Archimedes Banya",
+   "description": "A Russian-style bathhouse with steam rooms, a hot room and cold plunges. You cycle between heat and cold and rest on loungers. A bar and food are on site. The mood is quiet and intense, and the entry price is high.",
+   "link": "https://banyasf.com/essentials/",
+   "place_name": "Archimedes Banya",
+   "map_location": {
+    "lat": 37.73055,
+    "lon": -122.37273
+   },
+   "venue_id": "osm:node/1575668183",
+   "organiser_id": null,
+   "act_id": null,
+   "kind": "Wellbeing",
+   "genre": null,
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Mon, Wed-Fri 12:00-23:00, Sat-Sun 10:00-23:00, Tue gender nights only",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "wed",
+       "thu",
+       "fri"
+      ],
+      "open": "12:00",
+      "close": "23:00"
+     },
+     {
+      "days": [
+       "sat",
+       "sun"
+      ],
+      "open": "10:00",
+      "close": "23:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 180,
+    "max": 180
+   },
+   "price": {
+    "amount": 72,
+    "currency": "USD",
+    "text": "$72 (3-hour pass), $95 all day"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Packages and services need a booking, with 24 hours to cancel"
+   },
+   "restrictions": {
+    "min_age": 18,
+    "id_required": true,
+    "text": "18 and over with government ID. The first and third Tuesday evenings are for women or men only"
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "ID, towel, swimwear (rules not confirmed)",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 80,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-11-29",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf28",
+   "title": "Kabuki Springs & Spa bathing",
+   "description": "A Japanese-style communal bath house with hot and cold pools, steam and sauna. Wed, Fri and Sun are women's days, Thu and Sat are men's days, and Mon and Tue are all-gender with swimsuits required. The mood is hushed and no phones. The baths take reservations only, and every guest shows photo ID.",
+   "link": "https://kabukisprings.com/springs-pricing-info/",
+   "place_name": "Kabuki Springs & Spa",
+   "map_location": {
+    "lat": 37.7847,
+    "lon": -122.43262
+   },
+   "venue_id": "osm:node/6546393013",
+   "organiser_id": "org:kabuki-springs-and-spa",
+   "act_id": null,
+   "kind": "Wellbeing",
+   "genre": "communal bathhouse",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Mon 14:00-20:00, Tue-Sun 10:00-21:30. Women Sun, Wed, Fri. Men Thu, Sat. All genders Mon, Tue",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon"
+      ],
+      "open": "14:00",
+      "close": "20:00",
+      "who": "all, swimsuit required"
+     },
+     {
+      "days": [
+       "tue"
+      ],
+      "open": "10:00",
+      "close": "21:30",
+      "who": "all, swimsuit required"
+     },
+     {
+      "days": [
+       "wed",
+       "fri",
+       "sun"
+      ],
+      "open": "10:00",
+      "close": "21:30",
+      "who": "women"
+     },
+     {
+      "days": [
+       "thu",
+       "sat"
+      ],
+      "open": "10:00",
+      "close": "21:30",
+      "who": "men"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 150,
+    "max": 150
+   },
+   "price": {
+    "amount": 49,
+    "currency": "USD",
+    "text": "$49 for the communal baths"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": null,
+    "text": "Book the communal baths ahead with a credit card. A visit is 2.5 hours"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": true,
+    "text": "Under 11 not allowed. Ages 12 to 18 with a parent or guardian. Photo ID for all. Women Sun, Wed and Fri, men Thu and Sat, all genders Mon and Tue in swimsuits"
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Photo ID, swimsuit on Mon and Tue",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "One accessible massage room for people who cannot use steps, with notice. No other access details for the baths"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_usd": 80,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (kabuki-springs-and-spa) in the collected records: the median of 1 stored mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf29",
+   "title": "Hog Island Oyster Co at the Ferry Building",
+   "description": "A dine-in oyster bar at the Ferry Building, with raw oysters, chowder and a drinks list. It takes no reservations, so you wait in line at busy times. Seats at the counter face the shuckers. Closed Thanksgiving and Christmas Day.",
+   "link": "https://hogislandoysters.com/restaurants/ferry-building/",
+   "place_name": "Hog Island Oyster Co",
+   "map_location": {
+    "lat": 37.79555,
+    "lon": -122.39347
+   },
+   "venue_id": "osm:way/1189071411",
+   "organiser_id": "org:hog-island-oyster-company",
+   "act_id": null,
+   "kind": "Food and drink",
+   "genre": "oyster bar",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Mon-Thu 11:30-20:00, Fri-Sun 11:00-20:00",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu"
+      ],
+      "open": "11:30",
+      "close": "20:00"
+     },
+     {
+      "days": [
+       "fri",
+       "sat",
+       "sun"
+      ],
+      "open": "11:00",
+      "close": "20:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": [
+     "2026-12-25"
+    ]
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 90
+   },
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "text": null
+   },
+   "booking": {
+    "required": false,
+    "lead_hours": 0,
+    "text": "none"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 30,
+   "normal_price_usd": 45,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "sf30",
+   "title": "Dogpatch Holiday Market",
+   "description": "A street fair with local makers, artists and neighbourhood eateries on 22nd Street, plus live music and open studios. You browse stalls, eat and drink as you go. The crowd is mixed ages, with many local families. It is busy at midday.",
+   "link": "https://www.eventbrite.com/e/2026-dogpatch-holiday-market-tickets-2003713587278",
+   "place_name": "22nd Street between Illinois and Indiana",
+   "map_location": {
+    "lat": 37.75807,
+    "lon": -122.38753
+   },
+   "venue_id": null,
+   "organiser_id": "org:dogpatch-art-and-business-association",
+   "act_id": null,
+   "kind": "Food and drink",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Sat 2026-12-12, 11:00-17:00",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-12T11:00:00-08:00",
+      "end": "2026-12-12T17:00:00-08:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 180
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free (reserve a spot)"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": 0,
+    "id_required": null,
+    "text": "none (all ages)"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 35,
+   "normal_price_usd": 0,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the organiser (dogpatch-art-and-business-association) in the collected records: the median of 1 stored mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  }
+ ]
+}

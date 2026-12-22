@@ -1,0 +1,53 @@
+{
+  "name": "whim-test",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  // Lets the OAuth library accept clients identified by a metadata URL (CIMD),
+  // and limits outbound fetch to public addresses.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Serve only on the custom domain below. No *.workers.dev address and no preview URLs.
+  // The activity log is on the admin site (admin/), behind Cloudflare Access.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    // Public home, privacy and terms pages, Google sign-in (OAuth) and the per-user MCP server.
+    { "pattern": "whim.finlaycrasnier.com", "custom_domain": true }
+  ],
+  "kv_namespaces": [
+    // Wrangler created this namespace ("whim-test-log") on the first deploy.
+    // The admin Worker (admin/wrangler.jsonc) binds the same namespace to read the log.
+    { "binding": "LOG", "id": "c348b6f8059f464182a38b451d860966" },
+    // OAuth clients, grants, tokens (hashed), sign-in transactions and user records.
+    // Wrangler created this namespace ("whim-test-oauth-kv") on the first deploy.
+    { "binding": "OAUTH_KV", "id": "09c7c674daa54043a6b54fd61bab7af4" },
+    // The collector's own cards, one JPEG per collected activity (collector/wrangler.jsonc binds the same namespace
+    // to write them). Finlay creates it with `npx wrangler kv namespace create whim-cards` and puts its id here and in
+    // collector/wrangler.jsonc. scripts/deploy.mjs refuses to deploy while the id below is the placeholder.
+    { "binding": "CARDS", "id": "97681c32c84a41b6a35718557be36b3a" }
+  ],
+  "d1_databases": [
+    // Whim's database. The MCP tools record requests, picks, replies, outcomes and history in it (src/records.js).
+    {
+      "binding": "DB",
+      "database_name": "whim",
+      "database_id": "fdcfc2ca-bc98-4f7e-8c99-8bbddbb5cce1",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Static assets: the session cards that scripts/build-cards.mjs draws into .cards/ (gitignored), served at
+  // /cards/a/<public id>-<session key>-<hash>.jpg with no Worker time. ASSETS lets the Worker read a card file to send
+  // it inline with a pick. Any other path runs the Worker as before. Free plan limits: 20,000 files per version and
+  // 25 MiB per file (about 5,100 cards of at most 140 KB today). Deploy with npm run deploy (scripts/deploy.mjs),
+  // which refuses when the card files and .load/cards.sql disagree, so a deploy from a folder without the cards
+  // cannot delete them.
+  "assets": { "directory": "./.cards", "binding": "ASSETS" },
+  // Workers AI. The pick's model check calls it (src/matching/check.js), within 1,500 neurons a day.
+  // scripts/embed-activities.mjs reaches it through wrangler's platform proxy to make the activity vectors.
+  // Workers AI always runs remotely, also in local development.
+  "ai": { "binding": "AI", "remote": true },
+  // The burst limit on /register and /authorize, per caller address (src/limits.js). Cloudflare allows a period of 10 or
+  // 60 seconds only. Needs wrangler 4.36.0 or later. namespace_id is any whole number this account uses once. The
+  // Worker runs without the binding: remove these lines if a deploy refuses it.
+  "ratelimits": [{ "name": "SIGN_IN_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,224 @@
+{
+ "about": "Records for the card build tests (test/build-cards.test.js).",
+ "records": [
+  {
+   "id": "sf9001",
+   "title": "Pottery Wheel Taster",
+   "description": "A beginner class at the wheel. You throw two bowls and glaze one.",
+   "photo": "https://example.com/sf9001.jpg",
+   "link": "https://example.com/sf9001",
+   "place_name": "Test Hall",
+   "address": "1 Test St, San Francisco, CA",
+   "map_location": {
+    "lat": 37.788,
+    "lon": -122.4075
+   },
+   "kind": "Learning and making",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sat 2026-12-19, 10:00",
+    "sessions": [
+     {
+      "start": "2026-12-12T10:00:00-08:00",
+      "end": "2026-12-12T12:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-19T10:00:00-08:00",
+      "end": "2026-12-19T12:00:00-08:00",
+      "status": "live"
+     },
+     {
+      "start": "2026-12-26T19:30:00-08:00",
+      "end": "2026-12-26T21:00:00-08:00",
+      "status": "live"
+     }
+    ]
+   },
+   "price": {
+    "amount": 70,
+    "currency": "USD",
+    "text": "From $70.00 on Eventbrite (as listed, may include fees)"
+   },
+   "duration_minutes": {
+    "min": 120,
+    "max": 120
+   }
+  },
+  {
+   "id": "sf9002",
+   "title": "Winter Zine Fair",
+   "description": "Forty small presses sell zines, prints and comics. Entry is free.",
+   "photo": "https://example.com/sf9002.jpg",
+   "link": "https://example.com/sf9002",
+   "place_name": "Test Hall",
+   "address": "1 Test St, San Francisco, CA",
+   "map_location": {
+    "lat": 37.788,
+    "lon": -122.4075
+   },
+   "kind": "Arts and culture",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sun 2026-12-20",
+    "sessions": [
+     {
+      "start": "2026-12-20",
+      "status": "live"
+     }
+    ]
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": "Free"
+   }
+  },
+  {
+   "id": "sf9003",
+   "title": "An Extremely Long Evening Of Late Night Jazz Standards, Improvised Duets And A Surprise Guest From Out Of Town",
+   "description": "Mr. Tipple's house trio plays two long sets of standards, with a guest on tenor sax for the second. Reservations hold a table for the first set only.",
+   "photo": "https://example.com/sf9003.jpg",
+   "link": "https://example.com/sf9003",
+   "place_name": "Mr. Tipple's Recording Studio",
+   "address": "1 Test St, San Francisco, CA",
+   "map_location": {
+    "lat": 37.788,
+    "lon": -122.4075
+   },
+   "kind": "Live shows",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Fri 2026-12-18, 20:00",
+    "sessions": [
+     {
+      "start": "2026-12-18T20:00:00-08:00",
+      "status": "live"
+     }
+    ]
+   },
+   "price": {
+    "amount": 15,
+    "currency": "USD",
+    "text": "$15 to $30 (reservation or cover)"
+   },
+   "duration_minutes": {
+    "min": 75,
+    "max": 75
+   },
+   "restrictions": {
+    "min_age": 21,
+    "id_required": true,
+    "text": "21 and over"
+   }
+  },
+  {
+   "id": "sf9004",
+   "title": "Harbour Climbing Wall",
+   "description": "A bouldering gym with 200 problems on two floors.",
+   "photo": "https://example.com/sf9004.jpg",
+   "link": "https://example.com/sf9004",
+   "place_name": "Test Hall",
+   "address": "1 Test St, San Francisco, CA",
+   "map_location": {
+    "lat": 37.788,
+    "lon": -122.4075
+   },
+   "kind": "Exercise and sport",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Sat and Sun 10:00-19:00",
+    "hours": [
+     {
+      "days": [
+       "sat",
+       "sun"
+      ],
+      "open": "10:00",
+      "close": "19:00"
+     }
+    ]
+   },
+   "price": {
+    "amount": 28,
+    "currency": "USD",
+    "text": "$28 day pass"
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 180
+   }
+  },
+  {
+   "id": "sf9005",
+   "title": "Holiday Choir Sing-Along",
+   "description": "A choir leads carols and the audience joins in.",
+   "photo": "https://example.com/sf9005.jpg",
+   "link": "https://example.com/sf9005",
+   "place_name": "Test Hall",
+   "address": "1 Test St, San Francisco, CA",
+   "map_location": {
+    "lat": 37.788,
+    "lon": -122.4075
+   },
+   "kind": "Live shows",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Mon 2026-12-21, 18:00",
+    "sessions": [
+     {
+      "start": "2026-12-21T18:00:00-08:00",
+      "status": "live"
+     }
+    ]
+   },
+   "price": {
+    "amount": null,
+    "currency": "USD",
+    "text": null
+   }
+  },
+  {
+   "id": "sf9006",
+   "title": "Tiny Gallery Opening",
+   "description": "Opening night for a show of small paintings.",
+   "photo": "https://example.com/sf9006.jpg",
+   "link": "https://example.com/sf9006",
+   "place_name": "Test Hall",
+   "address": "1 Test St, San Francisco, CA",
+   "map_location": {
+    "lat": 37.788,
+    "lon": -122.4075
+   },
+   "kind": "Arts and culture",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Thu 2026-12-17, 18:00",
+    "sessions": [
+     {
+      "start": "2026-12-17T18:00:00-08:00",
+      "end": "2026-12-17T21:00:00-08:00",
+      "status": "live"
+     }
+    ]
+   },
+   "price": {
+    "amount": 0,
+    "currency": "USD",
+    "text": null
+   }
+  }
+ ]
+}

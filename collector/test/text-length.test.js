@@ -1,0 +1,164 @@
+// Texts that come back short. The write model's first answer is asked in parts; when it is short, one fix pass names
+// the short parts with their word counts and takes back only the parts it changes. A text that is still a little short
+// goes live at its floor; one that is far too short is held with a note. A fake model returns scripted parts, so the
+// tests follow what goes live and what is held, and what the model was asked.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { sqliteAvailable } from '../../worker/test/support/fake-d1.js';
+import { discover } from '../src/runs.js';
+import { Db } from '../src/db.js';
+import { runJob } from '../src/consumer.js';
+import { addJobs } from '../src/jobs.js';
+import { fixNotes, textProblems } from '../src/model.js';
+import { drain, fixture, makeEnv, timerDeps } from './support.js';
+
+const skip = !sqliteAvailable;
+const FOOPEE = 'http://www.foopee.com/punk/the-list/';
+const VERSION = 'qwen3-embedding-0.6b-d512/texts-v1';
+
+const words = (n, w = 'word') => Array(n).fill(w).join(' ');
+const sentence = (n) => `${words(n - 1)} done`;
+const DESCRIPTION = 'A night of live music by local bands. Guests stand near the stage and listen.';
+
+// Parts with the given word counts, in key order, as the model would send them.
+const rewriteParts = (c) => Object.fromEntries(['do', 'effort', 'social', 'setting', 'mood'].map((k, i) => [k, sentence(c[i])]));
+const profileParts = (c) => Object.fromEntries(['feel', 'who', 'pace', 'sound'].map((k, i) => [k, sentence(c[i])]));
+const GOOD = { description: DESCRIPTION, rewrite_parts: rewriteParts([10, 10, 10, 10, 10]), profile_parts: profileParts([9, 9, 9, 9]) };
+
+// A fake Workers AI that answers the write call, the fix pass and the check from a script. The check model returns
+// the texts it is given (or `checked` when set). calls lists what was asked, with the user message of each.
+function scriptedAi({ first, fix = null, checked = null }) {
+  const calls = [];
+  return {
+    calls,
+    async run(model, input) {
+      const user = input.messages?.at(-1)?.content ?? '';
+      if (model.includes('embedding')) {
+        calls.push({ step: 'embed' });
+        return { data: [Array.from({ length: 1024 }, (_, i) => Math.sin(i + 1))], usage: { prompt_tokens: 80 } };
+      }
+      let body;
+      let step;
+      if (model.includes('gemma')) {
+        step = 'check';
+        body = checked ?? JSON.parse(user.slice(user.indexOf('Texts to check: ') + 'Texts to check: '.length).split('\n\n')[0]);
+      } else if (input.messages[0].content.includes('This is a fix pass')) {
+        step = 'fix';
+        body = fix;
+      } else {
+        step = 'write';
+        body = { keep: true, why: '', kind: 'live_shows', ...first };
+      }
+      calls.push({ step, user });
+      return { response: JSON.stringify(body), usage: { prompt_tokens: 900, completion_tokens: 250 } };
+    },
+  };
+}
+
+// Reads the first staged record of the foopee fixtures through to "ready", then runs its model job once.
+async function modelJobFor(ai) {
+  const env = makeEnv({
+    pages: { [FOOPEE]: { body: fixture('foopee-index.html') }, [`${FOOPEE}by-date.0.html`]: { body: fixture('foopee-week.html') } },
+    ai,
+  });
+  env.d1.db.prepare('UPDATE settings SET active_embedding_version = ?').run(VERSION);
+  if (env.d1.count('settings') === 0) env.d1.db.prepare('INSERT INTO settings (id, active_embedding_version) VALUES (1, ?)').run(VERSION);
+  const deps = await timerDeps(env);
+  await discover(deps, { only: ['foopee'] });
+  await deps.usage.flush(deps.db);
+  await drain(env);
+  const db = new Db(env.d1);
+  const [row] = env.d1.rows(`SELECT id FROM collector_staging WHERE state = 'ready' ORDER BY id LIMIT 1`);
+  const [job] = await addJobs(db, { sourceId: 'foopee', nowMs: env.nowMs }, [{ step: 'model', target: String(row.id) }]);
+  env.d1.db.exec(`UPDATE collector_jobs SET state = 'sent' WHERE id = ${job.id}`);
+  const result = await runJob({ ...env, db }, job.id);
+  const staging = env.d1.rows('SELECT state, reason, texts FROM collector_staging WHERE id = ?', row.id)[0];
+  const jobRow = env.d1.rows('SELECT state, attempts, note FROM collector_jobs WHERE id = ?', job.id)[0];
+  return { env, result, staging, jobRow, calls: ai.calls, steps: ai.calls.map((c) => c.step) };
+}
+
+const readBy = (env) => env.d1.rows('SELECT read_by FROM activity_vectors')[0]?.read_by;
+
+test('texts that pass at the first answer cost no fix pass', { skip }, async () => {
+  const { result, steps, env } = await modelJobFor(scriptedAi({ first: GOOD }));
+  assert.equal(result.outcome, 'live');
+  assert.deepEqual(steps, ['write', 'check', 'embed']);
+  assert.equal(readBy(env), 'collector:checked');
+});
+
+test('a short first answer is fixed by one pass that names the short parts and takes back only those', { skip }, async () => {
+  // rewrite: 8 + 4 + 8 + 9 + 5 = 34 words; profile: 9 + 9 + 4 + 9 = 31 words (passes).
+  const first = { ...GOOD, rewrite_parts: rewriteParts([8, 4, 8, 9, 5]), profile_parts: profileParts([9, 9, 9, 9]) };
+  const fix = { rewrite_parts: { effort: sentence(11), mood: sentence(10) } };
+  const ai = scriptedAi({ first, fix });
+  const { result, steps, calls, staging, env } = await modelJobFor(ai);
+  assert.equal(result.outcome, 'live', JSON.stringify(result));
+  assert.deepEqual(steps, ['write', 'fix', 'check', 'embed']);
+  // The fix pass shows the model its own answer and the count of each short part, and names no part that is long enough.
+  const ask = calls.find((c) => c.step === 'fix').user;
+  assert.match(ask, /rewrite has 34 words, needs 40 to 80/);
+  assert.match(ask, /effort has 4 words, mood has 5 words/);
+  assert.doesNotMatch(ask, /do has \d+ words|profile has/);
+  assert.match(ask, /Your last answer: /);
+  // The other parts stay word for word; the two lengthened parts are in.
+  const live = JSON.parse(staging.texts);
+  assert.equal(staging.state, 'live');
+  assert.equal(live.rewrite.split(/\s+/).length, 8 + 11 + 8 + 9 + 10);
+  assert.ok(live.rewrite.startsWith(first.rewrite_parts.do));
+  assert.equal(live.profile, Object.values(profileParts([9, 9, 9, 9])).map((p) => `${p}.`).join(' '));
+  assert.equal(live.readBy, 'checked');
+  assert.equal(readBy(env), 'collector:checked');
+  assert.deepEqual(textProblems(live), []);
+});
+
+test('a text still a little short after the fix pass goes live at its floor and is marked', { skip }, async () => {
+  // After the fix: rewrite 7 + 7 + 7 + 7 + 7 = 35 words (floor 30), profile 7 + 7 + 6 + 6 = 26 words (floor 24).
+  const first = { ...GOOD, rewrite_parts: rewriteParts([6, 6, 6, 6, 6]), profile_parts: profileParts([6, 6, 6, 6]) };
+  const fix = { rewrite_parts: rewriteParts([7, 7, 7, 7, 7]), profile_parts: profileParts([7, 7, 6, 6]) };
+  const { result, steps, staging, env } = await modelJobFor(scriptedAi({ first, fix }));
+  assert.equal(result.outcome, 'live', JSON.stringify(result));
+  assert.deepEqual(steps, ['write', 'fix', 'check', 'embed']);
+  assert.equal(staging.state, 'live');
+  assert.equal(readBy(env), 'collector:checked-short');
+  const live = JSON.parse(staging.texts);
+  assert.equal(live.rewrite.split(/\s+/).length, 35);
+  assert.equal(live.profile.split(/\s+/).length, 26);
+});
+
+test('a text far too short after the fix pass is held with a note and is not tried again', { skip }, async () => {
+  // After the fix: rewrite 5 x 5 = 25 words (below 30), profile 4 x 5 = 20 words (below 24).
+  const first = { ...GOOD, rewrite_parts: rewriteParts([4, 4, 4, 4, 4]), profile_parts: profileParts([4, 4, 4, 4]) };
+  const fix = { rewrite_parts: rewriteParts([5, 5, 5, 5, 5]), profile_parts: profileParts([5, 5, 5, 5]) };
+  const { result, steps, staging, jobRow, env } = await modelJobFor(scriptedAi({ first, fix }));
+  assert.equal(result.outcome, 'held', JSON.stringify(result));
+  assert.deepEqual(steps, ['write', 'fix', 'check'], 'no vector is made');
+  assert.equal(staging.state, 'held');
+  assert.match(staging.reason, /too short after the fix pass/);
+  assert.match(staging.reason, /rewrite has 25 words, needs 40 to 80 \(the floor is 30\)/);
+  assert.match(staging.reason, /profile has 20 words, needs 30 to 60 \(the floor is 24\)/);
+  assert.equal(jobRow.state, 'done');
+  assert.equal(jobRow.attempts, 0);
+  assert.equal(env.d1.count('activities'), 0);
+});
+
+test('the floor never relaxes the banned words: a short text with one is tried again, not accepted', { skip }, async () => {
+  const first = { ...GOOD, rewrite_parts: rewriteParts([7, 7, 7, 7, 7]), profile_parts: profileParts([7, 7, 7, 7]) };
+  const fix = { rewrite_parts: { mood: 'The mood is calm and not loud at all today' } };
+  const { result, steps, staging, jobRow } = await modelJobFor(scriptedAi({ first, fix }));
+  assert.equal(result.outcome, 'retry', JSON.stringify(result));
+  assert.deepEqual(steps, ['write', 'fix', 'check']);
+  assert.notEqual(staging.state, 'live');
+  assert.match(jobRow.note, /texts break the rules/);
+  assert.match(jobRow.note, /negation/);
+});
+
+test('the fix pass says which parts are short, or missing, and leaves long enough parts out', () => {
+  const parts = { rewrite: { ...rewriteParts([8, 3, 8, 9, 5]), social: null }, profile: profileParts([9, 9, 9, 9]) };
+  const texts = { description: DESCRIPTION, rewrite: 'x '.repeat(33).trim(), profile: Object.values(parts.profile).join(' ') };
+  assert.deepEqual(fixNotes(texts, parts), [
+    'rewrite has 33 words, needs 40 to 80. These parts are too short: effort has 3 words, social is missing, mood has 5 words. ' +
+    'Lengthen only these parts to 10 to 12 words each with plain facts the source supports, and send back only these parts',
+  ]);
+  // A text with no parts (the model sent one string) gets the plain count.
+  assert.deepEqual(fixNotes(texts, { rewrite: null, profile: null }), ['rewrite has 33 words, needs 40 to 80']);
+});

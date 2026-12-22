@@ -1,0 +1,165 @@
+{
+ "events": [
+  {
+   "id": 101,
+   "status": "publish",
+   "title": "Example Morning Trail Run",
+   "url": "https://example.com/events/101/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/101.jpg"
+   },
+   "all_day": false,
+   "start_date": "2026-12-13 09:00:00",
+   "utc_start_date": "2026-12-13 17:00:00",
+   "utc_end_date": "2026-12-13 18:30:00",
+   "cost": "Free",
+   "cost_details": {
+    "values": [
+     "0"
+    ]
+   },
+   "venue": [],
+   "categories": [],
+   "organizer": []
+  },
+  {
+   "id": 102,
+   "status": "publish",
+   "title": "Example Winter Lantern Walk",
+   "url": "https://example.com/events/102/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/102.jpg"
+   },
+   "all_day": false,
+   "start_date": "2026-12-13 09:00:00",
+   "utc_start_date": "2026-12-18 01:00:00",
+   "utc_end_date": "2026-12-18 03:00:00",
+   "cost": "$15 &ndash; $25",
+   "cost_details": {
+    "values": [
+     "15",
+     "25"
+    ]
+   },
+   "venue": {
+    "id": 900,
+    "venue": "Example Main Post",
+    "address": "100 Example St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": "94129",
+    "geo_lat": "37.7989",
+    "geo_lng": "-122.4662"
+   },
+   "categories": [],
+   "organizer": []
+  },
+  {
+   "id": 103,
+   "status": "publish",
+   "title": "Example Open House",
+   "url": "https://example.com/events/103/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/103.jpg"
+   },
+   "all_day": true,
+   "start_date": "2026-12-19 00:00:00",
+   "utc_start_date": "2026-12-19 08:00:00",
+   "utc_end_date": "2026-12-13 18:30:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [],
+   "organizer": []
+  },
+  {
+   "id": 104,
+   "status": "publish",
+   "title": "Example Picnic &amp; Games",
+   "url": "https://example.com/events/104/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/104.jpg"
+   },
+   "all_day": false,
+   "start_date": "2026-12-13 09:00:00",
+   "utc_start_date": "2026-12-13 17:00:00",
+   "utc_end_date": "2026-12-13 18:30:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [
+    {
+     "name": "Family"
+    },
+    {
+     "name": "Outdoors"
+    }
+   ],
+   "organizer": [
+    {
+     "organizer": "Example Trust"
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "status": "draft",
+   "title": "Example Draft Event",
+   "url": "https://example.com/events/105/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/105.jpg"
+   },
+   "all_day": false,
+   "start_date": "2026-12-13 09:00:00",
+   "utc_start_date": "2026-12-13 17:00:00",
+   "utc_end_date": "2026-12-13 18:30:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [],
+   "organizer": []
+  },
+  {
+   "id": 106,
+   "status": "publish",
+   "title": "Example Event Across the Bridge",
+   "url": "https://example.com/events/106/",
+   "description": "<p>An invented event.</p>",
+   "image": {
+    "url": "https://example.com/images/106.jpg"
+   },
+   "all_day": false,
+   "start_date": "2026-12-13 09:00:00",
+   "utc_start_date": "2026-12-13 17:00:00",
+   "utc_end_date": "2026-12-13 18:30:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": {
+    "id": 900,
+    "venue": "Example Point",
+    "address": "100 Example St",
+    "city": "Sausalito",
+    "state": "CA",
+    "zip": "94129",
+    "geo_lat": "37.83",
+    "geo_lng": "-122.48"
+   },
+   "categories": [],
+   "organizer": []
+  }
+ ],
+ "next_rest_url": "https://example.com/wp-json/tribe/events/v1/events?page=2"
+}

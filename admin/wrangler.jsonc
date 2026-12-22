@@ -1,0 +1,33 @@
+{
+  "name": "whim-admin",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  // The built dashboard (python3 admin/build.py). The Worker runs before every asset,
+  // so nothing is served until it has checked the Access sign-in token.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  // Serve only on the custom domain below. No *.workers.dev address and no preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    // Cloudflare Access protects this hostname. The Worker checks Access's token again.
+    { "pattern": "admin.whim.finlaycrasnier.com", "custom_domain": true }
+  ],
+  // TEAM_DOMAIN is https://<team-name>.cloudflareaccess.com and POLICY_AUD is the AUD tag of the
+  // "Whim admin" Access application. Both are public identifiers, not secrets.
+  // While either is empty the Worker answers 503 and serves nothing.
+  // The allow list is a secret: npx wrangler secret put ADMIN_EMAILS
+  "vars": {
+    "TEAM_DOMAIN": "https://still-shape-258a.cloudflareaccess.com",
+    "POLICY_AUD": "e4a9d82b8a7a8e74b1ccd2b2f1f9b8c332a9f1f9d4e00c4d949cd99d91b48245"
+  },
+  // The activity log that the connector Worker (worker/) writes. This Worker serves it at /log
+  // and only reads it: it calls list and get, never put or delete. Same namespace as LOG in worker/wrangler.jsonc.
+  "kv_namespaces": [
+    { "binding": "LOG", "id": "c348b6f8059f464182a38b451d860966" }
+  ],
+  "observability": { "enabled": true }
+}

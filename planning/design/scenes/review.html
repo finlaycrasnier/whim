@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Whim card scenes: review</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Fredoka:wght@600&display=block" rel="stylesheet">
+<style>
+:root{--ink:#1d1b16;--mute:#6b665c;--line:#e4dfd3;--page:#faf7f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:1290px;margin:0 auto;padding:36px 30px 48px}
+h1{font:600 32px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 10px}
+h2{font:600 22px/1.1 Fredoka,system-ui,sans-serif;margin:34px 0 4px}
+.lead{color:var(--mute);max-width:84ch;margin:4px 0}
+.lead b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,390px);gap:30px 30px;margin-top:16px}
+figure{margin:0}
+.card{width:390px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(29,27,22,.08);font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:#16304d}
+.top{height:170px;position:relative;overflow:hidden}
+.top>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pill{position:absolute;left:14px;top:14px;background:#fff;color:#1479e6;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px 4px 5px;display:flex;align-items:center;gap:6px;line-height:1}
+.pill svg{width:20px;height:20px}
+.num{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:#16304d;color:#fff;font:800 17px/34px "M PLUS Rounded 1c",system-ui,sans-serif;text-align:center;border:2px solid #fff}
+.cb{padding:14px 18px 16px}
+.cb h3{margin:0;font-size:24px;font-weight:800;line-height:1.08}
+.cb .hook{margin-top:5px;font-size:14px;font-weight:500;line-height:1.3;color:#4a6178}
+.cb .f{margin-top:10px;font-size:14px;font-weight:500;line-height:1.2}
+.cb .f b{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#4a6178;margin-bottom:2px}
+figcaption{margin:10px 4px 0;font-size:13.5px;line-height:1.4}
+figcaption .k{font-weight:700}
+figcaption code{font:12.5px ui-monospace,Menlo,monospace;background:#efe9dc;border-radius:4px;padding:0 4px}
+figcaption .c{color:var(--mute)}
+figcaption .ids{color:var(--mute);font-size:12.5px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.tag.kept{background:#e6e1f6;color:#463a7a}
+.tag.act{background:#e8f3e6;color:#1f5a23}
+.tag.ev{background:#fdebd9;color:#7a4313}
+</style>
+</head>
+<body>
+<main>
+<h1>Card scenes for review</h1>
+<p class="lead">Each card shows one scene at phone width, cropped the way the real 1080 by 470 picture crops it. Activities always use a scene. Events use their own photo, and fall back to a scene only when they have none.</p>
+<p class="lead"><b>To reply:</b> name the numbers to reject or redraw, such as "reject 4, 11" or "redraw 7: darker sky".</p>
+<p class="lead" id="totals"></p>
+<p class="lead">Activity counts are exact: each of the activities is assigned by record id. Event counts come from keyword rules on kind, title and place, so treat them as estimates. Cards 1 and 2 are kept unchanged from the onboarding sketch.</p>
+
+<h2>Activities: places that are always on</h2>
+<p class="lead">Scenes 1 to 20. Each one covers at least one activity, and many also cover events.</p>
+<div class="grid" id="g1"></div>
+
+<h2>Events with no photo</h2>
+<p class="lead">Scenes 21 to 30. These cover the commonest event kinds. Live music, club nights and comedy hold most of the events with no photo.</p>
+<div class="grid" id="g2"></div>
+</main>
+
+<script src="scenes.js"></script>
+<script src="scene-map.js"></script>
+<script>
+// A real record per scene, for the title and where lines on the card.
+const SAMPLE = {
+  arcade: ['sf24', 'Musée Mécanique', "Fisherman's Wharf"],
+  cellar: ['sf07', 'Holiday Mixer at the Commonwealth Club', 'Commonwealth Club'],
+  museum: ['sf1004', 'Visit the Asian Art Museum', 'Civic Center'],
+  gallery: ['sf2720', 'Dread Scott: The Body Politic', 'Yerba Buena Center for the Arts'],
+  science: ['sf1005', 'Visit the California Academy of Sciences', 'Golden Gate Park'],
+  market: ['sf14', 'Ferry Plaza Farmers Market', 'Ferry Building'],
+  fair: ['sf0116', 'Dogpatch Winter Market', 'Dogpatch'],
+  climbing: ['sf26', 'Mission Cliffs climbing gym', 'The Mission'],
+  bathhouse: ['sf28', 'Kabuki Springs & Spa bathing', 'Japantown'],
+  coast: ['sf22', 'Lands End Coastal Trail', 'Lands End'],
+  redwoods: ['sf21', 'Muir Woods National Monument', 'Mill Valley'],
+  lights: ['sf0993', 'Lightscape at the Botanical Garden', 'Golden Gate Park'],
+  bowling: ['sf0994', 'Mission Bowling Club', 'The Mission'],
+  minigolf: ['sf1000', 'Stagecoach Greens mini golf', 'Mission Bay'],
+  skating: ['sf2719', 'Church of 8 Wheels roller skating', 'Western Addition'],
+  jazz: ['sf0989', 'Jazz Club (Saturdays)', 'Bird and Beckett Books and Records'],
+  food: ['sf29', 'Hog Island Oyster Co', 'Ferry Building'],
+  games: ['sf16', 'Monthly Chess Social', "Mechanics' Institute"],
+  volunteer: ['sf17', 'Warehouse shift at the SF-Marin Food Bank', 'Potrero Hill'],
+  run: ['sf0222', 'Santa Skivvies', 'Noe St at Market St'],
+  gig: ['sf0418', 'Two Gallants and The Wind-Ups', 'Bottom of the Hill'],
+  dj: ['sf0578', 'Jamie xx at Pier 48', 'Pier 48'],
+  comedy: ['sf2335', 'Tinder Live with Lane Moore', "Cobb's Comedy Club"],
+  film: ['sf0300', 'Glen Park Tuesday Movie Night', 'Glen Canyon Park'],
+  theater: ['sf08', 'Nutcracker at San Francisco Ballet', 'War Memorial Opera House'],
+  yoga: ['sf0247', 'Winter Sound Bath', 'Haight-Ashbury'],
+  workshop: ['sf0141', 'Cyanotypes: Experimenting with Transparencies', 'SCRAP'],
+  talk: ['sf04', '50 Years of Mother Jones talk', 'Commonwealth Club'],
+  sports: ['sf2640', 'Memphis Grizzlies at Golden State Warriors', 'Chase Center'],
+  tour: ['sf0162', 'Cow Hollow Walking Tour', 'Cow Hollow'],
+};
+const BOTTLE = '<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#2A8CFF"/><path d="M15 23Q11.8 25 13.6 27.3Q14.8 28.9 12 29.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M17 4.5 8.5 12l8 .8z" fill="#FF6B5E"/><path d="M17 4.5 24.5 13l-8-.2z" fill="#FFD23F"/><path d="M24.5 13 15 23l1.5-10.2z" fill="#FF8AD4"/><path d="M8.5 12 15 23l1.5-10.2z" fill="#fff"/></svg>';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const n = (x) => x.toLocaleString('en-US');
+const plural = (x, one, many) => `${n(x)} ${x === 1 ? one : many}`;
+
+const T = SCENE_TOTALS;
+document.getElementById('totals').innerHTML =
+  `<b>${Object.keys(SCENE).length} scenes</b> for ${n(T.records)} records: ${n(T.activities)} activities and ${n(T.events)} events, of which ${n(T.eventsNoPhoto)} have no photo.`;
+
+const entries = Object.entries(SCENE_MAP).sort((a, b) => a[1].n - b[1].n);
+for (const [key, m] of entries) {
+  const [id, title, where] = SAMPLE[key];
+  const kept = key === 'arcade' || key === 'cellar';
+  const acts = m.activities;
+  const shown = acts.slice(0, 6).join(', ') + (acts.length > 6 ? `, and ${acts.length - 6} more` : '');
+  const tags = (kept ? '<span class="tag kept">kept</span>' : '') +
+    (acts.length ? `<span class="tag act">${plural(acts.length, 'activity', 'activities')}</span>` : '') +
+    (m.events ? `<span class="tag ev">${plural(m.events, 'event', 'events')}, ${n(m.eventsNoPhoto)} with no photo</span>` : '');
+  const ids = [
+    acts.length ? `Activities: ${shown}.` : '',
+  ].filter(Boolean).join(' ');
+  const html = `<figure>
+    <div class="card">
+      <div class="top">${SCENE[key]}<div class="pill">${BOTTLE}whim · today's pick</div><div class="num">${m.n}</div></div>
+      <div class="cb"><h3>${esc(title)}</h3><div class="hook">${esc(m.label)} scene. Sample record ${id}.</div>
+      <div class="f"><b>WHERE</b>${esc(where)}</div></div>
+    </div>
+    <figcaption><span class="k">${m.n}. ${esc(m.label)}</span> <code>${key}</code> ${tags}<br><span class="c">${esc(m.covers)}</span><br><span class="ids">${ids}</span></figcaption>
+  </figure>`;
+  document.getElementById(m.n <= 20 ? 'g1' : 'g2').insertAdjacentHTML('beforeend', html);
+}
+</script>
+</body>
+</html>

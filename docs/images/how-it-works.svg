@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="992" height="472" viewBox="-16 -16 992 472" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#16304d">
+<defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#4a6178"/></marker></defs>
+<rect x="-15" y="-15" width="990" height="470" rx="26" fill="#fff" stroke="#d0d7de" stroke-width="2"/>
+<rect width="960" height="200" rx="16" fill="#e6f1ff"/>
+<rect y="240" width="960" height="200" rx="16" fill="#fff1d6"/>
+<svg x="24" y="13" width="28" height="28" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#2A8CFF"/><path d="M15 23Q11.8 25 13.6 27.3Q14.8 28.9 12 29.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M17 4.5 8.5 12l8 .8z" fill="#FF6B5E"/><path d="M17 4.5 24.5 13l-8-.2z" fill="#FFD23F"/><path d="M24.5 13 15 23l1.5-10.2z" fill="#FF8AD4"/><path d="M8.5 12 15 23l1.5-10.2z" fill="#fff"/></svg>
+<text x="62" y="34" font-size="20" font-weight="700">Whim</text>
+<text x="24" y="275" font-size="20" font-weight="700">The person's agent</text>
+<rect x="24" y="52" width="204" height="128" rx="12" fill="#fff"/>
+<text x="40" y="84" font-size="20" font-weight="700">Collect</text>
+<text font-size="17" fill="#4a6178"><tspan x="40" y="111">Reads public event</tspan><tspan x="40" y="134">pages every day</tspan></text>
+<rect x="260" y="52" width="204" height="128" rx="12" fill="#fff"/>
+<text x="276" y="84" font-size="20" font-weight="700">Filter</text>
+<text font-size="17" fill="#4a6178"><tspan x="276" y="111">Removes what is sold</tspan><tspan x="276" y="134">out, too far away or</tspan><tspan x="276" y="157">at a busy time</tspan></text>
+<rect x="496" y="52" width="204" height="128" rx="12" fill="#fff"/>
+<text x="512" y="84" font-size="20" font-weight="700">Rank</text>
+<text font-size="17" fill="#4a6178"><tspan x="512" y="111">Scores the rest by</tspan><tspan x="512" y="134">the person's taste</tspan></text>
+<rect x="732" y="52" width="204" height="128" rx="12" fill="#fff"/>
+<text x="748" y="84" font-size="20" font-weight="700">Check</text>
+<text font-size="17" fill="#4a6178"><tspan x="748" y="111">Drops what they</tspan><tspan x="748" y="134">dislike. Stays quiet if</tspan><tspan x="748" y="157">nothing is good</tspan></text>
+<rect x="260" y="292" width="204" height="128" rx="12" fill="#fff"/>
+<text x="276" y="324" font-size="20" font-weight="700">Share</text>
+<text font-size="17" fill="#4a6178"><tspan x="276" y="351">Tells Whim when the</tspan><tspan x="276" y="374">person is free</tspan></text>
+<rect x="496" y="292" width="204" height="128" rx="12" fill="#fff"/>
+<text x="512" y="324" font-size="20" font-weight="700">Ask</text>
+<text font-size="17" fill="#4a6178"><tspan x="512" y="351">Finds out how it went</tspan><tspan x="512" y="374">and tells Whim</tspan></text>
+<rect x="732" y="292" width="204" height="128" rx="12" fill="#fff"/>
+<text x="748" y="324" font-size="20" font-weight="700">Send</text>
+<text font-size="17" fill="#4a6178"><tspan x="748" y="351">Messages the pick.</tspan><tspan x="748" y="374">Books it on a yes</tspan></text>
+<g fill="none" stroke="#4a6178" stroke-width="2.5"><path d="M231 116H257" marker-end="url(#head)"/><path d="M467 116H493" marker-end="url(#head)"/><path d="M703 116H729" marker-end="url(#head)"/><path d="M362 289V183" marker-end="url(#head)"/><path d="M598 289V183" marker-end="url(#head)"/><path d="M834 183V289" marker-end="url(#head)"/><path d="M729 356H703" marker-end="url(#head)"/></g>
+</svg>

@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&family=Noto+Color+Emoji&display=block" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1080px;overflow:hidden;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:#17365c;background:linear-gradient(#ff9d8a,#ffd3a1 50%,#49d3c8);padding:44px 48px 48px;display:flex;flex-direction:column;gap:26px}
+.say{display:flex;align-items:center;gap:34px;height:254px}
+.say svg{flex:none;display:block}
+.bub{position:relative;background:#fff;border:7px solid #17365c;border-radius:44px;padding:26px 40px;font-size:60px;line-height:1.12;text-transform:lowercase}
+.bub::before{content:"";position:absolute;left:-25px;top:50%;width:36px;height:36px;background:#fff;border-left:7px solid #17365c;border-bottom:7px solid #17365c;transform:translateY(-50%) rotate(45deg)}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:22px}
+.tile{border:7px solid #fff;border-radius:34px;display:flex;align-items:center;gap:16px;font-size:44px;line-height:1.08;padding:6px 18px}
+.tile b{flex:none;width:68px;height:68px;border-radius:50%;background:#17365c;color:#fff;font-size:42px;display:flex;align-items:center;justify-content:center;padding-bottom:4px}
+.tile i{flex:none;font-style:normal;font-family:"Noto Color Emoji",sans-serif;font-weight:400;font-size:64px;line-height:1}
+.tile span{flex:1}
+</style></head><body>
+<div class="say"><svg viewBox="0 0 120 122" width="250" height="254"><path d="M26 4 v16 M40 0 v12 M14 14 v10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g transform="translate(10 14) rotate(34 60 50) scale(.84)"><path d="M60 92 v9 q-6 4 0 9 q6 4 0 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M57 104 l6 -3 l1 7z" fill="#ffd23f"/><path d="M60 6 L23 46 H60Z" fill="#ffd23f"/><path d="M60 6 L97 46 H60Z" fill="#ff9a3d"/><path d="M23 46 L60 92 V46Z" fill="#ff6b4a"/><path d="M97 46 L60 92 V46Z" fill="#e5484d"/><circle cx="43" cy="49" r="3.6" fill="#e5484d" opacity=".3"/><circle cx="77" cy="49" r="3.6" fill="#e5484d" opacity=".3"/><path d="M47 38 l7 4 l-7 4 M73 38 l-7 4 l7 4" fill="none" stroke="#17365c" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/><path d="M52 54 q4 -5 8 0 q4 5 8 0" fill="none" stroke="#17365c" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></g></svg><div class="bub">Which of these would you not do?</div></div>
+<div class="grid"><div class="tile" style="background:#ffd3e2"><b>1</b><span>Karaoke</span><i>🎤</i></div><div class="tile" style="background:#ffe6a8"><b>2</b><span>8am run club</span><i>🏃</i></div><div class="tile" style="background:#e6dcf7"><b>3</b><span>Goth club night</span><i>🦇</i></div><div class="tile" style="background:#ffd9cf"><b>4</b><span>Street open mic</span><i>🎸</i></div><div class="tile" style="background:#dfe9d2"><b>5</b><span>Climbing wall</span><i>🧗</i></div><div class="tile" style="background:#d6efcf"><b>6</b><span>Silent meditation</span><i>🧘</i></div><div class="tile" style="background:#cfe8fb"><b>7</b><span>Swing dancing</span><i>💃</i></div><div class="tile" style="background:#f6dcc6"><b>8</b><span>Life drawing</span><i>✏️</i></div></div>
+</body></html>

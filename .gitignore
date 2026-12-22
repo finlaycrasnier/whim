@@ -1,0 +1,45 @@
+.dev.vars
+.wrangler/
+node_modules/
+admin/dist/
+worker/.load/
+worker/.cards/
+# Database exports and the log of releases made by worker/scripts/release.mjs. An export holds live data.
+worker/.releases/
+__pycache__/
+*.pyc
+
+# Event photos saved by collecting/scripts/photos.py. Never commit images.
+collecting/cache/
+
+# Data collected from other sites: event records, the pages and quotes behind them, page text and photo lists. The
+# owner keeps these files outside this repo. The scripts and tests run without them.
+planning/data/*-collected-*
+planning/data/*-evidence.json
+planning/data/*-photos.json
+planning/data/*-source-text.json
+planning/data/activity-texts.json
+planning/evaluations/rewrite-2026-12-12/results.json
+collecting/register/removed-keys.json
+collecting/register/sentiment/
+collecting/register/todo-*.json
+collecting/register/venues-*.json
+collecting/state/seatgeek-keep.json
+
+# Design notes that show private chats, and a screenshot of planning/design/scenes/review.html.
+planning/design/check-in-examples.html
+planning/design/current-product.html
+planning/design/scenes/review.png
+
+# Local notes and output that stay private.
+reports/
+research_notes/
+/index.html
+
+# Local system and secret files.
+.DS_Store
+.env*
+
+# A venue's photo and the example card built from it. Not ours to publish.
+planning/design/photos/sf24-musee-mecanique.jpg
+planning/design/example-card-sf24.jpg

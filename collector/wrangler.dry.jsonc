@@ -1,0 +1,20 @@
+// Local dry run only (collector/README.md): the collector's config without the browser binding, so wrangler dev
+// starts no local Chrome. Never deployed.
+{
+  "name": "whim-collector-dry",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "triggers": { "crons": ["0 10 * * *", "30 0 * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "whim", "database_id": "fdcfc2ca-bc98-4f7e-8c99-8bbddbb5cce1", "migrations_dir": "../worker/migrations" }],
+  "ai": { "binding": "AI", "remote": true },
+  "queues": {
+    "producers": [{ "binding": "QUEUE", "queue": "whim-collector-jobs" }],
+    "consumers": [{ "queue": "whim-collector-jobs", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 1 }]
+  },
+  "kv_namespaces": [{ "binding": "CARDS", "id": "local-cards" }, { "binding": "LOG", "id": "local-log" }],
+  "send_email": [{ "name": "ALERT" }],
+  "vars": { "ALERT_FROM": "whim@example.com" },
+  "rules": [{ "type": "Data", "globs": ["**/*.woff2"], "fallthrough": false }]
+}

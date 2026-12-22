@@ -1,0 +1,1178 @@
+{
+ "about": "14 activities and events around Watford, United Kingdom, from the 30 collected by hand on 30 November 2026. A later collection took over the other 16. Same record shape as the San Francisco file. null means unknown. Times are local UK time. price.amount is the standard adult price in pounds. normal_reach_minutes and normal_price_gbp are estimates and are never shown as facts. Four fields feed the embedding step, added on 2026-12-01: venue_id is the OpenStreetMap id of the place, organiser_id and act_id are listed in id-register.json, and genre is the subtype a source page states. The page behind each fact and the page text are kept outside this repo.",
+ "records": [
+  {
+   "id": "wf01",
+   "title": "Warner Bros. Studio Tour London (Harry Potter)",
+   "description": "You walk through the real sets, props and costumes used to make the Harry Potter films, including Diagon Alley and the Great Hall. It is a slow, mostly flat wander of several hours, with plenty of standing, and a shuttle bus runs from Watford Junction. It suits families and fans, and groups move through together at a steady pace. The tour is indoors in a large film studio complex at Leavesden.",
+   "link": "https://www.wbstudiotour.co.uk/",
+   "place_name": "Warner Bros. Studio Tour London",
+   "map_location": {
+    "lat": 51.69098,
+    "lon": -0.41829
+   },
+   "venue_id": "osm:relation/14898112",
+   "organiser_id": "org:warner-bros-studio-tour-london",
+   "act_id": null,
+   "kind": "Arts and culture",
+   "genre": null,
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": false,
+    "text": "Opening times change through the year; the site shows them in a booking calendar",
+    "repeats": null,
+    "sessions": [],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": 58.5,
+    "currency": "GBP",
+    "text": "Adult (16+) £58.50 in 2026; Child (5-15) £47.00; Under 4s free"
+   },
+   "booking": {
+    "required": true,
+    "lead_hours": null,
+    "text": "Book ahead"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Free manual wheelchairs to borrow. The Hogwarts Express corridor is too narrow for a wheelchair, and a carriage to look into stands beside it"
+   },
+   "normal_reach_minutes": 60,
+   "normal_price_gbp": 70,
+   "sentiment": {
+    "mark": 4,
+    "reason": "No rating or review count on file. Same as the organiser (warner-bros-studio-tour-london) in the collected records: the median of 2 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf07",
+   "title": "Bhaktivedanta Manor (Hare Krishna temple and grounds)",
+   "description": "You visit a mock-Tudor manor that is also a working temple, with gardens, a woodland walk, farm animals, a gift shop and a cafe. Effort is low, mostly gentle walking, and a guided tour lasts about an hour. It is welcoming to first-time visitors and busier on Sundays. The setting is a rural estate off Hilfield Lane near Letchmore Heath.",
+   "link": "https://www.krishnatemple.com/contact/",
+   "place_name": "Bhaktivedanta Manor",
+   "map_location": {
+    "lat": 51.66579,
+    "lon": -0.33638
+   },
+   "venue_id": "osm:way/225633982",
+   "organiser_id": "org:bhaktivedanta-manor",
+   "act_id": null,
+   "kind": "Arts and culture",
+   "genre": "temple",
+   "setting": "both",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Monday to Saturday 10am to 1pm and 4pm to 7.30pm; Sunday and bank holidays 10am to 7.30pm",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat"
+      ],
+      "open": "10:00",
+      "close": "13:00"
+     },
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat"
+      ],
+      "open": "16:00",
+      "close": "19:30"
+     },
+     {
+      "days": [
+       "sun"
+      ],
+      "open": "10:00",
+      "close": "19:30"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": 0,
+    "currency": "GBP",
+    "text": "Free, all year"
+   },
+   "booking": {
+    "required": false,
+    "lead_hours": null,
+    "text": "Guided tours can be booked"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "none",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 25,
+   "normal_price_gbp": 5,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf11",
+   "title": "Rock Up Watford climbing",
+   "description": "You climb auto-belay walls under staff supervision, starting with a safety briefing. Effort ranges from easy to tiring depending on how high you go, and no experience is needed. Most people come in pairs or groups, with families and beginners common. It is indoors inside a shopping centre, with a high ropes course above it.",
+   "link": "https://www.rock-up.co.uk/watford",
+   "place_name": "Rock Up Watford",
+   "map_location": {
+    "lat": 51.65509,
+    "lon": -0.39273
+   },
+   "venue_id": null,
+   "organiser_id": "org:rock-up",
+   "act_id": null,
+   "kind": "Exercise and sport",
+   "genre": "wall climbing",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Mon-Fri 10:00am-7:30pm (term time), Sat 9:30am-8:00pm, Sun 9:30am-7:00pm",
+    "repeats": null,
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri"
+      ],
+      "open": "10:00",
+      "close": "19:30"
+     },
+     {
+      "days": [
+       "sat"
+      ],
+      "open": "09:30",
+      "close": "20:00"
+     },
+     {
+      "days": [
+       "sun"
+      ],
+      "open": "09:30",
+      "close": "19:00"
+     }
+    ],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 90,
+    "max": 90
+   },
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": "From £12, on Wednesdays in term time"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Book online, because places are limited"
+   },
+   "restrictions": {
+    "min_age": 4,
+    "id_required": null,
+    "text": "Climbing walls from age 4. Leap of Faith from 1.2 m tall"
+   },
+   "company": "alone_ok",
+   "kit_or_skill": "Comfortable clothing and closed shoes",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Sessions suit all ages and abilities"
+   },
+   "normal_reach_minutes": 25,
+   "normal_price_gbp": 25,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf12",
+   "title": "See The Damned at Watford Colosseum",
+   "description": "You stand or sit in a concert hall and watch a punk band play its farewell tour, with The Saints as the support act. Watching takes little effort beyond standing for a while. It suits friends or fans who want a loud shared night out. The hall is a large indoor venue on the edge of town.",
+   "link": "https://www.watfordcolosseum.co.uk/events/the-damned",
+   "place_name": "Watford Colosseum",
+   "map_location": {
+    "lat": 51.65877,
+    "lon": -0.40315
+   },
+   "venue_id": "osm:node/1265649653",
+   "organiser_id": "org:watford-colosseum",
+   "act_id": "act:the-damned",
+   "kind": "Live shows",
+   "genre": null,
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": true,
+    "text": "Friday 4 December 2026, doors 19:00",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-04T19:00:00+00:00",
+      "end": null,
+      "status": null
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Tickets through AXS"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Wheelchair, ambulant and companion tickets are available"
+   },
+   "normal_reach_minutes": 60,
+   "normal_price_gbp": 60,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf13",
+   "title": "Anton at Christmas at Watford Colosseum",
+   "description": "You sit in the hall for an evening of festive songs and dancing led by Anton Du Beke, with a singer, a band and a troupe of dancers. It takes no effort beyond sitting and clapping along. It works well as a night out with family or friends. The setting is the town's large indoor concert hall.",
+   "link": "https://www.watfordcolosseum.co.uk/events/anton-du-beke",
+   "place_name": "Watford Colosseum",
+   "map_location": {
+    "lat": 51.65877,
+    "lon": -0.40315
+   },
+   "venue_id": "osm:node/1265649653",
+   "organiser_id": "org:watford-colosseum",
+   "act_id": "act:anton-du-beke",
+   "kind": "Live shows",
+   "genre": null,
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": true,
+    "text": "Thursday 10 December 2026, doors 18:30",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-10T18:30:00+00:00",
+      "end": null,
+      "status": null
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Tickets through AXS"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Wheelchair, ambulant and companion tickets are available"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_gbp": 60,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf14",
+   "title": "Chuckl comedy night with Jack Dee at Watford Colosseum",
+   "description": "You sit in the audience for a night of stand-up from four comedians, headlined by Jack Dee. It is easy going and you only need to listen and laugh. It suits couples and groups, and a solo visit works too. The venue is a big indoor concert hall.",
+   "link": "https://www.watfordcolosseum.co.uk/events/chuckl-watford",
+   "place_name": "Watford Colosseum",
+   "map_location": {
+    "lat": 51.65877,
+    "lon": -0.40315
+   },
+   "venue_id": "osm:node/1265649653",
+   "organiser_id": "org:chuckl",
+   "act_id": "act:jack-dee",
+   "kind": "Live shows",
+   "genre": "live comedy",
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": true,
+    "text": "Saturday 19 December 2026, doors 19:00",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-19T19:00:00+00:00",
+      "end": null,
+      "status": null
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Tickets through AXS"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Wheelchair, ambulant and companion tickets are available"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_gbp": 50,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the organiser (chuckl) in the collected records: the median of 1 stored mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf15",
+   "title": "An Evening with Harry Redknapp at Watford Colosseum",
+   "description": "You sit and listen to the former football manager tell stories from his career and from the jungle, with a host leading the chat. It takes no effort. Football fans and friends will enjoy it most. The show runs in the town's large indoor hall, and a VIP upgrade adds a meet and greet.",
+   "link": "https://www.watfordcolosseum.co.uk/events/an-evening-with-harry-redknapp",
+   "place_name": "Watford Colosseum",
+   "map_location": {
+    "lat": 51.65877,
+    "lon": -0.40315
+   },
+   "venue_id": "osm:node/1265649653",
+   "organiser_id": "org:watford-colosseum",
+   "act_id": "act:harry-redknapp",
+   "kind": "Live shows",
+   "genre": null,
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": true,
+    "text": "Thursday 17 December 2026, doors 18:30",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-17T18:30:00+00:00",
+      "end": null,
+      "status": null
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Tickets through AXS"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Wheelchair, ambulant and companion tickets are available"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_gbp": 70,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf16",
+   "title": "See The Snowman with live orchestra at Watford Colosseum",
+   "description": "You watch the animated Snowman film on a big screen while an orchestra plays the soundtrack live, with a Shaun the Sheep short and a singalong of Walking in the Air. It takes no effort and suits families with children. The mood is festive and shared. It runs in the town's large indoor concert hall.",
+   "link": "https://www.watfordcolosseum.co.uk/events/the-snowman",
+   "place_name": "Watford Colosseum",
+   "map_location": {
+    "lat": 51.65877,
+    "lon": -0.40315
+   },
+   "venue_id": "osm:node/1265649653",
+   "organiser_id": "org:carrot-productions",
+   "act_id": "act:the-snowman-with-live-orchestra",
+   "kind": "Film",
+   "genre": "live orchestra",
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": true,
+    "text": "Sunday 13 December 2026, showing times not given on the page",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-13",
+      "end": null,
+      "status": null
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Tickets through AXS"
+   },
+   "restrictions": {
+    "min_age": 3,
+    "id_required": null,
+    "text": "Best from age 3. Ages 1 to 3 need their own ticket, and babies under 12 months go free"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Wheelchair, ambulant and companion tickets are available"
+   },
+   "normal_reach_minutes": 45,
+   "normal_price_gbp": 40,
+   "sentiment": {
+    "mark": 4,
+    "reason": "The record's own page says it sells out, a sign of demand. No rating was read.",
+    "date": "2026-12-01",
+    "pages": [
+     "https://www.watfordcolosseum.co.uk/events/the-snowman"
+    ]
+   }
+  },
+  {
+   "id": "wf17",
+   "title": "See Watford FC at Vicarage Road",
+   "description": "You watch a men's Championship home match from the stands, with four home games in the next six weeks (Millwall, Bolton, Wolves and QPR). Watching takes little effort beyond walking to the ground and sitting or standing for about two hours. It is a crowd experience, best with friends or family. The match is outdoors under open stands at the club's home stadium.",
+   "link": "https://www.watfordfc.com/matches",
+   "place_name": "Vicarage Road",
+   "map_location": {
+    "lat": 51.64976,
+    "lon": -0.40135
+   },
+   "venue_id": "osm:way/7989344",
+   "organiser_id": "org:watford-fc",
+   "act_id": "act:watford-fc",
+   "kind": "Exercise and sport",
+   "genre": null,
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Sat 5 Dec 12:30 v Millwall; Sat 19 Dec 12:30 v Bolton; Tue 29 Dec 19:45 v Wolves; Fri 1 Jan 15:00 v QPR",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-05T12:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-19T12:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-29T19:45:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2027-01-01T15:00:00+00:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Tickets from the club site"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 40,
+   "normal_price_gbp": 50,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the act (watford-fc) in the collected records: the median of 5 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf18",
+   "title": "Peter Pan pantomime at Watersmeet",
+   "description": "You sit in the theatre for a family pantomime of Peter Pan with flying scenes, a Dame and a Strictly Come Dancing star as Tinker Bell. It takes no effort and suits families and groups. The mood is noisy and festive with audience joining in. It plays in a town-centre theatre in Rickmansworth.",
+   "link": "https://www.watersmeet.co.uk/peter-pan",
+   "place_name": "Watersmeet Theatre",
+   "map_location": {
+    "lat": 51.63895,
+    "lon": -0.46701
+   },
+   "venue_id": "osm:way/862118248",
+   "organiser_id": "org:watersmeet",
+   "act_id": "act:nadiya-bychkova",
+   "kind": "Live shows",
+   "genre": "pantomime",
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": true,
+    "text": "4 to 31 December 2026, individual show times on the ticket page",
+    "repeats": "Run of performances; schedule on ticket site",
+    "sessions": [],
+    "hours": [],
+    "until": "2026-12-31",
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": 13,
+    "currency": "GBP",
+    "text": "From £13"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Tickets and prices are on the theatre site"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": "Free companion tickets for registered guests. The box office helps with access needs"
+   },
+   "normal_reach_minutes": 30,
+   "normal_price_gbp": 35,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the venue (Watersmeet Theatre) in the collected records: the median of 11 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf19",
+   "title": "Snow White pantomime at Radlett Centre",
+   "description": "You sit in the theatre for a traditional pantomime of Snow White put on by a local company, with live music, big dance numbers and audience joining in. It takes no effort and suits families and groups. The mood is lively and festive. It plays in the Radlett Centre's indoor theatre.",
+   "link": "https://www.radlettcentre.co.uk/What-s-On/Children/Snow-White",
+   "place_name": "The Radlett Centre",
+   "map_location": {
+    "lat": 51.68012,
+    "lon": -0.32035
+   },
+   "venue_id": "osm:way/1056902593",
+   "organiser_id": "org:upstage-productions",
+   "act_id": null,
+   "kind": "Live shows",
+   "genre": "pantomime",
+   "setting": "indoors",
+   "status": null,
+   "time": {
+    "fixed_start": true,
+    "text": "Saturday 5 to Thursday 31 December 2026, various times",
+    "repeats": "Run of performances, times vary by show",
+    "sessions": [],
+    "hours": [],
+    "until": "2026-12-31",
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 135,
+    "max": 135
+   },
+   "price": {
+    "amount": 23,
+    "currency": "GBP",
+    "text": "Standard seats £26 at Gold shows and £23 at B shows"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": "Book online. Babies of 12 months and under need a £3 ticket from the box office"
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": "Babies of 12 months and under need a £3 ticket"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 25,
+   "normal_price_gbp": 30,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file. Same as the venue (The Radlett Centre) in the collected records: the median of 12 stored marks.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf20",
+   "title": "A Christmas Carol panto at Watford Palace Theatre",
+   "description": "You sit in the theatre for a pantomime take on A Christmas Carol, with a Watford-flavoured Scrooge, a glittery Dame playing all the ghosts and plenty of jokes. It takes no effort. It suits families and groups. It plays in the town's main theatre.",
+   "link": "https://watfordpalacetheatre.co.uk/events/a-christmas-carol-the-pantomime",
+   "place_name": "Watford Palace Theatre",
+   "map_location": {
+    "lat": 51.65712,
+    "lon": -0.39713
+   },
+   "venue_id": "osm:way/145263151",
+   "organiser_id": "org:watford-palace-theatre",
+   "act_id": null,
+   "kind": "Live shows",
+   "genre": "panto",
+   "setting": "indoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "29 November 2026 to 3 January 2027. Most days at 14:30 and 19:00, with some 10:30 shows",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-01T10:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-02T10:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-03T10:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-03T18:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-04T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-05T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-05T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-06T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-08T10:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-09T10:30:00+00:00",
+      "end": null,
+      "status": "sold out"
+     },
+     {
+      "start": "2026-12-09T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-10T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-10T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-11T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-12T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-12T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-13T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-15T10:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-15T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-16T10:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-16T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-17T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-17T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-18T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-19T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-19T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-20T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-22T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-22T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-23T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-23T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-24T13:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-24T17:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-26T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-26T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-27T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-29T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-29T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-30T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2026-12-30T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2027-01-01T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2027-01-02T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2027-01-02T19:00:00+00:00",
+      "end": null,
+      "status": "live"
+     },
+     {
+      "start": "2027-01-03T14:30:00+00:00",
+      "end": null,
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": "2027-01-03",
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": 25,
+    "currency": "GBP",
+    "text": "£25 standard"
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 30,
+   "normal_price_gbp": 40,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf22",
+   "title": "Big Skate outdoor ice rink in Watford",
+   "description": "You skate on a real-ice outdoor rink in the town centre in one-hour sessions, with skate hire included. It takes moderate effort and beginners can use skate aids. The mood is festive and sociable, good with friends or family. The rink sits at Pondside on the High Street.",
+   "link": "https://www.tickettailor.com/events/bigskatebywatfordboroughcouncilmacefoundation/2458275",
+   "place_name": "Pondside, High Street",
+   "map_location": {
+    "lat": 51.65941,
+    "lon": -0.40049
+   },
+   "venue_id": null,
+   "organiser_id": "org:watford-borough-council-and-mace-foundation",
+   "act_id": null,
+   "kind": "Exercise and sport",
+   "genre": "skating",
+   "setting": "outdoors",
+   "status": "live",
+   "time": {
+    "fixed_start": true,
+    "text": "Saturday 5 December to Sunday 3 January, one-hour sessions (45 minutes on the ice)",
+    "repeats": "Daily sessions through the run",
+    "sessions": [],
+    "hours": [
+     {
+      "days": [
+       "mon",
+       "tue",
+       "wed",
+       "thu",
+       "fri",
+       "sat",
+       "sun"
+      ],
+      "open": null,
+      "close": null
+     }
+    ],
+    "until": "2027-01-03",
+    "closed_dates": []
+   },
+   "duration_minutes": {
+    "min": 60,
+    "max": 60
+   },
+   "price": {
+    "amount": 14,
+    "currency": "GBP",
+    "text": "£14 from age 13"
+   },
+   "booking": {
+    "required": false,
+    "lead_hours": null,
+    "text": "Book online. Some tickets are sold on the day"
+   },
+   "restrictions": {
+    "min_age": 4,
+    "id_required": null,
+    "text": "From age 4. Under 12s skate with an adult aged 16 or over"
+   },
+   "company": "better_with_company",
+   "kit_or_skill": "Skate hire included; coins for lockers",
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 30,
+   "normal_price_gbp": 20,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  },
+  {
+   "id": "wf29",
+   "title": "Croxley Green Christmas Market",
+   "description": "You wander festive stalls with food, gifts and entertainment spread over two nearby venues. Effort is light, mostly strolling. The mood is a busy village fair with families. It is a mix of indoor and outdoor stalls.",
+   "link": "https://www.threerivers.gov.uk/services/community-and-living/christmas-events-2025",
+   "place_name": "Croxley Green Library and Croxley Green Community Club",
+   "map_location": {
+    "lat": 51.6483,
+    "lon": -0.44659
+   },
+   "venue_id": "osm:way/924963182",
+   "organiser_id": "org:croxley-green-parish-council",
+   "act_id": null,
+   "kind": "Food and drink",
+   "genre": "christmas market",
+   "setting": "both",
+   "status": "live",
+   "time": {
+    "fixed_start": false,
+    "text": "Saturday 5 December 2026, 2.30pm to 6pm",
+    "repeats": null,
+    "sessions": [
+     {
+      "start": "2026-12-05T14:30:00+00:00",
+      "end": "2026-12-05T18:00:00+00:00",
+      "status": "live"
+     }
+    ],
+    "hours": [],
+    "until": null,
+    "closed_dates": []
+   },
+   "duration_minutes": null,
+   "price": {
+    "amount": null,
+    "currency": "GBP",
+    "text": null
+   },
+   "booking": {
+    "required": null,
+    "lead_hours": null,
+    "text": null
+   },
+   "restrictions": {
+    "min_age": null,
+    "id_required": null,
+    "text": null
+   },
+   "company": "better_with_company",
+   "kit_or_skill": null,
+   "alcohol_centred": false,
+   "access": {
+    "step_free": null,
+    "text": null
+   },
+   "normal_reach_minutes": 20,
+   "normal_price_gbp": 5,
+   "sentiment": {
+    "mark": 3,
+    "reason": "No rating or review count on file, and no collected record of the act, organiser or venue. The neutral mark.",
+    "date": "2026-12-01",
+    "pages": []
+   }
+  }
+ ]
+}

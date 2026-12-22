@@ -1,0 +1,146 @@
+{
+ "events": [
+  {
+   "id": 9001,
+   "status": "publish",
+   "title": "Example Dharma Talk &#038; Livestream: Guest Teacher, CC 12/19",
+   "url": "https://www.sfzc.org/event/example-dharma-talk-2026-12-19/",
+   "description": "<p>An invented talk, held in person and online.</p>",
+   "image": false,
+   "all_day": false,
+   "start_date": "2026-12-19 10:00:00",
+   "utc_start_date": "2026-12-19 18:00:00",
+   "utc_end_date": "2026-12-19 19:30:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [
+    {
+     "name": "Dharma Talks"
+    }
+   ],
+   "organizer": []
+  },
+  {
+   "id": 9002,
+   "status": "publish",
+   "title": "Example Evening Group",
+   "url": "https://www.sfzc.org/event/example-evening-group-2026-12-22/",
+   "description": "<p>An invented group that meets in person at the temple on 300 Page Street.</p>",
+   "image": false,
+   "all_day": false,
+   "start_date": "2026-12-22 19:15:00",
+   "utc_start_date": "2026-12-23 03:15:00",
+   "utc_end_date": "2026-12-23 04:45:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [
+    {
+     "name": "Practice Groups"
+    }
+   ],
+   "organizer": []
+  },
+  {
+   "id": 9003,
+   "status": "publish",
+   "title": "Example Online Class, Online 12/19–5/15",
+   "url": "https://www.sfzc.org/event/example-online-class-2026-12-19/",
+   "description": "<p>An invented class on Zoom, recorded at 300 Page Street.</p>",
+   "image": false,
+   "all_day": false,
+   "start_date": "2026-12-19 09:00:00",
+   "utc_start_date": "2026-12-19 17:00:00",
+   "utc_end_date": "2026-12-19 18:30:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [
+    {
+     "name": "Classes & Extended Courses"
+    }
+   ],
+   "organizer": []
+  },
+  {
+   "id": 9004,
+   "status": "publish",
+   "title": "Example Farm Gathering, GGF 12/31",
+   "url": "https://www.sfzc.org/event/example-farm-gathering-2026-12-31/",
+   "description": "<p>An invented gathering at the farm.</p>",
+   "image": false,
+   "all_day": false,
+   "start_date": "2026-12-31 16:00:00",
+   "utc_start_date": "2027-01-01 00:00:00",
+   "utc_end_date": "2027-01-01 02:00:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [
+    {
+     "name": "Ceremonies"
+    }
+   ],
+   "organizer": []
+  },
+  {
+   "id": 9005,
+   "status": "publish",
+   "title": "Example Weekly Meeting, CC weekly meeting, Online/Onsite",
+   "url": "https://www.sfzc.org/event/example-meeting-2026-12-21/",
+   "description": "<p>An invented meeting, held in the building and on Zoom.</p>",
+   "image": false,
+   "all_day": false,
+   "start_date": "2026-12-21 19:30:00",
+   "utc_start_date": "2026-12-22 03:30:00",
+   "utc_end_date": "2026-12-22 05:00:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [
+    {
+     "name": "Practice Groups"
+    }
+   ],
+   "organizer": []
+  },
+  {
+   "id": 9006,
+   "status": "publish",
+   "title": "Example Open Sitting",
+   "url": "https://www.sfzc.org/event/example-open-sitting-2026-12-24/",
+   "description": "<p>An invented sitting with no place given anywhere.</p>",
+   "image": false,
+   "all_day": false,
+   "start_date": "2026-12-24 07:00:00",
+   "utc_start_date": "2026-12-24 15:00:00",
+   "utc_end_date": "2026-12-24 16:00:00",
+   "cost": "",
+   "cost_details": {
+    "values": []
+   },
+   "venue": [],
+   "categories": [
+    {
+     "name": "Practice Groups"
+    }
+   ],
+   "organizer": []
+  }
+ ],
+ "rest_url": "https://www.sfzc.org/wp-json/tribe/events/v1/events/",
+ "next_rest_url": "https://www.sfzc.org/wp-json/tribe/events/v1/events/?per_page=50&page=2",
+ "total": 190,
+ "total_pages": 4
+}

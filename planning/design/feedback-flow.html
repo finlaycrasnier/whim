@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Whim: feedback check-in</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 26px 26px 30px; background: #e4e1d8; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #111b21; }
+  .row { display: flex; gap: 20px; align-items: flex-start; }
+  .col { width: 330px; flex: none; }
+  .label { margin: 0 4px 10px; min-height: 66px; }
+  .label b { font-size: 17px; display: block; }
+  .label span { font-size: 13px; color: #5f5d57; }
+  .label i { font-style: normal; background: #1479e6; color: #fff; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+  .phone { background: #efe7dd; border-radius: 16px; overflow: hidden; min-height: 470px; }
+  .bar { background: #f6f5f3; padding: 10px 14px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid #e3ded6; }
+  .bar .av { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #6a5cff, #ff6bb5); }
+  .bar b { font-size: 15px; }
+  .thread { padding: 12px 9px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .out { align-self: flex-end; background: #d9fdd3; border-radius: 10px 2px 10px 10px; padding: 6px 9px; max-width: 80%; box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+  .in { align-self: flex-start; background: #fff; border-radius: 2px 10px 10px 10px; padding: 6px 9px; max-width: 86%; box-shadow: 0 1px .5px rgba(0,0,0,.13); position: relative; }
+  .ts { font-size: 11px; color: #667781; text-align: right; margin-top: 1px; }
+  .day { align-self: center; background: #fff; color: #54656f; font-size: 12px; border-radius: 8px; padding: 4px 10px; margin: 8px 0 4px; box-shadow: 0 1px .5px rgba(0,0,0,.1); }
+  .react { position: absolute; left: 10px; bottom: -14px; background: #fff; border-radius: 99px; padding: 1px 6px; font-size: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .thumb { width: 150px; border-radius: 7px; display: block; }
+  .in.photo { padding: 3px; }
+  .note { margin: 10px 4px 0; font-size: 13px; color: #3d3c38; }
+  .note b { color: #111b21; }
+  .dim { opacity: .55; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <div class="label"><b>1. They say yes</b><span>Muse closes in a few words. Nothing else is asked.</span></div>
+    <div class="phone"><div class="bar"><div class="av"></div><b>Muse</b></div><div class="thread">
+      <div class="day">Same day, after the visit</div>
+      <div class="in">How was Musée Mécanique? 🕹️🔮 Would you go again?<div class="ts">19:40</div></div>
+      <div class="out">yes!<div class="ts">19:44</div></div>
+      <div class="in">Love that. 🕹️<div class="ts">19:44</div></div>
+    </div></div>
+    <p class="note"><b>Whim records:</b> went, would go again.</p>
+  </div>
+  <div class="col">
+    <div class="label"><b>2. They tell you more</b><span>Muse takes whatever they offer and asks nothing.</span></div>
+    <div class="phone"><div class="bar"><div class="av"></div><b>Muse</b></div><div class="thread">
+      <div class="day">Same day, after the visit</div>
+      <div class="in">How was Musée Mécanique? 🕹️🔮 Would you go again?<div class="ts">19:40</div></div>
+      <div class="out">yeah, the fortune teller was great. bit loud though<div class="ts">19:52</div></div>
+      <div class="in">Glad you went. Noted on the noise.<div class="ts">19:52</div></div>
+    </div></div>
+    <p class="note"><b>Whim records:</b> went, would go again, liked the fortune teller, disliked the noise.</p>
+  </div>
+  <div class="col">
+    <div class="label"><b>3. They didn't like it</b><span>The only case with a follow-up: one question, never a second.</span></div>
+    <div class="phone"><div class="bar"><div class="av"></div><b>Muse</b></div><div class="thread">
+      <div class="day">Same day, after the visit</div>
+      <div class="in">How was Musée Mécanique? 🕹️🔮 Would you go again?<div class="ts">19:40</div></div>
+      <div class="out">not really<div class="ts">19:47</div></div>
+      <div class="in">Fair enough. What put you off?<div class="ts">19:47</div></div>
+      <div class="out">too crowded, couldn't get on anything<div class="ts">19:49</div></div>
+      <div class="in">Got it, thanks.<div class="ts">19:49</div></div>
+    </div></div>
+    <p class="note"><b>Whim records:</b> went, wouldn't go again, too crowded.</p>
+  </div>
+  <div class="col">
+    <div class="label"><b>4. They say nothing</b><span>Muse never chases. The next message is the next pick.</span></div>
+    <div class="phone"><div class="bar"><div class="av"></div><b>Muse</b></div><div class="thread">
+      <div class="day">Same day, after the visit</div>
+      <div class="in">How was Musée Mécanique? 🕹️🔮 Would you go again?<div class="ts">19:40</div></div>
+      <div class="day">Next day</div>
+      <div class="out">What should I do today?<div class="ts">10:15</div></div>
+      <!-- example-card-sf24.jpg is built from a venue photo and is not in the repo. -->
+      <div class="in photo"><img class="thumb" src="example-card-sf24.jpg" alt=""></div>
+      <div class="in">Today's pick is ready. Fancy it?<div class="ts">10:15</div></div>
+    </div></div>
+    <p class="note"><b>Whim records:</b> no answer. The card stands in for the next day's card.</p>
+  </div>
+</div>
+</body>
+</html>

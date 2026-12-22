@@ -1,0 +1,128 @@
+// The plain-code rules: merge, kind and keep-or-skip, the text rules, the run check, San Francisco time, and the
+// quote check of extraction.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { sqliteAvailable } from '../../worker/test/support/fake-d1.js';
+import { closeTitles, findMerge, medianMark, sameVenue } from '../src/facts.js';
+import { keepOrSkip, kindByRule } from '../src/kind.js';
+import { banned, textProblems } from '../src/model.js';
+import { judge } from '../src/runs.js';
+import { localToUtcMs, localParts, offsetMinutes, priceCents } from '../src/util.js';
+import { extract } from '../src/extract.js';
+import { emptyItem, sessionAt } from '../src/parse/common.js';
+import { SOURCE_BY_ID } from '../src/sources.js';
+import { Db } from '../src/db.js';
+import { FakeD1 } from './support.js';
+
+test('merge: same venue and close titles merge; a different title at the same time stays apart', () => {
+  assert.ok(sameVenue({ name: "Rosie's 512 Club" }, { name: "Rosie's 512" }));
+  assert.ok(sameVenue({ name: 'The Lantern Room' }, { name: 'Lantern Room' }));
+  assert.ok(sameVenue({ name: 'A', lat: 37.7701, lon: -122.4101 }, { name: 'B', lat: 37.7705, lon: -122.4105 }));
+  assert.equal(sameVenue({ name: 'Lantern Room' }, { name: 'Copper Hall' }), false);
+  assert.ok(closeTitles('The Paper Lanterns, Quiet Harbor', 'The Paper Lanterns with Quiet Harbor'));
+  assert.ok(closeTitles('Example Goth Night', 'Example Goth Night'));
+  assert.equal(closeTitles('Example Goth Night', 'Example Mashup Party'), false);
+  // A one-word title inside another is not enough on its own.
+  assert.equal(closeTitles('Jazz', 'Jazz Brunch with the Quartet'), false);
+});
+
+test('merge: finds the stored activity with the same venue and a start within 15 minutes', { skip: !sqliteAvailable }, async () => {
+  const d1 = new FakeD1();
+  d1.db.exec(`INSERT INTO activities (id, public_id, city, title, place_name, currency, link, latitude, longitude)
+              VALUES (7, 'sf9999', 'san_francisco', 'The Paper Lanterns, Quiet Harbor', 'Rosie''s 512 Club', 'USD', 'x', 37.8, -122.41)`);
+  d1.db.exec(`INSERT INTO sessions (activity_id, starts_at) VALUES (7, '2026-12-14T04:00:00Z')`);
+  const db = new Db(d1);
+  const record = (title, start) => ({ title, place: { name: "Rosie's 512 Club" }, sessions: [{ start, day: null }] });
+  assert.equal((await findMerge(db, record('The Paper Lanterns with Quiet Harbor', '2026-12-14T04:10:00Z')))?.id, 7);
+  assert.equal(await findMerge(db, record('The Paper Lanterns with Quiet Harbor', '2026-12-14T04:30:00Z')), null, 'over 15 minutes apart');
+  assert.equal(await findMerge(db, record('Holiday Drag Brunch', '2026-12-14T04:00:00Z')), null, 'unsure pairs stay apart');
+});
+
+test('kind and keep-or-skip by rule', () => {
+  assert.equal(kindByRule({ kind: 'film' }), 'film');
+  assert.equal(kindByRule({ category: 'Hands-on Horticulture', title: 'Garden walk in the park' }), 'outdoors');
+  assert.equal(kindByRule({ category: null, title: 'Trivia night' }), 'social_and_games');
+  assert.equal(kindByRule({ category: null, title: 'Untitled gathering' }), null);
+  assert.equal(keepOrSkip({ title: 'Board of Supervisors meeting' }).decision, 'skip');
+  assert.equal(keepOrSkip({ title: 'Toddler storytime', category: 'Babies' }).decision, 'skip');
+  assert.equal(keepOrSkip({ title: 'Members mixer', approval: true }).decision, 'skip');
+  assert.equal(keepOrSkip({ title: 'Some band', kind: 'live_shows' }).decision, 'keep');
+  assert.equal(keepOrSkip({ title: 'Untitled gathering' }).decision, 'unsure');
+});
+
+test('the text rules match rewrite.py check', () => {
+  assert.deepEqual(banned('A calm walk with no music on Friday at 7pm for $10.'), [
+    'has a negation (no)', 'has a day name (friday)', 'has a clock time (7pm)', 'has a price ($1)',
+  ]);
+  assert.deepEqual(banned('Feel free to join. Hands-free fun for all ages.'), ['has an age rule (all ages)']);
+  assert.deepEqual(banned('You may join in March.'), ['has a month name (march)']);
+  assert.deepEqual(banned('March in the parade.'), []);
+  assert.deepEqual(banned('Get tickets — RSVP now'), ['has a booking word (rsvp, tickets)', 'has a dash (—)']);
+  const ok = {
+    description: 'A band plays. People listen.',
+    rewrite: Array(50).fill('word').join(' '),
+    profile: Array(40).fill('word').join(' '),
+  };
+  assert.deepEqual(textProblems(ok), []);
+  assert.deepEqual(textProblems({ ...ok, profile: 'Too short.' }), ['profile has 2 words, needs 30 to 60']);
+});
+
+test('the run check fails an empty run, a run with few filled items and a sharp drop', () => {
+  const src = SOURCE_BY_ID.get('foopee');
+  assert.equal(judge(src, { item_count: 0, filled_count: 0 }, null).passed, false);
+  assert.equal(judge(src, { item_count: 100, filled_count: 40 }, null).passed, false);
+  assert.equal(judge(src, { item_count: 100, filled_count: 90 }, 400).passed, false);
+  assert.equal(judge(src, { item_count: 300, filled_count: 290 }, 400).passed, true);
+  // Eventbrite needs a price on 40% of its items.
+  assert.equal(judge(SOURCE_BY_ID.get('eventbrite'), { item_count: 100, filled_count: 45 }, null).passed, true);
+});
+
+test('San Francisco and London time by arithmetic agree with Intl over two years', () => {
+  for (const zone of ['America/Los_Angeles', 'Europe/London']) {
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    for (let ms = Date.UTC(2026, 0, 1); ms < Date.UTC(2028, 0, 1); ms += 3600000 * 7 + 60000 * 13) {
+      const p = Object.fromEntries(fmt.formatToParts(new Date(ms)).filter((x) => x.type !== 'literal').map((x) => [x.type, Number(x.value)]));
+      const parts = zone === 'America/Los_Angeles' ? localParts(ms) : localParts(ms, zone);
+      assert.deepEqual(parts, { year: p.year, month: p.month, day: p.day, hour: p.hour, minute: p.minute }, `${zone} ${new Date(ms).toISOString()}`);
+    }
+  }
+  assert.equal(new Date(localToUtcMs(2026, 12, 13, 20, 0)).toISOString(), '2026-12-14T04:00:00.000Z');
+  assert.equal(new Date(localToUtcMs(2027, 7, 4, 21, 30)).toISOString(), '2027-07-05T04:30:00.000Z');
+  assert.ok(Number.isNaN(localToUtcMs(2027, 3, 14, 2, 30)), 'the spring-forward hour does not exist');
+  assert.equal(offsetMinutes(Date.UTC(2027, 6, 1)), -420);
+  assert.equal(priceCents('$12.50 adv / $15 door'), 1250);
+  assert.equal(priceCents('Free'), 0);
+  assert.equal(priceCents('donation'), null);
+});
+
+test('extraction keeps a fact only when its quote is on the page', () => {
+  const item = emptyItem();
+  item.key = 'k';
+  item.title = 'Real Show';
+  item.place.name = 'Venue';
+  item.sessions.push(sessionAt(Date.parse('2026-12-20T04:00:00Z')));
+  item.price = { cents: 1500, text: '$15' };
+  item.quotes = { title: 'Real Show', time: '8pm', price: '$15' };
+  const source = SOURCE_BY_ID.get('foopee');
+  const page = '<li>Real Show at Venue 8pm $15</li>';
+  const ok = extract(item, { source, pageUrl: 'http://x/', body: page, nowMs: 0 }).record;
+  assert.equal(ok.price.cents, 1500);
+  assert.deepEqual(Object.keys(ok.evidence.facts).sort(), ['price', 'time', 'title']);
+  const noPrice = extract(item, { source, pageUrl: 'http://x/', body: '<li>Real Show at Venue 8pm</li>', nowMs: 0 }).record;
+  assert.equal(noPrice.price, null);
+  assert.equal(noPrice.evidence.empty.price, 'read_failed');
+  assert.match(extract({ ...item, quotes: { title: 'Invented' }, title: 'Invented' }, { source, pageUrl: 'http://x/', body: page, nowMs: 0 }).dropped, /title/);
+});
+
+test('the venue median of sentiment marks', () => {
+  assert.equal(medianMark([{ m: 4, n: 50 }, { m: 3, n: 21 }]), 4);
+  assert.equal(medianMark([{ m: 2, n: 1 }, { m: 5, n: 1 }]), 2);
+  assert.equal(medianMark([]), null);
+});
+
+test('texts asked in parts join into one paragraph in the brief order', async () => {
+  const { joinParts } = await import('../src/model.js');
+  assert.equal(joinParts({ do: 'You listen', effort: 'Low effort.', social: 'With others', setting: 'Indoors', mood: 'Lively!' }, ['do', 'effort', 'social', 'setting', 'mood']),
+    'You listen. Low effort. With others. Indoors. Lively!');
+  assert.equal(joinParts({ do: 'x' }, ['do', 'effort']), null);
+});

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whim onboarding flows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Anton&family=DM+Serif+Display&display=swap">
+<style>
+:root{--ink:#1d1b16;--mute:#6b665c;--line:#e4dfd3;--page:#faf7f0;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{font:600 34px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 8px}
+h2{font:600 24px/1.15 Fredoka,system-ui,sans-serif;margin:0}
+h3{font:600 15px/1.2 system-ui,sans-serif;margin:28px 0 10px;text-transform:none;color:var(--mute)}
+p{margin:0 0 10px}
+.lead{color:var(--mute);max-width:70ch}
+a{color:#1a56c4}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px;margin:14px 0 6px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:#f3efe5}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#e8f3e6;color:#1f5a23}
+.tag.try{background:#fde9c8;color:#6b3d00}
+section.flow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.num{font:600 14px/1 system-ui;color:var(--mute)}
+.pitch{color:var(--mute);margin:6px 0 12px;max-width:80ch}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.facts li{font-size:13px;background:#f3efe5;border-radius:8px;padding:4px 9px}
+.facts b{font-weight:600}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--mute);margin:8px 4px 0}
+.ph{height:400px;border-radius:26px;border:6px solid #1d1b16;overflow:hidden;padding:14px;display:flex;flex-direction:column;gap:8px;font:13px/1.35 Fredoka,system-ui,sans-serif;position:relative}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;font-size:14px}
+.pc div{border-radius:10px;padding:9px 12px}
+.pc .g{background:#e8f3e6;color:#1f4a22}.pc .r{background:#fbe9e4;color:#6a2412}
+@media(max-width:640px){.pc{grid-template-columns:1fr}}
+/* chat */
+.wa{background:#efe7dd;color:#1f1f1f;justify-content:flex-end;font-family:system-ui,sans-serif;font-size:12.5px}
+.b{background:#fff;border-radius:12px;padding:8px 10px;max-width:92%;align-self:flex-start}
+.b.me{background:#d9fdd3;align-self:flex-end}
+.b small{display:block;color:#667;font-size:11px;margin-top:4px}
+.day{align-self:center;background:#dfe7ea;color:#445;border-radius:8px;font-size:11px;padding:2px 8px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px}
+.mini span{background:#fff4d6;color:#3b2a14;border-radius:6px;font-size:10.5px;padding:5px 2px;text-align:center;line-height:1.15}
+.mini b{display:block;font-size:12px}
+.link{background:var(--lb,#fff4d6);color:var(--lf,#3b2a14);border-radius:8px;padding:14px 8px;text-align:center;font:600 15px Fredoka,system-ui}
+/* game parts */
+.k{font-size:11.5px;font-weight:600;opacity:.75;display:flex;justify-content:space-between}
+.big{font-size:21px;font-weight:600;line-height:1.1}
+.huge{font-size:30px;font-weight:600;line-height:1.05}
+.sub{opacity:.8}
+.grow{flex:1}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.btn{background:var(--ac);color:var(--acf);border-radius:999px;padding:10px 0;text-align:center;font-weight:600;font-size:14px}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}
+.tile{background:var(--tl);color:var(--tlf);border-radius:13px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:500;line-height:1.15}
+.tile.on{background:var(--on);color:var(--onf)}
+.tile.on2{background:var(--on2,var(--on));color:var(--on2f,var(--onf))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:5px 10px;font-size:12px;font-weight:500;box-shadow:inset 0 0 0 1.5px currentColor}
+.chip i{font-style:normal}.chip.on{background:currentColor}.chip.on i{color:var(--bg)}
+.field{background:rgba(255,255,255,.85);color:#7a7263;border-radius:10px;padding:9px 10px}
+.prize{background:#fff;color:#2b2416;border-radius:14px;padding:12px;text-align:left}
+.prize b{display:block;font-size:17px;font-weight:600;line-height:1.15}
+.prize span{display:block;margin-top:4px}
+.prize em{display:block;font-style:normal;color:#6b5a3a;margin-top:6px}
+.dice{width:54px;height:54px;border-radius:12px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);padding:9px;gap:3px;transform:rotate(-8deg)}
+.dice i{border-radius:50%}.dice i.d{background:#1d1b16}
+/* themes */
+.t-cream{--bg:#fff4d6;background:#fff4d6;color:#3b2a14;--ac:#e5484d;--acf:#fff;--tl:#fff;--tlf:#3b2a14;--on:#30a46c;--onf:#fff;--on2:#3e7bfa;--on2f:#fff}
+.t-purple{--bg:#3d1780;background:#3d1780;color:#ffd24a;--ac:#ffd24a;--acf:#34106e;--tl:#5a2bab;--tlf:#fff;--on:#ffd24a;--onf:#34106e;font-family:system-ui,sans-serif}
+.t-purple .big,.t-purple .huge{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.3px}
+.t-green{--bg:#2f7d5b;background:#2f7d5b;color:#fff;--ac:#ffcf4a;--acf:#3a2a00;--tl:#fff7e0;--tlf:#3b2a14;--on:#ff7a59;--onf:#fff}
+.t-coral{--bg:#ff6b4a;background:#ff6b4a;color:#fff;--ac:#1d1b16;--acf:#fff;--tl:#fff;--tlf:#1d1b16;--on:#1d1b16;--onf:#fff}
+.t-navy{--bg:#14213d;background:#14213d;color:#fff;--ac:#fca311;--acf:#14213d;--tl:#22335c;--tlf:#fff;--on:#fca311;--onf:#14213d}
+.t-pink{--bg:#ffe1ec;background:#ffe1ec;color:#5a1235;--ac:#d6336c;--acf:#fff;--tl:#fff;--tlf:#5a1235;--on:#d6336c;--onf:#fff}
+.t-pink .huge{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+.t-sky{--bg:#dff1ff;background:#dff1ff;color:#0f3554;--ac:#0f6fb8;--acf:#fff;--tl:#fff;--tlf:#0f3554;--on:#0f6fb8;--onf:#fff}
+.t-sand{--bg:#f1e3c4;background:#f1e3c4;color:#4a3410;--ac:#a8421c;--acf:#fff;--tl:#fff;--tlf:#4a3410;--on:#a8421c;--onf:#fff}
+.t-ink{--bg:#1d1b16;background:#1d1b16;color:#f6efdd;--ac:#7ce0b0;--acf:#10301f;--tl:#35312a;--tlf:#f6efdd;--on:#7ce0b0;--onf:#10301f}
+/* pieces */
+.duel{flex:1;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;position:relative}
+.duel div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px}
+.duel .a{background:#ffd24a;color:#34106e;padding-bottom:28px}.duel .z{background:#fff;color:#34106e;padding-top:28px}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#34106e;color:#ffd24a;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font:400 15px Anton,Impact,sans-serif;border:3px solid #ffd24a}
+.br{display:flex;gap:3px}.br i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.25)}.br i.d{background:#ffd24a}
+.stack{flex:1;position:relative}
+.stack>div{position:absolute;inset:8px 6px;border-radius:18px;background:#fff;color:#1d1b16;display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
+.stack .s2{transform:rotate(4deg) translateY(4px);background:#ffd9cf}
+.stack .s1{transform:rotate(-7deg) translateX(-14px)}
+.stamp{position:absolute;top:18px;right:14px;border:3px solid #30a46c;color:#30a46c;border-radius:8px;padding:2px 8px;font-weight:600;transform:rotate(12deg)}
+.wheel{width:170px;height:170px;border-radius:50%;background:conic-gradient(#fca311 0 45deg,#e5383b 0 90deg,#2ec4b6 0 135deg,#fff 0 180deg,#fca311 0 225deg,#e5383b 0 270deg,#2ec4b6 0 315deg,#fff 0);border:6px solid #fff;position:relative}
+.wheel:after{content:"";position:absolute;left:50%;top:-16px;transform:translateX(-50%);border:10px solid transparent;border-top:18px solid #fff}
+.wheel:before{content:"";position:absolute;inset:66px;border-radius:50%;background:#14213d;border:4px solid #fff}
+.slot{border-radius:12px;padding:9px 10px;box-shadow:inset 0 0 0 2px #0f6fb8;border-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.slot.empty{box-shadow:none;border:2px dashed #7fb2d6;color:#5c86a6}
+.slot.full{background:#0f6fb8;color:#fff}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.bx{border-radius:14px;background:#35312a;display:grid;place-items:center;font-size:34px;font-weight:600;color:#7ce0b0}
+.bx.open{background:#7ce0b0;color:#10301f;font-size:13px;text-align:center;padding:6px;line-height:1.2}
+.bx.gone{opacity:.25}
+svg{display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>Whim onboarding flows</h1>
+<p class="lead">Thirteen ways a new person can teach Whim their taste, right after they connect. Four stay in the chat. Nine open a game page from a link. Every flow ends the same way: a real first pick, sent back to the chat. All screens are sketches with mock San Francisco data.</p>
+<p class="lead">Three flows have a clickable prototype you can play on a phone:
+<a href="prototype-grab.html">Grab game</a>, <a href="prototype-knockout.html">Knockout</a> and <a href="prototype-board.html">Board walk</a>.</p>
+
+<p class="lead">Chosen on 11 December: flow 1 in the chat, <a href="flow-1-playful.html">made playful with a mascot</a>. Grab game and Swipe deck are the backups.</p>
+
+<h3>All flows, side by side</h3>
+<table>
+<thead><tr><th>#</th><th>Flow</th><th>Where</th><th>Least taps or replies</th><th>What Whim learns</th><th>Build size (estimate)</th></tr></thead>
+<tbody id="summary"></tbody>
+</table>
+<p class="lead" style="font-size:14px">"Least taps" counts every tap or reply a person must make to reach the first pick, when they skip what can be skipped. "Build size" is an estimate, not a measurement.</p>
+
+<div id="flows"></div>
+</main>
+
+<script>
+const P=(cls,inner,cap)=>`<figure><div class="ph ${cls}">${inner}</div><figcaption>${cap}</figcaption></figure>`;
+const m=t=>`<div class="b">${t}</div>`, me=t=>`<div class="b me">${t}</div>`;
+const btn=(t,c='')=>`<div class="btn ${c}">${t}</div>`;
+const prize=(a,b,c,why)=>`<div class="prize"><b>${a}</b><span>${b}</span><em>${c}</em></div><div class="sub">${why}</div>`;
+const PICK=['Church of 8 Wheels','Roller disco in an old church','Sat 19:30 · from $19'];
+const pickMsg=why=>m(`<b>Church of 8 Wheels</b>, roller disco, Saturday 19:30, from $19. ${why} Go, or different idea?`);
+const link=(t,st='')=>m(`<div class="link" style="${st}">${t}</div><small>whim.finlaycrasnier.com</small>`);
+const ACTS=['Forest walk','Old cinema','Pottery class','Roller disco','Night market','Bay ride','Food bank','Comedy night'];
+const tiles=(on=[],on2=[])=>`<div class="grid">${ACTS.map((a,i)=>`<div class="tile ${on.includes(i)?'on':on2.includes(i)?'on2':''}">${a}</div>`).join('')}</div>`;
+const chips=(on=[])=>`<div class="chips">${['Bars','Karaoke','Heights','Big crowds','Early starts','Team sports'].map((c,i)=>`<span class="chip ${on.includes(i)?'on':''}"><i>${c}</i></span>`).join('')}</div>`;
+const never=(t)=>`<div class="k"><span>Last one</span></div><div class="big">${t}</div>${chips([1,4])}<div class="field">Anything else?</div><div class="grow"></div><div class="row">${btn('Skip','ghost')}${btn('Done')}</div>`;
+const dice=`<div class="dice"><i class="d"></i><i></i><i class="d"></i><i></i><i class="d"></i><i></i><i class="d"></i><i></i><i class="d"></i></div>`;
+
+const flows=[
+{n:'Picture and numbers',where:'Chat',taps:'2 replies',learns:'8 yes or no choices, never list',size:'Small',tag:'Current design',
+ pitch:'The flow in the architecture file today. Muse sends one picture of eight activities. The person replies with numbers.',
+ good:'Nothing to open. Works by text or voice. Smallest build.',risk:'A picture cannot move, so it is the least playful. Eight tiles may be hard to read in WhatsApp. Whim relies on Muse to pass the numbers on.',
+ frames:[
+  P('wa',m(`Whim is connected. Which of these would you do? Reply with the numbers.<div class="mini">${ACTS.map((a,i)=>`<span><b>${i+1}</b>${a}</span>`).join('')}</div>`),'Muse sends one picture.'),
+  P('wa',me('1, 4 and 5')+m('Nice. Anything Whim should never suggest?')+me('Karaoke. And nothing before 9am'),'Two short replies.'),
+  P('wa',pickMsg('You picked the night market.')+me('Go'),'The first pick arrives in the same chat.')]},
+{n:'Rapid fire',where:'Chat',taps:'6 replies',learns:'5 yes or no choices, never list',size:'Small',
+ pitch:'Muse fires five plans, one at a time. The person answers yes or no. It reads like a friend testing you.',
+ good:'Feels like banter, with no page to open. Each answer is easy.',risk:'Six replies is the most typing of any flow. The pace depends on how fast Muse answers.',
+ frames:[
+  P('wa',m('Quick fire. Five plans, yes or no. Roller disco in an old church?')+me('Yes')+m('Food bank shift, Saturday morning?')+me('No')+m('Late film at an old cinema?'),'One plan per message.'),
+  P('wa',me('Yes')+m('Last one. Warriors game?')+me('Nah')+m('3 out of 5. Anything Whim should never suggest?')+me('Karaoke'),'A score keeps it light.'),
+  P('wa',pickMsg('You said yes to the roller disco and the late film.'),'Then the first pick.')]},
+{n:'Pick 1 of 3',where:'Chat',taps:'1 reply',learns:'1 strong like, 2 weak passes',size:'Small',
+ pitch:'No interview. The first message is already three real plans for this week. The choice is the taste data and the first pick at once.',
+ good:'Fastest of all. The person gets value before they give anything.',risk:'Whim learns the least. The never list has to come later, from a reply.',
+ frames:[
+  P('wa',m('Whim is connected. Three plans for this week. Which one?<br><br><b>1</b> Roller disco, Sat 19:30, from $19<br><b>2</b> Coastal walk at Lands End, any morning, free<br><b>3</b> Comedy at Cobb\'s, Fri 20:00, $25'),'Three real plans, no questions.'),
+  P('wa',me('1')+m('Roller disco it is. Saturday 19:30, Church of 8 Wheels. Want the booking link?')+me('Yes'),'The choice is the first pick.'),
+  P('wa',`<div class="day">Next day</div>`+m('Because you chose the roller disco: silent disco at the Exploratorium, Thursday 19:00, $23. Go, or different idea?'),'Whim keeps learning from replies.')]},
+{n:'One line',where:'Chat',taps:'1 message',learns:'Free text for the text profile',size:'Small',
+ pitch:'One open question. The person describes a great day off in their own words, by text or voice.',
+ good:'Personal, and one message long. Captures things no tile can.',risk:'People describe their taste badly in the abstract, which is why the design uses real activities. No clear likes for learning.',
+ frames:[
+  P('wa',m('Whim is connected. Tell me about a great day off, in one message.')+me('Long walk somewhere with a view, good coffee, then live music. Not too late, not too loud'),'One question, their words.'),
+  P('wa',m('Got it: outdoors, views, live music, early nights.')+m('<b>Stern Grove forest walk</b>, Saturday 10:00, free. Then coffee at the Trocadero clubhouse. Go, or different idea?'),'A line on what Whim heard, then the pick.')]},
+{n:'Grab game',where:'Link',taps:'4 taps',learns:'8 yes or no choices, never list',size:'Medium',tag:'Prototype',proto:'prototype-grab.html',
+ pitch:'One screen of eight tiles. Grab what you would do, bin what you never would, win a first pick.',
+ good:'Fewest taps of the game flows. Collects the same data as the current design, so nothing behind it changes.',risk:'Less of a "game" than the others: it is one decision screen with good animation.',
+ frames:[
+  P('t-cream mid',`<div class="k" style="align-self:stretch"><span>2 rounds, 1 prize</span></div><div class="grow mid">${dice}<div class="huge">Your turn</div><div class="sub">Tap what you'd do. Win a real plan for this week.</div></div><div style="align-self:stretch">${btn('Roll')}</div>`,'One tap to start. No sign-up.'),
+  P('t-cream',`<div class="k"><span>Round 1</span><span>3 grabbed</span></div><div class="big">Grab what you'd do</div>${tiles([0],[3])}${btn('Done')}`.replace('>Night market<','>Night market<').replace('<div class="tile ">Night market','<div class="tile" style="background:#ffc53d">Night market'),'Tap any number of tiles.'),
+  P('t-cream',never("Bin what you'd never do").replace('Last one','Round 2').replace('>Done<','>Bin them<'),'The one question, as chips.'),
+  P('t-cream',`<div class="k"><span>Your prize</span></div>${prize(...PICK,'Because you grabbed the roller disco and the night market.')}<div class="grow"></div>${btn('Send it to my chat')}`,'A real pick, with the reason.')]},
+{n:'Knockout',where:'Link',taps:'10 taps',learns:'A ranking of 8 activities, never list',size:'Medium',tag:'Prototype',proto:'prototype-knockout.html',
+ pitch:'Eight plans enter a tournament. Tap the one you would rather do, seven times. One champion is left.',
+ good:'Each tap is easy and the champion is a real moment. It gives a ranking, which says more than yes or no.',risk:'A loser is not a dislike, so Whim must store this differently from the current design. Ten taps.',
+ frames:[
+  P('t-purple mid',`<div class="grow mid"><div class="huge">Eight plans enter</div><div class="sub" style="color:#e9dcff">Tap the one you'd rather do. 7 taps.</div></div><div style="align-self:stretch">${btn('Start')}</div>`,'A tournament, stated up front.'),
+  P('t-purple',`<div class="k" style="color:#e9dcff"><span>Quarter-final 3 of 4</span></div><div class="br"><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i></div><div class="duel"><div class="a"><div class="big">Forest walk</div><span>Muir Woods, 2 hours</span></div><div class="z"><div class="big">Roller disco</div><span>Church of 8 Wheels</span></div><span class="vs">or</span></div>`,'Two plans, tap one.'),
+  P('t-purple mid',`<div class="k" style="align-self:stretch;color:#e9dcff"><span>Your champion</span></div><div class="grow mid"><svg width="70" height="48" viewBox="0 0 70 48"><path d="M4 44L2 10l17 16L35 2l16 24 17-16-2 34z" fill="#ffd24a"/></svg><div class="huge">Roller disco</div><div class="sub" style="color:#e9dcff">Beat the forest walk in the final</div></div><div style="align-self:stretch">${btn('Next')}</div>`,'The winner gets a crown.'),
+  P('t-purple',`<div class="k" style="color:#e9dcff"><span>Your prize</span></div>${prize('Punch Line comedy','Stand-up in a small room','Fri 20:00 · $22','')}<div class="sub" style="color:#e9dcff">Because the roller disco won your knockout.</div><div class="grow"></div>${btn('Send it to my chat')}`,'The pick is close to the champion, not the champion.')]},
+{n:'Board walk',where:'Link',taps:'12 taps',learns:'6 yes or no choices, company, reach, vibe, never list',size:'Large',tag:'Prototype',proto:'prototype-board.html',
+ pitch:'A small board with five spaces. Roll, hop, answer one tiny question per space, land on the prize.',
+ good:'Closest to a party board game. Collects the most: taste plus three facts the filters need.',risk:'Longest flow, and the dice adds taps that teach Whim nothing. Highest risk of feeling like too much.',
+ frames:[
+  P('t-green',`<div class="k"><span>Space 1 of 5</span></div><svg viewBox="0 0 180 250" style="flex:1;width:100%"><path d="M30 225C30 170 150 190 150 140S30 120 30 75 110 40 150 25" fill="none" stroke="#fff7e0" stroke-width="16" stroke-linecap="round"/><g stroke="#2f7d5b" stroke-width="3"><circle cx="30" cy="225" r="13" fill="#fff"/><circle cx="118" cy="182" r="13" fill="#ff7a59"/><circle cx="150" cy="140" r="13" fill="#6ec5ff"/><circle cx="62" cy="112" r="13" fill="#ffcf4a"/><circle cx="34" cy="70" r="13" fill="#c9a0ff"/><circle cx="110" cy="42" r="13" fill="#ff7a59"/></g><path d="M150 8l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffcf4a"/><circle cx="30" cy="215" r="9" fill="#1d1b16"/></svg>${btn('Roll')}`,'A board, a token, a dice.'),
+  P('t-green',`<div class="k"><span>Space 1 of 5</span></div><div class="grow"></div><div style="background:#fff7e0;color:#3b2a14;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px"><div class="big">Pick a vibe</div><div class="tile on" style="padding:14px">Out and loud</div><div class="tile" style="padding:14px;background:#fff">Slow and quiet</div></div>`,'Each space is one tap.'),
+  P('t-green',`<div class="k"><span>Space 3 of 5</span></div><div style="background:#fff7e0;color:#3b2a14;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;flex:1"><div class="big">Grab what you'd do</div><div class="grid" style="--tl:#fff">${ACTS.slice(0,6).map((a,i)=>`<div class="tile ${[1,3].includes(i)?'on':''}">${a}</div>`).join('')}</div>${btn('Done')}</div>`,'The middle space is the grab.'),
+  P('t-green',`<div class="k"><span>Finish</span></div>${prize(...PICK,'')}<div class="sub">Because you said out and loud, with friends.</div><div class="grow"></div>${btn('Send it to my chat')}`,'The star space is the prize.')]},
+{n:'Swipe deck',where:'Link',taps:'11 taps',learns:'8 yes or no choices, never list',size:'Medium',
+ pitch:'Eight cards. Swipe right for yes, left for no. A gesture everyone already knows.',
+ good:'No instructions needed. One activity at a time gets full attention and a big photo.',risk:'Familiar from dating apps, so it is less its own thing. Eight swipes plus the rest.',
+ frames:[
+  P('t-coral',`<div class="k"><span>Card 3 of 8</span><span>2 yes</span></div><div class="stack"><div class="s2"></div><div class="s1"><span class="stamp">Yes</span><div class="big">Roller disco</div><span>Church of 8 Wheels · from $19</span></div></div><div class="row">${btn('Nah','ghost')}${btn('Yes')}</div>`,'Swipe, or tap the buttons.'),
+  P('t-coral',never('Anything Whim should never suggest?'),'The one question.'),
+  P('t-coral',`<div class="k"><span>Your prize</span></div>${prize(...PICK,'')}<div class="sub">Because you swiped yes on the night market.</div><div class="grow"></div>${btn('Send it to my chat')}`,'The first pick.')]},
+{n:'Spin the wheel',where:'Link',taps:'12 taps',learns:'5 yes or no choices, never list',size:'Medium',
+ pitch:'Spin a wheel. It lands on a plan. Keep it or spin again. Five spins.',
+ good:'The spin gives a small thrill before every choice. Strong party feel.',risk:'Half the taps are spins, which teach Whim nothing. Only five choices.',
+ frames:[
+  P('t-navy mid',`<div class="k" style="align-self:stretch"><span>Spin 2 of 5</span><span>1 kept</span></div><div class="grow mid"><div class="wheel"></div></div><div style="align-self:stretch">${btn('Spin')}</div>`,'Spin.'),
+  P('t-navy',`<div class="k"><span>Spin 2 of 5</span></div><div class="grow mid"><div class="sub">It landed on</div><div class="huge">Pottery class</div><div class="sub">2 hours · $45</div></div><div class="row">${btn('Toss it','ghost')}${btn('Keep it')}</div>`,'Keep it or toss it.'),
+  P('t-navy',`<div class="k"><span>Your prize</span></div>${prize(...PICK,'')}<div class="sub">Because you kept the night market and the comedy night.</div><div class="grow"></div>${btn('Send it to my chat')}`,'The first pick.')]},
+{n:"What's your type quiz",where:'Link',taps:'8 taps',learns:'5 answers about mood and habits, never list',size:'Medium',
+ pitch:'Five playful questions with a result: a named type with a card to share. Then the first pick.',
+ good:'People like a result about themselves, and a share card can bring in friends.',risk:'Answers are about the person, not about real activities, so they fit Whim\'s learning design worst. A type can feel like a box.',
+ frames:[
+  P('t-pink',`<div class="k"><span>Question 2 of 5</span></div><div class="big">Friday, 7pm. Where are you?</div><div class="grid" style="grid-template-columns:1fr"><div class="tile">Already out</div><div class="tile on">Getting ready, slowly</div><div class="tile">On the sofa, happy</div><div class="tile">Still at work</div></div>`,'Five quick questions.'),
+  P('t-pink mid',`<div class="k" style="align-self:stretch"><span>Your type</span></div><div class="grow mid"><div class="huge">The slow-start night owl</div><div class="sub">Late plans, small rooms, good sound.</div></div><div class="row" style="align-self:stretch">${btn('Share','ghost')}${btn('Next')}</div>`,'A result to share.'),
+  P('t-pink',`<div class="k"><span>Your prize</span></div>${prize('Punch Line comedy','Stand-up in a small room','Fri 20:00 · $22','')}<div class="sub">A night owl pick to start with.</div><div class="grow"></div>${btn('Send it to my chat')}`,'The first pick.')]},
+{n:'Build your Saturday',where:'Link',taps:'6 taps',learns:'3 likes with a time of day, never list',size:'Medium',
+ pitch:'Three empty slots: morning, afternoon, night. Tap a plan into each. Whim turns one of them real.',
+ good:'It feels like planning something, not answering questions. It also shows when the person likes to go out.',risk:'Only three likes. A person may fill slots just to finish.',
+ frames:[
+  P('t-sky',`<div class="big">Build your Saturday</div><div class="slot full"><span>Morning</span><b>Forest walk</b></div><div class="slot empty"><span>Afternoon</span><span>Tap a plan</span></div><div class="slot empty"><span>Night</span><span>Tap a plan</span></div><div class="grid" style="flex:0 0 auto;grid-auto-rows:44px">${['Pottery class','Night market','Bay ride','Old cinema'].map(a=>`<div class="tile">${a}</div>`).join('')}</div>`,'Three slots, tap to fill.'),
+  P('t-sky',`<div class="big">That's a Saturday</div><div class="slot full"><span>Morning</span><b>Forest walk</b></div><div class="slot full"><span>Afternoon</span><b>Night market</b></div><div class="slot full"><span>Night</span><b>Roller disco</b></div><div class="grow"></div><div class="field">Anything Whim should never suggest?</div>${btn('Make one real')}`,'The plan is the answer.'),
+  P('t-sky',`<div class="k"><span>The real one</span></div>${prize(...PICK,'')}<div class="sub">Your Saturday night, this Saturday.</div><div class="grow"></div>${btn('Send it to my chat')}`,'One slot becomes a real plan.')]},
+{n:'Treasure map',where:'Link',taps:'4 taps',learns:'Up to 8 yes or no choices with places, never list',size:'Large',
+ pitch:'A map of the person\'s own city with eight pins. Tap the ones that look fun. X marks the prize.',
+ good:'Local and concrete. It shows how far the person is willing to go.',risk:'Needs the home area before the game starts, and a map for every city. Largest build.',
+ frames:[
+  P('t-sand',`<div class="k"><span>Tap what looks fun</span><span>2 found</span></div><svg viewBox="0 0 180 260" style="flex:1;width:100%"><path d="M20 20h110l30 40v80l-20 50 10 50H40l-20-60z" fill="#e3cf9f" stroke="#a8843c" stroke-width="2" stroke-dasharray="5 4"/><path d="M30 120c40-20 70 10 120-10M70 30c10 50-10 110 20 200" fill="none" stroke="#c9b27a" stroke-width="2"/><g fill="#fff" stroke="#4a3410" stroke-width="2"><circle cx="52" cy="60" r="9"/><circle cx="118" cy="52" r="9"/><circle cx="140" cy="110" r="9"/><circle cx="60" cy="150" r="9"/><circle cx="125" cy="200" r="9"/><circle cx="48" cy="220" r="9"/></g><g fill="#a8421c" stroke="#4a3410" stroke-width="2"><circle cx="92" cy="98" r="10"/><circle cx="100" cy="158" r="10"/></g></svg>${btn('Done')}`,'Eight pins on their own city.'),
+  P('t-sand',`<div class="k"><span>Pin 4 of 8</span></div><div class="grow"></div><div style="background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px"><div class="big">Roller disco</div><span>Church of 8 Wheels · 14 minutes away</span><div class="row">${btn('Not me','ghost')}${btn('Looks fun')}</div></div>`,'A pin opens a small card.'),
+  P('t-sand',`<div class="k"><span>X marks the spot</span></div>${prize(...PICK,'')}<div class="sub">Close to two pins you liked.</div><div class="grow"></div>${btn('Send it to my chat')}`,'The first pick.')]},
+{n:'Mystery boxes',where:'Link',taps:'10 taps',learns:'4 yes or no choices, never list',size:'Medium',
+ pitch:'Four closed boxes. Tap one to open it. Keep the plan inside or toss it.',
+ good:'Opening a box is a small surprise each time. Short and simple.',risk:'Only four choices, so Whim learns little for ten taps.',
+ frames:[
+  P('t-ink',`<div class="k"><span>Open a box</span><span>1 kept</span></div><div class="boxes"><div class="bx gone">?</div><div class="bx">?</div><div class="bx">?</div><div class="bx">?</div></div>`,'Four boxes.'),
+  P('t-ink',`<div class="k"><span>Box 2 of 4</span></div><div class="boxes"><div class="bx gone">?</div><div class="bx open"><b style="font-size:17px">Night market</b>Fri 18:00 · free entry</div><div class="bx">?</div><div class="bx">?</div></div><div class="row">${btn('Toss it','ghost')}${btn('Keep it')}</div>`,'Keep it or toss it.'),
+  P('t-ink',`<div class="k"><span>Your prize</span></div>${prize(...PICK,'')}<div class="sub">Because you kept the night market.</div><div class="grow"></div>${btn('Send it to my chat')}`,'The first pick.')]}
+];
+
+document.getElementById('summary').innerHTML=flows.map((f,i)=>`<tr><td class="n">${i+1}</td><td><a href="#f${i+1}">${f.n}</a>${f.tag?` <span class="tag ${f.proto?'try':''}">${f.tag}</span>`:''}</td><td>${f.where}</td><td class="n">${f.taps}</td><td>${f.learns}</td><td>${f.size}</td></tr>`).join('');
+document.getElementById('flows').innerHTML=flows.map((f,i)=>`<section class="flow" id="f${i+1}"><div class="head"><span class="num">${i+1}</span><h2>${f.n}</h2>${f.tag?`<span class="tag ${f.proto?'try':''}">${f.tag}</span>`:''}${f.proto?`<a href="${f.proto}">Play the prototype</a>`:''}</div><p class="pitch">${f.pitch}</p><ul class="facts"><li><b>Where:</b> ${f.where==='Chat'?'in the chat':'a page from a link'}</li><li><b>Least effort:</b> ${f.taps}</li><li><b>Whim learns:</b> ${f.learns}</li><li><b>Build:</b> ${f.size.toLowerCase()}</li></ul><div class="frames">${f.frames.join('')}</div><div class="pc"><div class="g"><b>Good:</b> ${f.good}</div><div class="r"><b>Risk:</b> ${f.risk}</div></div></section>`).join('');
+</script>
+</body>
+</html>

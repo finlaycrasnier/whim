@@ -1,0 +1,55 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example//Example Festival Calendar//EN
+X-WR-CALNAME:Example Comedy Festival
+BEGIN:VEVENT
+UID:ex-fest-001
+DTSTAMP:20261213T000000Z
+DTSTART:20270115T040000Z
+DTEND:20270115T053000Z
+SUMMARY:Example Improv Hour
+LOCATION:Example Box Theater, 100 Example St, San Francisco, CA 94110
+URL:http://examplefest.sched.com/event/001/example-improv-hour
+DESCRIPTION;ALTREP="https://example.com/notes:001":An invented improv set.\nTwo teams\, one stage.
+CATEGORIES:Improv
+END:VEVENT
+BEGIN:VEVENT
+UID:ex-fest-002
+DTSTART;TZID=America/Los_Angeles:20270116T193000
+DTEND;TZID=America/Los_Angeles:20270116T210000
+SUMMARY:Example Stand-up Showcase
+LOCATION:Example Club: 200 Example Ave, San Francisco, CA 94133
+URL:https://examplefest.sched.com/event/002
+END:VEVENT
+BEGIN:VEVENT
+UID:ex-fest-003
+DTSTART:20270117T030000Z
+SUMMARY:Example Sketch\, Songs and a Very Long Title That the Feed Folds Over
+  Two Lines
+LOCATION:Example Hall, 300 Example St, San Francisco, CA
+END:VEVENT
+BEGIN:VEVENT
+UID:ex-fest-004
+DTSTART;VALUE=DATE:20270118
+SUMMARY:Example Festival Family Day
+LOCATION:Example Park, San Francisco, CA
+END:VEVENT
+BEGIN:VEVENT
+UID:ex-fest-005
+DTSTART:20270119T040000Z
+SUMMARY:Example Late Show
+STATUS:CANCELLED
+LOCATION:Example Box Theater, 100 Example St, San Francisco, CA 94110
+END:VEVENT
+BEGIN:VEVENT
+UID:ex-fest-006
+DTSTART:20270120T040000Z
+SUMMARY:Example Show Across the Bay
+LOCATION:Example Theater, 1 Example St, Oakland, CA 94612
+END:VEVENT
+BEGIN:VEVENT
+UID:ex-fest-007
+SUMMARY:Example Event With No Start
+LOCATION:Example Box Theater, San Francisco, CA
+END:VEVENT
+END:VCALENDAR

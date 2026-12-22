@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example//Example Club Calendar//EN
+BEGIN:VEVENT
+UID:https://example.com/calendar/2026/12-14.html
+DTSTART:20261215T050000Z
+DTEND:20261215T100000Z
+SUMMARY:Example Goth Night
+LOCATION:Example Lounge, 100 Example St, San Francisco, CA 94103
+GEO:37.7710;-122.4127
+DESCRIPTION:An invented weekly dance night.
+END:VEVENT
+BEGIN:VEVENT
+UID:https://example.com/calendar/2026/12-18.html
+DTSTART:20261219T053000Z
+DTEND:20261219T110000Z
+SUMMARY:Example Mashup Party
+LOCATION:Example Lounge, 100 Example St, San Francisco, CA 94103
+GEO:37.7710;-122.4127
+END:VEVENT
+BEGIN:VEVENT
+UID:example-club-20261220
+DTSTART:20261221T030000Z
+SUMMARY:Example Sunday Matinee
+LOCATION:Example Lounge, 100 Example St, San Francisco, CA 94103
+GEO:37.7710;-122.4127
+END:VEVENT
+END:VCALENDAR

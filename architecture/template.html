@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="An interactive map of how Whim picks one activity a day.">
+<title>Whim architecture map</title>
+<!-- Built by architecture/build.mjs in the Whim repository from ARCHITECTURE.md. Edit those, not this page. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232A8CFF'/%3E%3Cpath d='M17 4.5 8.5 12l8 .8z' fill='%23FF6B5E'/%3E%3Cpath d='M17 4.5 24.5 13l-8-.2z' fill='%23FFD23F'/%3E%3Cpath d='M24.5 13 15 23l1.5-10.2z' fill='%23FF8AD4'/%3E%3Cpath d='M8.5 12 15 23l1.5-10.2z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light dark; --bg: #eaf4ff; --surface: #fff; --soft: #f3f8ff; --ink: #16304d; --muted: #4a6178; --line: #cfe0f3; --accent: #0f6ad1; --on: #dcebff;
+  --live: #0f6e4f; --live-bg: #dcf4ea; --part: #7a5200; --part-bg: #fff0c9; --plan: #52647a; --plan-bg: #e4ecf5; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1b2e; --surface: #14283f; --soft: #1a3250; --ink: #eaf4ff; --muted: #a8bdd3; --line: #2a4a6c; --accent: #7dbbff; --on: #1d4470;
+  --live: #7fe0b8; --live-bg: #103d30; --part: #ffd27a; --part-bg: #4a3608; --plan: #a8bdd3; --plan-bg: #22364d; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.55 "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif; }
+header, main { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 32px; }
+h1 { font-size: 32px; line-height: 1.2; font-weight: 800; margin: 0 0 6px; }
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.map { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin: 20px 0 0; padding: 8px 14px 14px; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 700px; height: auto; }
+.box rect { fill: var(--soft); stroke: var(--accent); stroke-width: 1.5; }
+.box text { text-anchor: middle; }
+.box .name { font-size: 16px; font-weight: 800; fill: var(--ink); }
+.box .small { font-size: 12.5px; fill: var(--muted); }
+a.box { cursor: pointer; text-decoration: none; }
+a.box:hover rect, a.box[aria-current] rect { fill: var(--on); stroke-width: 3; }
+.outside rect { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; }
+.arrow { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+marker path { fill: var(--muted); }
+.flow { font-size: 12.5px; fill: var(--muted); }
+.everywhere { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 14px; }
+.chip { color: var(--ink); text-decoration: none; font-weight: 800; background: var(--soft); border: 1.5px solid var(--accent); border-radius: 99px; padding: 4px 13px; }
+.chip:hover, .chip[aria-current] { background: var(--on); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin: 16px 0 0; padding: 20px 20px 8px; scroll-margin-top: 12px; }
+.panel:focus { outline: none; }
+.js .panel:not(.open) { display: none; }
+h2 { font-size: 24px; line-height: 1.25; font-weight: 800; margin: 0; }
+.intro { margin: 4px 0 14px; color: var(--muted); }
+.decision { border-top: 1px solid var(--line); }
+summary { display: flex; gap: 12px; align-items: baseline; padding: 12px 0; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover .title { color: var(--accent); }
+.num { color: var(--muted); font-size: 14px; min-width: 38px; }
+.title { font-weight: 800; flex: 1; }
+.state { font-size: 12.5px; font-weight: 800; border-radius: 99px; padding: 1px 10px; white-space: nowrap; }
+.live { color: var(--live); background: var(--live-bg); } .part { color: var(--part); background: var(--part-bg); } .planned { color: var(--plan); background: var(--plan-bg); }
+.text { padding: 0 0 14px 50px; max-width: 74ch; }
+.text p { margin: 0 0 10px; }
+.label { display: inline-block; margin-right: 4px; }
+code { font-size: .9em; background: var(--soft); border-radius: 5px; padding: 0 4px; }
+footer { color: var(--muted); font-size: 14px; padding: 24px 0 48px; }
+@media (max-width: 600px) { .text { padding-left: 0; } .num { min-width: 30px; } h1 { font-size: 27px; } .panel { padding: 16px 14px 4px; } }
+</style>
+</head>
+<body>
+<header>
+<h1>How Whim picks one activity a day</h1>
+<p>Select a box to see the decisions behind that part, and select a decision to see the reason and what it cost. The dashed boxes sit outside Whim.</p>
+</header>
+<main>
+<div class="map">
+<div class="scroll">{{map}}</div>
+<nav class="everywhere" aria-label="Decisions that apply to every part"><span>Across every part:</span>{{chips}}</nav>
+</div>
+{{panels}}
+<footer>You can also read <a href="https://github.com/finlaycrasnier/whim/blob/main/ARCHITECTURE.md">every decision on one page</a> or go to <a href="https://github.com/finlaycrasnier/whim">the code</a>.</footer>
+</main>
+<script>
+document.documentElement.classList.add('js');
+const panels = [...document.querySelectorAll('.panel')];
+const links = [...document.querySelectorAll('[data-section]')];
+// Opens the section or decision that the address names. Matching is the first view.
+function show(move) {
+  const target = document.getElementById(location.hash.slice(1)) || document.getElementById('s7');
+  const panel = target.closest('.panel');
+  if (!panel) return;
+  panels.forEach((p) => p.classList.toggle('open', p === panel));
+  links.forEach((l) => (l.dataset.section === panel.id.slice(1) ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+  if (target.matches('details')) target.open = true;
+  if (move) { target.scrollIntoView({ block: 'start' }); (target.matches('details') ? target.querySelector('summary') : target).focus({ preventScroll: true }); }
+}
+addEventListener('hashchange', () => show(true));
+show(Boolean(location.hash));
+</script>
+</body>
+</html>

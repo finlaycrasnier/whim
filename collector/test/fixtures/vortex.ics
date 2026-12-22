@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example//Example Calendar//EN
+X-WR-TIMEZONE:UTC+0
+BEGIN:VEVENT
+UID:example-vortex-101@example.com
+DTSTART;TZID=UTC+0:20270115T200000
+DTEND;TZID=UTC+0:20270115T230000
+SUMMARY:Example Trio plays standards
+URL:https://www.vortexjazz.co.uk/event/example-trio/
+DESCRIPTION:An invented night of piano trio jazz.
+LOCATION:Example Jazz Room, 11 Example Place, London, N16 0AA, United Kingdom
+GEO:51.5494;-0.0754
+END:VEVENT
+BEGIN:VEVENT
+UID:example-vortex-102@example.com
+DTSTART;TZID=UTC+0:20270610T200000
+DTEND;TZID=UTC+0:20270610T223000
+SUMMARY:Example Summer Quartet
+URL:https://www.vortexjazz.co.uk/event/example-summer-quartet/
+LOCATION:Example Jazz Room, 11 Example Place, London, N16 0AA, United Kingdom
+GEO:51.5494;-0.0754
+END:VEVENT
+END:VCALENDAR

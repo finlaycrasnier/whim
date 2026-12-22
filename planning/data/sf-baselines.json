@@ -1,0 +1,334 @@
+{
+ "about": "Reach and price baselines per kind of activity. Estimates from search summaries on 2026-11-29. Most reach figures are judgment, with no source.",
+ "baselines": [
+  {
+   "kind": "Outdoor volunteering session (habitat or garden work, half a day)",
+   "used_by": [
+    "sf01",
+    "sf02"
+   ],
+   "normal_reach_minutes": 45,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source for volunteering. NHTS 2017 average social/recreational trip is 11 miles, which is about 25 to 30 min in urban traffic. Far end set higher because sites are often at the city edge and the session is committed and long.",
+   "reach_source_url": null,
+   "normal_price_usd": 0,
+   "price_confidence": "judgment",
+   "price_basis": "Volunteering is normally free. Some programs ask for a small sign-up fee. No source.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Indoor volunteering shift (food bank warehouse)",
+   "used_by": [
+    "sf17"
+   ],
+   "normal_reach_minutes": 40,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Regular repeat commitment, so people stay slightly closer than for one-off events.",
+   "reach_source_url": null,
+   "normal_price_usd": 0,
+   "price_confidence": "judgment",
+   "price_basis": "Free. No source.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Museum adults-only evening event (science museum late night)",
+   "used_by": [
+    "sf03",
+    "sf18"
+   ],
+   "normal_reach_minutes": 45,
+   "reach_confidence": "partly sourced",
+   "reach_basis": "Nearby category: a visitor study reports 52% of museum visitors within a 30-minute drive, with some segments over 60 minutes. A late-night ticket is a destination event, so I added margin. Country and method of that study not verified.",
+   "reach_source_url": "https://theaudienceagency.org/asset/1995",
+   "normal_price_usd": 40,
+   "price_confidence": "judgment",
+   "price_basis": "Judgment. Nearby anchor: big-city art museum admission of $30 at SFMOMA, MoMA and the Met (search summary). Late-night events add a premium for drinks or extras.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Public talk or lecture (one hour)",
+   "used_by": [
+    "sf04"
+   ],
+   "normal_reach_minutes": 35,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Short event, so people tolerate less travel.",
+   "reach_source_url": null,
+   "normal_price_usd": 25,
+   "price_confidence": "judgment",
+   "price_basis": "No source. Many talks are free. Ticketed talks in large cities commonly run $15 to $30.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Small club gig (300-capacity music venue)",
+   "used_by": [
+    "sf05",
+    "sf10"
+   ],
+   "normal_reach_minutes": 45,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Music fans cross a city for a specific act. NHTS social/recreational distance (11 mi) is the loose anchor.",
+   "reach_source_url": null,
+   "normal_price_usd": 45,
+   "price_confidence": "partly sourced",
+   "price_basis": "Pollstar Q3 2025 club-level average $34.74 (search summary; club definition probably capacity of 750 or lower, not confirmed). A conflicting Rolling Stone figure of $43.95 for 2024 appeared, so the base is uncertain. $45 is the far end with fees.",
+   "price_source_url": "https://news.pollstar.com/2025/12/12/year-end-business-analysis-a-return-to-earth-2025-grosses-ticket-sales-drop-averages-increase-beyonce-oasis-coldplay-have-top-tours-venues-stadiums-rock/"
+  },
+  {
+   "kind": "Major performing arts show (ballet or opera at an opera house)",
+   "used_by": [
+    "sf08"
+   ],
+   "normal_reach_minutes": 60,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Subscribers and occasion buyers travel farther for a major show.",
+   "reach_source_url": null,
+   "normal_price_usd": 200,
+   "price_confidence": "partly sourced",
+   "price_basis": "OPERA America FY2018 report: average top ticket price rose to $351.40 and the lowest was about $17 (search summary). Those are highest and lowest prices, not averages. $200 is my guess at what most buyers stay within.",
+   "price_source_url": "https://www.operaamerica.org/media/eoqigdt2/fy2018-annual-field-report.pdf"
+  },
+  {
+   "kind": "Craft workshop (two-hour pottery class)",
+   "used_by": [
+    "sf06"
+   ],
+   "normal_reach_minutes": 35,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Local studio classes, small outing, close to NHTS shopping trips (about 17 min mean) with margin for the far end.",
+   "reach_source_url": null,
+   "normal_price_usd": 90,
+   "price_confidence": "judgment",
+   "price_basis": "No source found. Judgment from typical one-off class pricing in big cities.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Ticketed social mixer or networking evening",
+   "used_by": [
+    "sf07"
+   ],
+   "normal_reach_minutes": 35,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Weeknight evening outing.",
+   "reach_source_url": null,
+   "normal_price_usd": 40,
+   "price_confidence": "judgment",
+   "price_basis": "No source. Judgment.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Organised road race (5K, 10K, half marathon)",
+   "used_by": [
+    "sf09"
+   ],
+   "normal_reach_minutes": 50,
+   "reach_confidence": "partly sourced",
+   "reach_basis": "Running USA 2022 Global Runner Survey: 36% would travel 100 miles or less, 33% 101 to 500 miles, 31% over 500 miles (search summary). That is willingness for any race, not typical local travel. Local-race figure is my judgment.",
+   "reach_source_url": "https://www.runningusa.org/wp-content/uploads/2022/07/2022-Global-Runner-Survey-final.pdf",
+   "normal_price_usd": 75,
+   "price_confidence": "sourced",
+   "price_basis": "RunSignup platform average entry price, 2026 mid-year: 5K $33.61, 10K $45.19, half marathon $69.08 (search summary). Platform averages, not a survey. $75 covers the half marathon and big-city fees.",
+   "price_source_url": "https://info.runsignup.com/?p=42435"
+  },
+  {
+   "kind": "Free weekly run club",
+   "used_by": [
+    "sf11"
+   ],
+   "normal_reach_minutes": 25,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Weekly habit, so people stay close.",
+   "reach_source_url": null,
+   "normal_price_usd": 0,
+   "price_confidence": "sourced",
+   "price_basis": "Free by definition.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Seasonal lights attraction (zoo lights)",
+   "used_by": [
+    "sf12"
+   ],
+   "normal_reach_minutes": 50,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Family seasonal destination, with some parking trips at the far end.",
+   "reach_source_url": null,
+   "normal_price_usd": 35,
+   "price_confidence": "judgment",
+   "price_basis": "No source. Judgment for big-city zoo lights adult tickets.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Large themed fair or festival (all-day, ticketed)",
+   "used_by": [
+    "sf13"
+   ],
+   "normal_reach_minutes": 60,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Day-long destination event.",
+   "reach_source_url": null,
+   "normal_price_usd": 60,
+   "price_confidence": "judgment",
+   "price_basis": "No source. Judgment.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Farmers market",
+   "used_by": [
+    "sf14"
+   ],
+   "normal_reach_minutes": 25,
+   "reach_confidence": "sourced",
+   "reach_basis": "Farmers market studies: shoppers' self-reported travel 11.7 min (NC) and 14.6 min (KY), another study 17 to 18 min (search summary, perceived times). A New Hampshire survey found 77.3% travel under 10 miles. I rounded up for the far end in a dense city.",
+   "reach_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5225609/table/Tab3",
+   "normal_price_usd": 0,
+   "price_confidence": "judgment",
+   "price_basis": "Entry is free. Purchases are optional. No source on spend.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Meditation session or Dharma talk",
+   "used_by": [
+    "sf15"
+   ],
+   "normal_reach_minutes": 30,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Regular practice, close to home.",
+   "reach_source_url": null,
+   "normal_price_usd": 15,
+   "price_confidence": "judgment",
+   "price_basis": "No source. Often donation-based. $15 is a judgment for drop-in studio sessions.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Chess or board-game social",
+   "used_by": [
+    "sf16"
+   ],
+   "normal_reach_minutes": 30,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Casual weeknight.",
+   "reach_source_url": null,
+   "normal_price_usd": 15,
+   "price_confidence": "judgment",
+   "price_basis": "No source. Often free or a cafe cover charge.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Bowling night",
+   "used_by": [
+    "sf19"
+   ],
+   "normal_reach_minutes": 35,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Group night out, close to the NHTS 17-min shopping mean with margin.",
+   "reach_source_url": null,
+   "normal_price_usd": 25,
+   "price_confidence": "partly sourced",
+   "price_basis": "ThePricer: about $4 to $8 per game plus $4 to $6 shoes at traditional alleys. Chains run higher: Bowlero about $12 to $18 for one game with shoes (search summaries from content sites). $25 allows two games at a chain.",
+   "price_source_url": "https://www.thepricer.org/cost-to-go-bowling/"
+  },
+  {
+   "kind": "Bathhouse or spa day pass",
+   "used_by": [
+    "sf20",
+    "sf27",
+    "sf28"
+   ],
+   "normal_reach_minutes": 45,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Treat outing, people travel farther.",
+   "reach_source_url": null,
+   "normal_price_usd": 80,
+   "price_confidence": "partly sourced",
+   "price_basis": "One content-site estimate puts facility-only access at $25 to $100. ISPA 2024: average revenue per spa visit $120.03, which includes treatments and is not a day pass price. $80 is the far end for a day pass.",
+   "price_source_url": "https://experienceispa.com/wp-content/uploads/2024/10/2024-US-Spa-Industry-Study.pdf"
+  },
+  {
+   "kind": "Day hike in a regional or national park (under two hours' drive)",
+   "used_by": [
+    "sf21",
+    "sf23"
+   ],
+   "normal_reach_minutes": 90,
+   "reach_confidence": "judgment",
+   "reach_basis": "Definition caps the drive at under two hours. No visitor-origin source found. 90 is judgment inside that cap.",
+   "reach_source_url": null,
+   "normal_price_usd": 20,
+   "price_confidence": "judgment",
+   "price_basis": "No source retrieved. Judgment: parking or entry fees at regional parks are often $0 to $15, national parks about $20 to $35 per vehicle.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Urban coastal walk (in-city trail)",
+   "used_by": [
+    "sf22"
+   ],
+   "normal_reach_minutes": 30,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. In-city, low-effort outing.",
+   "reach_source_url": null,
+   "normal_price_usd": 0,
+   "price_confidence": "sourced",
+   "price_basis": "Free public trail.",
+   "price_source_url": null
+  },
+  {
+   "kind": "Museum general admission (art museum, small novelty museum)",
+   "used_by": [
+    "sf24",
+    "sf25"
+   ],
+   "normal_reach_minutes": 40,
+   "reach_confidence": "partly sourced",
+   "reach_basis": "A visitor study (country unverified) says 52% of visitors live within a 30-minute drive. I set 40 to cover most of the rest in a dense city.",
+   "reach_source_url": "https://theaudienceagency.org/asset/1995",
+   "normal_price_usd": 30,
+   "price_confidence": "partly sourced",
+   "price_basis": "SFMOMA, MoMA and the Met each charge $30 for adults (search summary). Denver Art Museum $22 to $25, Philadelphia $18. These are listed prices at big museums, not a survey average. An older AAM figure had median adult admission at $7, but that data is about 2009.",
+   "price_source_url": "https://www.axios.com/local/philadelphia/2025/07/07/museum-prices-art-barnes"
+  },
+  {
+   "kind": "Climbing gym day pass",
+   "used_by": [
+    "sf26"
+   ],
+   "normal_reach_minutes": 35,
+   "reach_confidence": "judgment",
+   "reach_basis": "No source. Habitual sport, often near home or work.",
+   "reach_source_url": null,
+   "normal_price_usd": 40,
+   "price_confidence": "judgment",
+   "price_basis": "No survey figure found. Groupon says about $15 to $25 typically. A ZipDo page lists $25 to $40 without a source. A Gitnux page lists $30 from an unverified 2023 study. San Francisco passes are likely at the high end, so $40.",
+   "price_source_url": "https://www.groupon.com/local/climbing"
+  },
+  {
+   "kind": "Casual sit-down restaurant meal",
+   "used_by": [
+    "sf29"
+   ],
+   "normal_reach_minutes": 30,
+   "reach_confidence": "partly sourced",
+   "reach_basis": "No source. NHTS shopping trips average about 17 min (via search summary of the discretionary-travel report). Doubled for a chosen venue.",
+   "reach_source_url": "https://rosap.ntl.bts.gov/view/dot/85035",
+   "normal_price_usd": 45,
+   "price_confidence": "partly sourced",
+   "price_basis": "IFMA 2025 article: average casual dinner $21.60 per person. Mintel: dinner $17.30 per person (date unclear). Both are national averages and likely below San Francisco prices. Restaurant Dive reports about $38 average check at one upscale-casual chain. $45 is my far-end figure including drinks and tip.",
+   "price_source_url": "https://www.ifmaworld.com/IFMA/Resources/News/2025/How-consumers%E2%80%99-reasons-for-dining-out-are-changing.aspx"
+  },
+  {
+   "kind": "One-day street or holiday market",
+   "used_by": [
+    "sf30"
+   ],
+   "normal_reach_minutes": 35,
+   "reach_confidence": "partly sourced",
+   "reach_basis": "Closest anchor is farmers market travel of 12 to 18 minutes (perceived). Raised for a one-off event.",
+   "reach_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5225609/table/Tab3",
+   "normal_price_usd": 0,
+   "price_confidence": "judgment",
+   "price_basis": "Entry is usually free. Spending is optional. No source.",
+   "price_source_url": null
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "whim-test",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "test:runtime": "vitest run",
+    "release": "node scripts/release.mjs",
+    "build:cards": "node scripts/build-cards.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.0",
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "opentype.js": "^2.0.2",
+    "satori": "^0.65.0",
+    "sharp": "^0.35.6",
+    "vitest": "^4.1.12"
+  }
+}

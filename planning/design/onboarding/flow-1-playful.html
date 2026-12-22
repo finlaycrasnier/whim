@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whim onboarding: flow 1 with a mascot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1b16;--mute:#6b665c;--line:#e4dfd3;--page:#faf7f0;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+h1{font:600 32px/1.1 Fredoka,system-ui,sans-serif;margin:6px 0 8px}
+h2{font:600 22px/1.15 Fredoka,system-ui,sans-serif;margin:34px 0 6px}
+p{margin:0 0 10px}
+.lead{color:var(--mute);max-width:72ch}
+a{color:#1a56c4}
+ul{margin:6px 0 0;padding-left:20px;max-width:80ch}
+li{margin:0 0 6px}
+/* mascot picker */
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.pick button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.pick button:focus-visible{outline:3px solid #1a56c4;outline-offset:2px}
+.pick button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.pick .nm{font:600 18px/1.1 Fredoka,system-ui,sans-serif}
+.pick .ln{font-size:13px;color:var(--mute)}
+.pick .moods{display:flex;gap:4px;margin-top:2px}
+.pick .lt{font:600 12px/1 system-ui;color:var(--mute);align-self:flex-start}
+/* phones */
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:12px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--mute);margin:8px 4px 0}
+.ph{height:540px;border-radius:28px;border:6px solid var(--ink);overflow:hidden;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;background:#efe7dd;font:12.5px/1.35 system-ui,sans-serif;color:#1f1f1f}
+.b{background:#fff;border-radius:12px;padding:8px 10px;max-width:94%;align-self:flex-start}
+.b.me{background:#d9fdd3;align-self:flex-end}
+.b.img{padding:4px 4px 7px}
+.day{align-self:center;background:#dfe7ea;color:#445;border-radius:8px;font-size:11px;padding:2px 8px}
+.b.img p{margin:6px 6px 0}
+/* the picture Whim makes */
+.pic{background:#fff4d6;border-radius:9px;padding:8px;font-family:Fredoka,system-ui,sans-serif;color:#3b2a14}
+.say{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.bub{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:5px 9px;font-weight:600;font-size:13.5px;line-height:1.15;position:relative}
+.bub:before{content:"";position:absolute;left:-7px;top:50%;width:10px;height:10px;background:#fff;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tile{border-radius:9px;height:36px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:11.5px;line-height:1.1;padding:2px 4px;border:1.5px solid rgba(29,27,22,.18)}
+.stk{border-radius:9px;padding:8px;display:flex;align-items:center;gap:6px;font-family:Fredoka,system-ui,sans-serif}
+.stk.no{background:#ffe1ec}.stk.win{background:#e3f3df}.stk.more{background:#dff1ff}
+.stk .prop{margin-left:auto;flex:none}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px;margin:12px 0 6px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:#f3efe5}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#e8f3e6;color:#1f5a23;white-space:nowrap}
+.tag.opt{background:#f3efe5;color:#5c574d}
+.tag.new{background:#fde9c8;color:#6b3d00}
+.pick button.isle{background:linear-gradient(#bfe3ff,#eaf7ff)}
+h3{font:600 14px/1.2 system-ui,sans-serif;color:var(--mute);margin:18px 0 0}
+.isle .pic,.isle .stk{font-family:"M PLUS Rounded 1c",Fredoka,system-ui,sans-serif;color:#17365c}
+.isle .pic{background:linear-gradient(#5ab4f3,#a5e2f7 52%,#49d3c8)}
+.isle .bub{border-color:#17365c;text-transform:lowercase;font-weight:800}
+.isle .bub:before{border-color:#17365c}
+.isle .tile{border:2px solid #fff;font-weight:700;justify-content:flex-start;text-align:left;gap:4px;font-size:10.5px;padding:2px 5px}
+.isle .tile b{flex:none;width:15px;height:15px;border-radius:50%;background:#17365c;color:#fff;font-size:9.5px;display:flex;align-items:center;justify-content:center}
+.isle .tile span{flex:1}
+.isle .tile i{flex:none;font-style:normal;font-size:14px;line-height:1}
+.isle .pic.no{background:linear-gradient(#ff9d8a,#ffd3a1 50%,#49d3c8)}
+.tri{display:flex;gap:4px}.tri i{font-style:normal;display:flex;flex-direction:column;align-items:center}.tri em{font-style:normal;font-size:11px;font-weight:600}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin-top:12px}
+.cast div{background:linear-gradient(#bfe3ff,#eaf7ff);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.cast b{font:600 17px/1.1 Fredoka,system-ui,sans-serif}
+.cast span{font-size:13px;color:#3d5878}
+.isle .stk.no{background:linear-gradient(#5fdccf,#2fb7b3)}
+.isle .stk.win{background:linear-gradient(#fbeab0,#f3d98a)}
+.isle .stk.more{background:linear-gradient(#5ab4f3,#a5e2f7)}
+svg{display:block;flex:none}
+/* the pick card: the existing card layout in the island style */
+.card{border-radius:9px;overflow:hidden;background:#fff;font-family:"M PLUS Rounded 1c",Fredoka,system-ui,sans-serif;color:#17365c}
+.card .top{height:92px;position:relative;overflow:hidden}
+.card .top svg{position:absolute;inset:0;width:100%;height:100%}
+.card .pill{position:absolute;left:7px;top:7px;z-index:1;background:#fff;color:#1479e6;font-weight:800;font-size:11.5px;line-height:1;border-radius:99px;padding:2px 10px 2px 3px;display:flex;align-items:center;gap:3px;text-transform:lowercase}
+.card .pill svg{position:static;width:24px;height:24px}
+.card .cb{padding:8px 10px 10px}
+.card h4{margin:0;font-size:19px;font-weight:800;line-height:1.1}
+.card .hook{margin-top:3px;font-size:12px;font-weight:500;line-height:1.25;color:#4a6178}
+.card .f{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px;font-size:12px;font-weight:500;line-height:1.2}
+.card .f b{display:block;font-size:10px;font-weight:800;letter-spacing:.04em;color:#4a6178;text-transform:lowercase}
+.b.img.bare{padding:4px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">All 13 flows</a></p>
+<h1>Flow 1 in the chat, with a mascot</h1>
+<p class="lead">The flow stays in the chat and takes two replies. Five mascots from the island on the Whim website take turns, and each one has one job. They live in the pictures Whim hands to Muse.</p>
+<p class="lead">Backups, if the chat flow tests badly: <a href="index.html#f5">Grab game</a> (<a href="prototype-grab.html">prototype</a>) and <a href="index.html#f8">Swipe deck</a>.</p>
+
+<h2>The cast and their jobs</h2>
+<p class="lead">Each mascot shows its mood with its own effect: a light, a flame, a cork, a splash.</p>
+<div class="cast" id="cast"></div>
+
+<h2>The flow</h2>
+<div class="frames isle" id="frames"></div>
+<p class="lead" style="font-size:14px;margin-top:10px">The 16 tiles are real San Francisco activities from the catalogue. The wording in white bubbles is an example. Muse writes its own words, and Whim supplies the pictures and the questions.</p>
+
+<h2>What changed from the first version</h2>
+<ul>
+<li>Each tile has a number and an icon. The person answers with numbers or in their own words, such as "the skating one", and Muse matches either to the picture. The line "Reply with the numbers" stays out.</li>
+<li>Question 2 shows eight new activities. An activity the person names in picture 1 is a like. An activity they name in picture 2 is a dislike. Every other activity stays neutral.</li>
+<li>If the person says they would do one from picture 2, Whim stores a like for it.</li>
+<li>A suggestion: fill picture 2 with activities that split people, such as karaoke or a cold swim. Their answers then say more than answers about activities most people accept.</li>
+<li>"Anything Whim should never suggest?" is one extra line on question 2, so the flow still takes two replies.</li>
+<li>The first pick is never one of the sixteen.</li>
+</ul>
+
+<h2>Every question Whim can ask</h2>
+<table>
+<thead><tr><th>Question</th><th>When Muse asks it</th></tr></thead>
+<tbody>
+<tr><td>Which of these would you do?</td><td><span class="tag">At connect</span></td></tr>
+<tr><td>Which of these would you not do? (eight new activities)</td><td><span class="tag">At connect</span></td></tr>
+<tr><td>Anything Whim should never suggest?</td><td><span class="tag">At connect</span>, same message</td></tr>
+<tr><td>How old are you? (Whim stores the birth year)</td><td>A pick has an age limit, such as an event with alcohol.</td></tr>
+<tr><td>Who are you going with?</td><td>A pick needs a partner or a group.</td></tr>
+<tr><td>Gender</td><td>A session is open to one group only.</td></tr>
+<tr><td>Access needs</td><td>A venue has limited access, or the person raises it.</td></tr>
+<tr><td>Another picture of eight</td><td>Only when the person asks for it.</td></tr>
+<tr><td>Profiles Whim may read</td><td>Only when the person offers one.</td></tr>
+<tr><td>What is your budget?</td><td>Never. Whim starts from the typical price in the city and learns from replies.</td></tr>
+<tr><td>How far will you travel?</td><td>Never. Whim starts from a typical trip and learns from replies. Now and then it sends a bigger pick.</td></tr>
+<tr><td>How do you get around?</td><td>Never. Muse sends it when it knows. Otherwise Whim assumes public transport.</td></tr>
+<tr><td>How often do you go big?</td><td>Never. Whim starts from a default and learns from replies.</td></tr>
+</tbody>
+</table>
+<p class="lead" style="font-size:14px">The rules. Muse sends every fact it already knows, such as the home area or the age, and Whim asks only for what is missing. A question comes after the pick that needs it, one per pick at most. Whim asks each question once and stores the answer. Price, distance and transport never trigger a question: Whim uses a default and learns from replies.</p>
+</main>
+
+<script>
+const INK='#1d1b16';
+const S=`stroke="${INK}" stroke-linecap="round" stroke-linejoin="round"`;
+// One face for every mascot. mo moves the mouth down.
+const face=(cx,cy,mood,mo=0)=>{
+  const eyes=mood==='yuck'
+    ?`<path d="M${cx-13} ${cy-4} l7 4 l-7 4 M${cx+13} ${cy-4} l-7 4 l7 4" fill="none" ${S} stroke-width="2.6"/>`
+    :`<ellipse cx="${cx-9}" cy="${cy}" rx="3.4" ry="4.8" fill="${INK}"/><ellipse cx="${cx+9}" cy="${cy}" rx="3.4" ry="4.8" fill="${INK}"/><circle cx="${cx-8}" cy="${cy-1.8}" r="1.2" fill="#fff"/><circle cx="${cx+10}" cy="${cy-1.8}" r="1.2" fill="#fff"/>`;
+  const y=cy+mo;
+  const mouth=mood==='party'
+    ?`<path d="M${cx-8} ${y+8} Q${cx} ${y+22} ${cx+8} ${y+8} Z" fill="${INK}" ${S} stroke-width="2"/><ellipse cx="${cx}" cy="${y+14.5}" rx="3.4" ry="2" fill="#ff8a8a"/>`
+    :mood==='yuck'
+    ?`<path d="M${cx-8} ${y+12} q4 -5 8 0 q4 5 8 0" fill="none" ${S} stroke-width="2.6"/>`
+    :`<path d="M${cx-7} ${y+9} Q${cx} ${y+16} ${cx+7} ${y+9}" fill="none" ${S} stroke-width="2.6"/>`;
+  const cheeks=`<circle cx="${cx-17}" cy="${cy+7}" r="3.6" fill="#e5484d" opacity=".3"/><circle cx="${cx+17}" cy="${cy+7}" r="3.6" fill="#e5484d" opacity=".3"/>`;
+  return cheeks+eyes+mouth;
+};
+const M={};
+// Island set: shapes taken from the Whim website (lighthouse, kite, bottle, balloon, dolphin). Flat colour, no outline.
+const NAVY='#17365c';
+const iface=(cx,cy,m,mo=0)=>face(cx,cy,m,mo).replaceAll(INK,NAVY);
+const band=(y1,y2,fill)=>{const xl=y=>44-(y-38)*8/70,xr=y=>76+(y-38)*8/70;return `<path d="M${xl(y1)} ${y1} H${xr(y1)} L${xr(y2)} ${y2} H${xl(y2)} Z" fill="${fill}"/>`};
+const ripple=(x,y,n)=>`<path d="M${x} ${y} q8 -6 16 0${' t16 0'.repeat(n-1)}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+const spark=(x,y,r,f='#ffd23f')=>`<path d="M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28}Z" fill="${f}"/>`;
+const drops=(pts,f='#8fd6f7')=>pts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('');
+const sea=y=>{const w=`M-2 ${y} q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0`;return `<path d="${w} V124 H-2Z" fill="#3fc9c0"/><path d="${w}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`};
+const cloud=(x,y,f)=>`<circle cx="${x}" cy="${y}" r="8" fill="${f}"/><circle cx="${x+10}" cy="${y-4}" r="10" fill="${f}"/><circle cx="${x+21}" cy="${y}" r="8" fill="${f}"/><rect x="${x-8}" y="${y}" width="37" height="8" rx="4" fill="${f}"/>`;
+// Each mascot changes with its mood: happy, no (yuck) and win (party).
+Object.assign(M,{
+ beam:{name:'Beam',
+  draw:m=>{const lit=m!=='yuck';return `<ellipse cx="60" cy="110" rx="42" ry="9" fill="#6cc24a"/>`
+   +(lit?`<path d="M62 23 L118 3 V41Z" fill="#ffe27a" opacity=".75"/><circle cx="60" cy="23" r="14" fill="#ffe27a" opacity=".35"/>`:'')
+   +(m==='party'?`<path d="M58 23 L2 3 V41Z" fill="#ffe27a" opacity=".75"/>`+spark(14,58,7)+spark(106,60,6)+spark(98,78,4,'#ff6b4a')+spark(20,80,4,'#ff6b4a'):'')
+   +(m==='yuck'?cloud(80,14,'#9aa7b8')+`<path d="M82 28 l-3 8 M92 28 l-3 8 M102 28 l-3 8" stroke="#5ab4f3" stroke-width="2.5" stroke-linecap="round"/>`:'')
+   +band(38,108,'#fff')+band(38,50,'#e5484d')+band(89,101,'#e5484d')
+   +`<path d="M60 38 H76 L84 108 H60Z" fill="${NAVY}" opacity=".08"/><rect x="40" y="32" width="40" height="7" rx="2" fill="#3a4a63"/><rect x="48" y="14" width="24" height="18" fill="${lit?'#ffe27a':'#7d8797'}"/><path d="M60 14 v18" stroke="#3a4a63" stroke-width="2"/><path d="M43 14 H77 L60 1Z" fill="#e5484d"/>`+iface(60,63,m)}},
+ ikite:{name:'Kite',
+  draw:m=>{const body=`<path d="M60 6 L23 46 H60Z" fill="#ffd23f"/><path d="M60 6 L97 46 H60Z" fill="#ff9a3d"/><path d="M23 46 L60 92 V46Z" fill="#ff6b4a"/><path d="M97 46 L60 92 V46Z" fill="#e5484d"/>`+iface(60,42,m);
+   const bow=(x,y,f)=>`<path d="M${x} ${y} l6 -3 l1 7z" fill="${f}"/>`;
+   if(m==='yuck') return `<path d="M26 4 v16 M40 0 v12 M14 14 v10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g transform="translate(10 14) rotate(34 60 50) scale(.84)"><path d="M60 92 v9 q-6 4 0 9 q6 4 0 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>${bow(57,104,'#ffd23f')}${body}</g>`;
+   if(m==='party') return `<path d="M100 98 a12 12 0 1 0 -11 13" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><g transform="translate(-2 -2) rotate(-14 60 50)"><path d="M60 92 q-20 2 -14 13 q7 9 -9 13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>${bow(46,98,'#ffd23f')}${bow(47,108,'#e5484d')}${bow(38,114,'#35c9c4')}${body}</g>`+spark(102,22,7)+spark(14,26,6)+spark(106,62,4,'#ff6b4a');
+   return `<path d="M2 26 h16 M0 38 h11 M6 50 h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g transform="rotate(8 60 50)"><path d="M60 92 q-15 7 -6 14 q8 5 -3 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>${bow(50,100,'#ffd23f')}${bow(49,112,'#e5484d')}${body}</g>`}},
+ note:{name:'Note',
+  draw:m=>{const bottle=cork=>`${cork?`<rect x="51" y="8" width="18" height="12" rx="3" fill="#c98f55"/>`:''}<rect x="50" y="17" width="20" height="30" rx="4" fill="#8fdccf"/><rect x="34" y="38" width="52" height="66" rx="18" fill="#8fdccf"/><rect x="46" y="83" width="28" height="15" rx="3" fill="#fff7e0"/><path d="M46 90.5 h28" stroke="#e5484d" stroke-width="3"/><path d="M42 54 v30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>${iface(60,58,m)}`;
+   const ring=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="2"/>`;
+   if(m==='party') return `<g transform="translate(0 8) rotate(-4 60 62)">${bottle(false)}</g><rect x="82" y="0" width="18" height="12" rx="3" fill="#c98f55" transform="rotate(30 91 6)"/>`+drops([[58,18,4.5],[67,9,3.5],[52,7,2.5],[74,20,2.5],[60,2,2]],'#fff')+spark(22,34,7)+spark(102,46,6)+spark(16,74,4,'#ff6b4a')+ripple(14,118,6);
+   if(m==='yuck') return `<g transform="translate(-4 22) rotate(-34 60 70)">${bottle(true)}</g>`+sea(94)+ring(88,78,4.5)+ring(96,64,3.2)+ring(91,52,2.2);
+   return `<g transform="rotate(-10 60 62)">${bottle(true)}</g>`+ripple(14,114,6)}},
+ lift:{name:'Lift',
+  draw:m=>{const [ty,sy,up,rot]=m==='yuck'?[17.6,.8,0,-6]:m==='party'?[0,.93,-5,0]:[0,.93,0,0];const th=88*sy+ty;
+   const env=`<g transform="translate(0 ${ty}) scale(1 ${sy})"><path d="M60 6 C92 6 100 34 96 50 C92 68 74 80 68 88 H52 C46 80 28 68 24 50 C20 34 28 6 60 6Z" fill="#ff6b4a"/><path d="M60 6 C76 6 80 34 78 50 C76 68 66 80 64 88 H56 C54 80 44 68 42 50 C40 34 44 6 60 6Z" fill="#ffd23f"/><path d="M60 6 C92 6 100 34 96 50 C92 68 74 80 68 88 H60Z" fill="${NAVY}" opacity=".07"/>${iface(60,42,m)}</g>`;
+   const flame=m==='yuck'?'':m==='party'?`<path d="M60 101 C47 93 53 80 60 66 C67 80 73 93 60 101Z" fill="#ff7a1f"/><path d="M60 100 C54 95 57 88 60 80 C63 88 66 95 60 100Z" fill="#ffe27a"/>`:`<path d="M60 101 C53 96 56 90 60 84 C64 90 67 96 60 101Z" fill="#ff7a1f"/><path d="M60 100 C57 97 58 94 60 91 C62 94 63 97 60 100Z" fill="#ffe27a"/>`;
+   const extra=m==='party'?spark(16,30,7)+spark(106,24,6)+spark(104,72,4,'#ff6b4a')+`<path d="M46 114 v8 M74 114 v8 M60 116 v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`:m==='yuck'?drops([[90,34,9],[101,19,7],[108,6,5],[26,36,7],[16,24,5]],'#aebbcb'):'';
+   return `<g transform="translate(0 ${up}) rotate(${rot} 60 100)"><path d="M52 ${th} L53 101 M68 ${th} L67 101" stroke="#8a6238" stroke-width="2"/><rect x="50" y="100" width="20" height="14" rx="3" fill="#c98f55"/>${env}${flame}</g>${extra}`}},
+ skip:{name:'Skip',
+  draw:m=>{if(m==='yuck') return `<path d="M60 76 C50 74 41 64 37 50 C48 54 56 60 60 67 C64 60 72 54 83 50 C79 64 70 74 60 76Z" fill="#3a8ad0"/><path d="M51 108 C56 96 58 84 60 72 C62 84 64 96 69 108Z" fill="#4aa3e8"/>`+sea(100)+drops([[36,86,3.5],[28,75,2.5],[84,86,3.5],[92,74,2.5],[45,72,2]])+`<ellipse cx="60" cy="102" rx="20" ry="4" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+   const eye=`<ellipse cx="87" cy="41" rx="3" ry="4.2" fill="${NAVY}"/><circle cx="88" cy="39.4" r="1.1" fill="#fff"/>`;
+   const mouth=m==='party'?`<path d="M113 56 L99 52 L101 60Z" fill="${NAVY}"/>`:`<path d="M112 57 Q104 59 98 53" fill="none" stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round"/>`;
+   const body=`<path d="M48 44 L42 18 L68 33Z" fill="#3a8ad0"/><path d="M24 93 L3 97 L17 81Z M24 93 L21 115 L35 98Z" fill="#3a8ad0"/><path d="M18 90 C22 56 50 26 84 30 C98 32 106 42 114 56 C106 56 100 58 96 61 C80 66 52 68 30 96 Z" fill="#4aa3e8"/><path d="M114 56 C104 57 100 58 96 61 C80 66 52 68 30 96 C42 72 78 55 114 56Z" fill="#e3f3ff"/><path d="M70 63 L66 85 L85 62Z" fill="#3a8ad0"/><circle cx="96" cy="48" r="3.5" fill="#e5484d" opacity=".3"/>`+eye+mouth;
+   return m==='party'?`<g transform="translate(-2 -10) rotate(-12 60 60) scale(.92)">${body}</g>`+drops([[30,102,4.5],[19,92,3],[45,110,3],[82,106,4.5],[94,96,3],[103,84,2.5],[62,104,2.5]])+spark(18,22,7)+spark(106,18,5)+ripple(30,118,5)
+    :body+drops([[22,108,3],[33,114,2.5]])+ripple(38,116,4)}}
+});
+
+const ISLE=['beam','ikite','note','lift','skip'];
+const svg=(id,mood,size)=>`<svg viewBox="0 0 120 122" width="${size}" height="${size}" role="img" aria-label="${M[id].name}, ${mood}">${M[id].draw(mood)}</svg>`;
+
+const ACTS=[['Clifftop coast walk','#d6efcf','🌊'],['Roller disco','#ffd3e2','🛼'],['Modern art museum','#e6dcf7','🖼️'],['Farmers market','#ffe6a8','🥕'],['Live jazz night','#f6dcc6','🎷'],['Food bank shift','#dfe9d2','🥫'],['Mini golf','#cfe8fb','⛳'],['Japanese baths','#ffd9cf','♨️']];
+const b=t=>`<div class="b">${t}</div>`, me=t=>`<div class="b me">${t}</div>`;
+const img=(inner,text)=>text?`<div class="b img">${inner}<p>${text}</p></div>`:`<div class="b img bare">${inner}</div>`;
+const P=(inner,cap)=>`<figure><div class="ph">${inner}</div><figcaption>${cap}</figcaption></figure>`;
+const sticker=(id,mood,cls,say,prop='')=>`<div class="stk ${cls}">${svg(id,mood,62)}<div class="bub">${say}</div>${prop}</div>`;
+// A warning sign for the one question a pick needs.
+const WARN=`<svg class="prop" viewBox="0 0 44 42" width="40" height="38" role="img" aria-label="Warning sign"><path d="M22 4 40 36H4Z" fill="#ffd23f" stroke="#17365c" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 15v10" stroke="#17365c" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="30.5" r="2.4" fill="#17365c"/></svg>`;
+// Stand-ins for the venue photo.
+const SCENE={
+ arcade:`<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#2b3f6e"/><path d="M0 0h240v14H0z" fill="#e2574c"/><path d="M0 0h30v14H0zM60 0h30v14H60zM120 0h30v14h-30zM180 0h30v14h-30z" fill="#fff"/><g fill="#182748"><rect x="18" y="34" width="38" height="58" rx="4"/><rect x="70" y="42" width="34" height="50" rx="4"/><rect x="150" y="30" width="40" height="62" rx="4"/><rect x="200" y="44" width="32" height="48" rx="4"/></g><rect x="24" y="41" width="26" height="17" rx="2" fill="#ffd23f"/><rect x="75" y="48" width="24" height="15" rx="2" fill="#49d3c8"/><rect x="156" y="37" width="28" height="18" rx="2" fill="#ff8ad4"/><rect x="205" y="50" width="22" height="14" rx="2" fill="#ffd23f"/><rect x="112" y="60" width="30" height="32" rx="3" fill="#182748"/><circle cx="127" cy="56" r="8" fill="#ffb347"/></svg>`,
+ cellar:`<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#4a2c4f"/><path d="M40 92V50a80 46 0 0 1 160 0v42z" fill="#7a3b52"/><path d="M70 92V58a50 30 0 0 1 100 0v34z" fill="#c2566b"/><circle cx="120" cy="34" r="7" fill="#ffd23f"/><g fill="#2c1a30"><circle cx="24" cy="74" r="17"/><circle cx="216" cy="74" r="17"/></g><g fill="none" stroke="#6b4a3a" stroke-width="3"><circle cx="24" cy="74" r="11"/><circle cx="216" cy="74" r="11"/></g><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M104 62q0 14 8 14t8-14zM112 76v12M106 88h12"/><path d="M122 62q0 14 8 14t8-14zM130 76v12M124 88h12"/></g><path d="M105.500 67h13q-1 8-6.500 8t-6.500-8zM123.500 67h13q-1 8-6.500 8t-6.500-8z" fill="#e2574c"/></svg>`};
+const card=(label,mood,scene,title,hook,f)=>`<div class="card"><div class="top">${SCENE[scene]}<div class="pill">${svg('note',mood,24)}whim · ${label}</div></div><div class="cb"><h4>${title}</h4><div class="hook">${hook}</div><div class="f">${f.map(([k,v])=>`<div><b>${k}</b>${v}</div>`).join('')}</div></div></div>`;
+const ACTS2=[['Karaoke','#ffd3e2','🎤'],['8am run club','#ffe6a8','🏃'],['Goth club night','#e6dcf7','🦇'],['Street open mic','#ffd9cf','🎸'],['Climbing wall','#dfe9d2','🧗'],['Silent meditation','#d6efcf','🧘'],['Swing dancing','#cfe8fb','💃'],['Life drawing','#f6dcc6','✏️']];
+const pic=(id,mood,say,list,cls='')=>`<div class="pic ${cls}"><div class="say">${svg(id,mood,54)}<div class="bub">${say}</div></div><div class="grid">${list.map(([a,c,e],k)=>`<div class="tile" style="background:${c}"><b>${k+1}</b><span>${a}</span><i>${e}</i></div>`).join('')}</div></div>`;
+
+// Each mascot has one job, so the mix stays consistent.
+const JOBS=[['beam','Asks what you would do.'],['ikite','Asks what you would not do.'],['note','Brings every pick, as a message in a bottle.'],['lift','Asks one question, only when a pick needs the answer.'],['skip','Confirms what Whim stored.']];
+document.getElementById('cast').innerHTML=JOBS.map(([id,job])=>`<div><span class="tri">${['happy','yuck','party'].map((m,k)=>`<i>${svg(id,m,64)}<em>${['Happy','No','Win'][k]}</em></i>`).join('')}</span><b>${M[id].name}</b><span>${job}</span></div>`).join('');
+
+document.getElementById('frames').innerHTML=[
+ P(img(pic('beam','happy','Which of these would you do?',ACTS),'Help Whim learn what it should suggest.')+me('2, 5 and the coast walk'),
+   'Question 1, asked by Beam. The person answers with numbers or in their own words. Each activity they name is a like. The other five stay neutral.'),
+ P(img(pic('ikite','yuck','Which of these would you not do?',ACTS2,'no'),'Good taste. Now eight more. Add anything Whim should never suggest.')+me('1 and 2. And no bars, ever'),
+   'Question 2, asked by Kite, with eight new activities. Each one the person names is a dislike. The other six stay neutral.'),
+ P(img(card('your first pick','party','arcade','Musée Mécanique','Old arcade games you can play, on the pier.',[['📍 Where',"Fisherman's Wharf"],['🕗 When','Saturday 14:00'],['💵 Cost','Free to enter'],['⏱️ Time','1 to 2 hours']]),'Want to go?')+me('Yes, I am in'),
+   'The first pick, in the same chat. It uses the existing card in the island style, and Note sits in the label. It is never one of the sixteen.'),
+ P(`<div class="day">Two weeks later</div>`+img(card("today's pick",'happy','cellar','Wine tasting','Six pours in a brick cellar.',[['📍 Where','The Mission'],['🕗 When','Saturday 17:00'],['💵 Cost','$25'],['⏱️ Time','90 minutes']]))+img(sticker('lift','happy','more','Quick check',WARN),'This activity is for people aged 21 or over. How old are you?')+me('29')+img(sticker('skip','party','more','Got it')),
+   'No more questions at connect. Later, a pick has an age limit and Muse did not send an age. The card comes first. Then Lift asks one question, with a warning sign. It asks the age, so one answer covers every later age limit. Skip confirms with a picture and no text. If the answer rules the pick out, Whim sends the next best one.')
+].join('');
+</script>
+</body>
+</html>

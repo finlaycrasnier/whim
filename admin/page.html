@@ -1,0 +1,348 @@
+<title>Whim Records</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* Layout: a sky-blue page, one row of filters, a grid of white activity cards. A card opens the full stored record with its evidence. */
+:root{
+  --bg:#eaf4ff; --surface:#ffffff; --surface-2:#f3f8ff; --ink:#16304d; --muted:#4a6178; --line:#d3e3f5;
+  --accent:#1479e6; --accent-ink:#ffffff;
+  --ok:#0f6e4f; --ok-bg:#dcf4ea; --warn:#7a5200; --warn-bg:#fff0c9; --off:#52647a; --off-bg:#e4ecf5;
+  --k-red:#ff6b5e; --k-yel:#ffd23f; --k-pink:#ff8ad4; --k-blue:#2a8cff; --k-green:#3fbf7f; --k-teal:#2fc4e0;
+  --font:"M PLUS Rounded 1c",ui-rounded,"Hiragino Maru Gothic ProN","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c1b2e; --surface:#14283f; --surface-2:#1a3250; --ink:#eaf4ff; --muted:#a8bdd3; --line:#2a4a6c;
+  --accent:#62adff; --accent-ink:#06203d;
+  --ok:#7fe0b8; --ok-bg:#103d30; --warn:#ffd27a; --warn-bg:#4a3608; --off:#a8bdd3; --off-bg:#22364d;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0c1b2e; --surface:#14283f; --surface-2:#1a3250; --ink:#eaf4ff; --muted:#a8bdd3; --line:#2a4a6c;
+  --accent:#62adff; --accent-ink:#06203d;
+  --ok:#7fe0b8; --ok-bg:#103d30; --warn:#ffd27a; --warn-bg:#4a3608; --off:#a8bdd3; --off-bg:#22364d;
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:500;font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;line-height:1}
+.brand svg{width:34px;height:34px;flex:none}
+.brand small{font-weight:500;font-size:15px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px;max-width:52ch}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:96px}
+.stat b{display:block;font-weight:800;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{font:inherit;border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:800}
+select,input[type=search]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-width:0}
+input[type=search]{flex:1 1 180px}
+label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;cursor:pointer}
+.count{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0;min-width:0}
+.card:hover{border-color:var(--accent)}
+.card:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.x:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.band{background:color-mix(in srgb,var(--k) 26%,var(--surface));padding:12px 14px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.kind{font-weight:800;font-size:13px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.b{font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;background:var(--surface);color:var(--ink);white-space:nowrap}
+.b.ok{background:var(--ok-bg);color:var(--ok)} .b.warn{background:var(--warn-bg);color:var(--warn)} .b.off{background:var(--off-bg);color:var(--off)}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-weight:800;font-size:18px;line-height:1.2;text-wrap:balance}
+.desc{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:2px 0 0}
+.facts div{min-width:0}
+.facts dt,.lbl{font-weight:800;font-size:10.5px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.facts dd{margin:0;font-size:13px;overflow-wrap:anywhere}
+.foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
+.ov{position:fixed;inset:0;background:rgba(8,20,36,.55);display:flex;justify-content:flex-end;z-index:20}
+.panel{background:var(--bg);width:min(720px,100%);height:100%;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ph h2{margin:0;font-weight:800;font-size:24px;line-height:1.15;text-wrap:balance}
+.x{font:inherit;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer;flex:none}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sec h4{margin:0;font-weight:800;font-size:14px}
+.sec p{margin:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:800;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-top:0;white-space:nowrap}
+td.v{font-family:var(--mono);font-size:12px;white-space:nowrap}
+td.t{color:var(--muted);overflow-wrap:anywhere}
+.unk{font-family:var(--font);font-size:11px;font-weight:800;background:var(--warn-bg);color:var(--warn);border-radius:99px;padding:1px 8px}
+a{color:var(--accent);overflow-wrap:anywhere}
+.q{border-left:3px solid var(--line);padding-left:10px;color:var(--muted);font-size:13px}
+.ev{display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0;padding-top:0}
+.muted{color:var(--muted);font-size:13px}
+.view{align-self:flex-start}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:5px 6px 5px 14px;font-size:13px;font-weight:800}
+.chip button{font:inherit;font-weight:800;border:0;border-radius:99px;background:var(--surface);color:var(--ink);padding:2px 10px;cursor:pointer}
+.m{font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap;background:var(--off-bg);color:var(--off)}
+.m.data,.m.data-key,.m.markup{background:var(--ok-bg);color:var(--ok)} .m.blocked,.m.paid{background:var(--warn-bg);color:var(--warn)}
+.stbl{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stbl td,.stbl th{padding:10px 12px}
+.stbl tr:first-child th{background:var(--surface-2)}
+.sname{font-weight:800;overflow-wrap:anywhere}
+.lk{font:inherit;font-weight:800;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.src{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.src:first-of-type{border-top:0;padding-top:0}
+td.so{font-size:12px;min-width:150px}
+td.so .q{font-size:12px;margin-top:2px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2A8CFF"/><path d="M15 23Q11.8 25 13.6 27.3Q14.8 28.9 12 29.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M17 4.5 8.5 12l8 .8z" fill="#FF6B5E"/><path d="M17 4.5 24.5 13l-8-.2z" fill="#FFD23F"/><path d="M24.5 13 15 23l1.5-10.2z" fill="#FF8AD4"/><path d="M8.5 12 15 23l1.5-10.2z" fill="#fff"/></svg>
+      <span>whim <small>records</small></span>
+    </div>
+    <div class="sub">Every activity the collecting section has stored, where each one came from, and the page behind each fact.</div>
+    <a class="sub" href="/log">Activity log</a>
+  </header>
+
+  <div class="seg view" id="view" role="group" aria-label="View">
+    <button type="button" data-v="records" aria-pressed="true">Records</button>
+    <button type="button" data-v="sources" aria-pressed="false">Sources</button>
+  </div>
+
+  <div class="stats" id="stats" aria-live="polite"></div>
+
+  <div class="bar">
+    <div class="seg" id="city" role="group" aria-label="Place"></div>
+  </div>
+
+  <div id="recordsView">
+    <div class="bar">
+      <select id="shape" aria-label="Shape of time">
+        <option value="">Every shape</option>
+        <option value="standing">Standing activity</option>
+        <option value="repeating">Repeats with no end</option>
+        <option value="event">Event with dates</option>
+      </select>
+      <select id="kind" aria-label="Kind"><option value="">Every kind</option></select>
+      <select id="src" aria-label="Source"><option value="">Every source</option></select>
+      <select id="rmethod" aria-label="How it was read"><option value="">Read any way</option></select>
+      <input type="search" id="q" placeholder="Search title, place or description" aria-label="Search records">
+      <label class="chk"><input type="checkbox" id="gaps"> Only records with unknown facts</label>
+    </div>
+    <div class="count" id="count" style="margin:12px 0">Loading the records.</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="sourcesView" hidden>
+    <div class="bar">
+      <select id="smethod" aria-label="How it is read"><option value="">Read any way</option></select>
+      <select id="sstatus" aria-label="Use">
+        <option value="">Used or not</option>
+        <option value="used">Used by stored records</option>
+        <option value="found">Found in a run, not used</option>
+        <option value="researched">Researched for the design</option>
+      </select>
+      <input type="search" id="sq" placeholder="Search sources" aria-label="Search sources">
+    </div>
+    <div class="count" id="scount" style="margin:12px 0"></div>
+    <div class="stbl"><div class="tw"><table id="stable"></table></div></div>
+  </div>
+</div>
+<div id="ov" class="ov" hidden></div>
+
+<script>
+(function(){
+  var KIND={'Outdoors':'green','Volunteering':'green','Arts and culture':'pink','Social and games':'pink','Live shows':'red','Film':'red','Exercise and sport':'blue','Learning and making':'yel','Food and drink':'yel','Wellbeing':'teal'};
+  var SHAPE={standing:'Standing',repeating:'Repeats',event:'Event'};
+  var METHOD={'data':'Data feed','data-key':'Data feed, needs a key','markup':'Page with event data inside','page':'Plain page, read by an AI model','browser':'Browser, then an AI model','blocked':'Blocked to automated readers','paid':'Paid','other':'Not checked'};
+  var MSHORT={'data':'Data feed','data-key':'Data feed (key)','markup':'Page with data','page':'Plain page','browser':'Browser','blocked':'Blocked','paid':'Paid','other':'Not checked'};
+  var STATUS={used:'Used by stored records',found:'Found in a run, not used',researched:'Researched for the design'};
+  var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var all=[], sources=[], lastFocus=null;
+  var state={view:'records',city:'',shape:'',kind:'',q:'',gaps:false,source:'',rmethod:'',smethod:'',sstatus:'',sq:''};
+  var $=function(id){return document.getElementById(id)};
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function safeUrl(u){return (typeof u==='string' && /^https?:\/\//i.test(u)) ? u : null}
+  function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}}
+  function link(u,text){var s=safeUrl(u); return s ? '<a href="'+esc(s)+'" target="_blank" rel="noopener noreferrer">'+esc(text||host(s))+'</a>' : esc(text||'')}
+  function unk(){return '<span class="unk">Unknown</span>'}
+  function mb(m){return '<span class="m '+esc(m)+'">'+esc(MSHORT[m]||m)+'</span>'}
+  function money(p){ if(!p||p.amount==null) return null; var sym={USD:'$',GBP:'£',EUR:'€'}[p.currency]||''; return p.amount===0?'Free':sym+(Number.isInteger(p.amount)?p.amount:p.amount.toFixed(2))+(sym?'':' '+(p.currency||''))}
+  function dur(d){ if(!d) return null; function f(m){return m%60===0?(m/60)+' h':(m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min')} return d.min===d.max?f(d.min):f(d.min)+' to '+f(d.max)}
+  function dayOf(iso){var p=iso.slice(0,10).split('-').map(Number); var d=new Date(Date.UTC(p[0],p[1]-1,p[2])); return DAYS[d.getUTCDay()]+' '+p[2]+' '+MONTHS[p[1]-1]+' '+p[0]}
+  function clock(iso){return (iso&&iso.length>=16)?iso.slice(11,16):null}
+  function yn(v){return v===true?'yes':v===false?'no':null}
+  function mainMethod(r){return (r.sources&&r.sources[0]&&r.sources[0].read_method)||'page'}
+
+  function gapsOf(r){
+    var g=[];
+    if(!r.price||r.price.amount==null) g.push('price');
+    if(!r.duration_minutes) g.push('duration');
+    if(!r.booking||r.booking.required==null) g.push('booking');
+    if(!r.restrictions||r.restrictions.min_age==null) g.push('minimum age');
+    if(!r.access||r.access.step_free==null) g.push('step-free access');
+    if(!r.map_location) g.push('map location');
+    if(!r.photo) g.push('photo');
+    var t=r.time||{}; if(!(t.sessions&&t.sessions.length)&&!(t.hours&&t.hours.length)) g.push('times');
+    return g;
+  }
+  function statusOf(r){
+    var t=r.time||{};
+    if(!(t.sessions&&t.sessions.length)&&!(t.hours&&t.hours.length)) return ['Held back','warn'];
+    if(r.status==='past') return ['Past','off'];
+    if(r.status==='cancelled') return ['Cancelled','off'];
+    if(r.status==='live') return ['Live','ok'];
+    if(r.status==null && t.sessions && t.sessions.some(function(s){return s.status==='live'})) return ['Live','ok'];
+    if(r.status==null && t.hours && t.hours.length) return ['Live','ok'];
+    return ['Status unknown','warn'];
+  }
+  function whenShort(r){var t=r.time||{}; return t.text||t.repeats||null}
+
+  function visible(){
+    var q=state.q.trim().toLowerCase();
+    return all.filter(function(r){
+      if(state.city && r.city!==state.city) return false;
+      if(state.shape && r.shape!==state.shape) return false;
+      if(state.kind && r.kind!==state.kind) return false;
+      if(state.source && (r.source_hosts||[]).indexOf(state.source)<0) return false;
+      if(state.rmethod && !(r.sources||[]).some(function(s){return s.read_method===state.rmethod})) return false;
+      if(state.gaps && !r._gaps.length) return false;
+      if(q && (r.title+' '+r.place_name+' '+r.description+' '+r.kind).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+  }
+  function visibleSources(){
+    var q=state.sq.trim().toLowerCase();
+    return sources.filter(function(s){
+      if(state.city && s.places.indexOf(state.city)<0) return false;
+      if(state.smethod && s.methods.indexOf(state.smethod)<0) return false;
+      if(state.sstatus && s.status!==state.sstatus) return false;
+      if(q && (s.name+' '+(s.covers||'')+' '+(s.host||'')).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+  }
+
+  function stat(rows){$('stats').innerHTML=rows.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')}
+
+  function card(r,i){
+    var st=statusOf(r), ev=Object.keys(r.evidence||{}).length, g=r._gaps.length, s0=(r.sources||[])[0]||{};
+    return '<button class="card" data-i="'+i+'" style="--k:var(--k-'+(KIND[r.kind]||'blue')+')">'+
+      '<div class="band"><span class="kind">'+esc(r.kind)+'</span><span class="badges"><span class="b">'+esc(SHAPE[r.shape]||r.shape)+'</span><span class="b '+st[1]+'">'+st[0]+'</span></span></div>'+
+      '<div class="cb"><h3>'+esc(r.title)+'</h3><p class="desc">'+esc(r.description)+'</p>'+
+      '<dl class="facts">'+
+        '<div><dt>Where</dt><dd>'+esc(r.place_name)+'</dd></div>'+
+        '<div><dt>When</dt><dd>'+(whenShort(r)?esc(whenShort(r)):unk())+'</dd></div>'+
+        '<div><dt>Cost</dt><dd>'+(r.price&&r.price.text?esc(r.price.text):'Price not listed')+'</dd></div>'+
+        '<div><dt>Time</dt><dd>'+(dur(r.duration_minutes)||unk())+'</dd></div>'+
+      '</dl>'+
+      '<div class="foot"><span><span class="lbl">Source</span> '+esc(s0.host||host(r.link))+' '+mb(mainMethod(r))+'</span><span>'+esc(r.city)+' · '+ev+' with a quote'+(g?' · '+g+' unknown':'')+'</span></div></div></button>';
+  }
+
+  function renderRecords(){
+    var list=visible(), n=function(f){return list.filter(f).length};
+    var evid=list.reduce(function(a,r){return a+Object.keys(r.evidence||{}).length},0);
+    stat([[list.length,'Records'],[n(function(r){return r.shape==='standing'}),'Standing'],[n(function(r){return r.shape==='repeating'}),'Repeating'],[n(function(r){return r.shape==='event'}),'Events'],[n(function(r){return r._gaps.length>0}),'With unknown facts'],[evid,'Facts with a quote']]);
+    var chip=state.source?' <span class="chip">Source: '+esc(state.source)+' <button type="button" id="clearsrc">Clear</button></span>':'';
+    $('count').innerHTML=list.length+' of '+all.length+' records shown.'+chip;
+    $('grid').innerHTML=list.length?list.map(function(r){return card(r,all.indexOf(r))}).join(''):'<div class="empty">No record matches these filters.</div>';
+  }
+
+  function renderSources(){
+    var list=visibleSources(), n=function(f){return list.filter(f).length};
+    stat([[list.length,'Sources'],[n(function(s){return s.status==='used'}),'Used by records'],[n(function(s){return s.status==='found'}),'Found, not used'],[n(function(s){return s.status==='researched'}),'Researched'],[n(function(s){return s.methods.indexOf('blocked')>=0}),'Blocked'],[n(function(s){return s.methods.indexOf('data')>=0||s.methods.indexOf('data-key')>=0}),'Data feeds']]);
+    $('scount').textContent=list.length+' of '+sources.length+' sources shown. A source used by records is a website. A researched source is a line from the San Francisco research list.';
+    var rows=list.map(function(s){
+      var recs=s.record_ids.length?'<button type="button" class="lk" data-h="'+esc(s.host||'')+'">'+s.record_ids.length+(s.record_ids.length===1?' record':' records')+'</button>':'<span class="muted">None</span>';
+      return '<tr><td><div class="sname">'+(s.host?link(s.url||('https://'+s.host),s.name):esc(s.name))+'</div><div class="muted">'+esc(STATUS[s.status]||s.status)+'</div></td>'+
+        '<td>'+s.methods.map(function(m){return '<div>'+mb(m)+'</div><div class="muted">'+esc(METHOD[m]||m)+'</div>'}).join('')+'</td>'+
+        '<td>'+esc(s.places.join(', '))+'</td><td>'+recs+'</td>'+
+        '<td class="t">'+esc(s.covers||'')+(s.tested?'<div class="muted">Test: '+esc(s.tested)+'</div>':'')+'</td></tr>';
+    }).join('');
+    $('stable').innerHTML='<tr><th>Source</th><th>How it is read</th><th>Used for</th><th>Records</th><th>What it covers</th></tr>'+(rows||'<tr><td colspan="5" class="muted">No source matches these filters.</td></tr>');
+  }
+
+  function render(){
+    $('recordsView').hidden=state.view!=='records'; $('sourcesView').hidden=state.view!=='sources';
+    Array.prototype.forEach.call($('view').children,function(b){b.setAttribute('aria-pressed',b.dataset.v===state.view)});
+    if(state.view==='records') renderRecords(); else renderSources();
+  }
+
+  function evOf(r,keys){var e=r.evidence||{}; for(var i=0;i<keys.length;i++){ if(e[keys[i]]&&e[keys[i]].quote) return e[keys[i]] } return null}
+  function stated(r,keys){var e=keys?evOf(r,keys):null; return e?'<div>'+link(e.url)+'</div><div class="q">'+esc(e.quote)+'</div>':'<span class="muted">No quote on file</span>'}
+  function row(r,label,value,text,keys){return '<tr><td>'+label+'</td><td class="v">'+(value==null||value===''?unk():esc(value))+'</td><td class="t">'+esc(text||'')+'</td><td class="so">'+stated(r,keys)+'</td></tr>'}
+
+  function detail(r){
+    var t=r.time||{}, st=statusOf(r), h='';
+    h+='<div class="ph"><div><div class="badges" style="margin-bottom:8px"><span class="b">'+esc(r.city)+'</span><span class="b">'+esc(r.kind)+'</span><span class="b">'+esc(SHAPE[r.shape]||r.shape)+'</span><span class="b '+st[1]+'">'+st[0]+'</span></div><h2 id="pt">'+esc(r.title)+'</h2><div class="muted">'+esc(r.id||'')+' · '+esc(r.place_name)+'</div></div><button class="x" id="close">Close</button></div>';
+    h+='<div class="sec"><h4>Where this came from</h4>'+(r.sources||[]).map(function(s,i){return '<div class="src"><span class="lbl">'+esc(s.role||(i===0?'official page':'second source'))+'</span>'+link(s.url,s.name||s.host)+mb(s.read_method)+'<span class="muted">'+esc(METHOD[s.read_method]||'')+'</span></div><div class="muted" style="overflow-wrap:anywhere">'+esc(s.url||'')+'</div>'}).join('')+
+      (r.read_note?'<p class="muted">'+esc(r.read_note)+'</p>':'')+(r.collected?'<p class="muted">'+esc(r.collected)+' No API, virtual machine or automated pipeline was used.</p>':'')+'</div>';
+    h+='<div class="sec"><h4>Description</h4><p>'+esc(r.description)+'</p><p class="muted">Written by Whim from the source pages. This is the text an embedding would be made from.</p></div>';
+    h+='<div class="sec"><h4>When</h4><p>'+(t.text?esc(t.text):unk())+'</p><p class="muted">'+(t.fixed_start?'A person must be there at the start.':'A person can arrive at any point in the window.')+(t.repeats?' Repeats: '+esc(t.repeats)+'.':'')+(t.until?' Ends '+esc(t.until)+'.':'')+((t.closed_dates||[]).length?' Closed on '+esc(t.closed_dates.join(', '))+'.':'')+'</p>';
+    if(t.sessions&&t.sessions.length){h+='<div class="tw"><table><tr><th>Session</th><th>Start</th><th>End</th><th>Status</th><th>For</th></tr>'+t.sessions.map(function(s){return '<tr><td>'+esc(dayOf(s.start))+'</td><td class="v">'+(clock(s.start)?esc(clock(s.start)):unk())+'</td><td class="v">'+(s.end?esc(clock(s.end)):unk())+'</td><td>'+(s.status?esc(s.status):unk())+'</td><td>'+esc(s.who||'')+'</td></tr>'}).join('')+'</table></div>'}
+    if(t.hours&&t.hours.length){h+='<div class="tw"><table><tr><th>Days</th><th>Opens</th><th>Closes</th><th>For</th></tr>'+t.hours.map(function(x){return '<tr><td>'+esc((x.days||[]).join(', '))+'</td><td class="v">'+(x.open?esc(x.open):unk())+'</td><td class="v">'+(x.close?esc(x.close):unk())+'</td><td>'+esc(x.who||'')+'</td></tr>'}).join('')+'</table></div>'}
+    if(!(t.sessions&&t.sessions.length)&&!(t.hours&&t.hours.length)) h+='<p class="muted">No session and no opening hours on file, so this record is held back from recommendations.</p>';
+    h+='<div><span class="lbl">Stated on</span> '+stated(r,['time','status'])+'</div></div>';
+    var p=r.price||{}, b=r.booking||{}, rs=r.restrictions||{}, a=r.access||{}, m=r.map_location;
+    var np=r.normal_price_usd!=null?'$'+r.normal_price_usd:(r.normal_price_gbp!=null?'£'+r.normal_price_gbp:null);
+    h+='<div class="sec"><h4>Facts the filters read</h4><div class="tw"><table><tr><th>Field</th><th>Typed value</th><th>Text for the card</th><th>Stated on</th></tr>'+
+      row(r,'Price',money(p),p.text,['price','price_now'])+
+      row(r,'Duration',dur(r.duration_minutes),'',null)+
+      row(r,'Booking required',yn(b.required),b.text,['booking','book_ahead_by'])+
+      row(r,'Book ahead by',b.lead_hours!=null?b.lead_hours+' h':null,'',['booking','book_ahead_by'])+
+      row(r,'Minimum age',rs.min_age!=null?(rs.min_age===0?'all ages':rs.min_age):null,rs.text,['restrictions'])+
+      row(r,'ID required',yn(rs.id_required),'',['restrictions'])+
+      row(r,'Step-free',yn(a.step_free),a.text,['access','access_notes'])+
+      row(r,'Company',r.company,'',null)+
+      row(r,'Kit or skill',r.kit_or_skill?'text':null,r.kit_or_skill,null)+
+      row(r,'Alcohol centred',yn(r.alcohol_centred),'',null)+
+      row(r,'Setting',r.setting,'',null)+
+      row(r,'Map location',m?m.lat+', '+m.lon:null,r.address||'',['address'])+
+      row(r,'Status',r.status,'',['status'])+
+      '</table></div><p class="muted">"No quote on file" means the fact was read from the source page, but the collector did not save the sentence it came from.</p></div>';
+    h+='<div class="sec"><h4>Whim\'s own estimates</h4><div class="tw"><table><tr><th>Field</th><th>Value</th><th></th></tr><tr><td>Normal reach</td><td class="v">'+(r.normal_reach_minutes!=null?esc(r.normal_reach_minutes+' min'):unk())+'</td><td class="t">One way, for this kind of activity</td></tr><tr><td>Normal price</td><td class="v">'+(np?esc(np):unk())+'</td><td class="t">For this kind of activity</td></tr></table></div><p class="muted">Estimates with no source. Never shown to a person as facts.</p></div>';
+    h+='<div class="sec"><h4>Other links</h4>'+(r.photo&&safeUrl(r.photo)?'<div>'+link(r.photo,'Photo found on the page')+' <span class="muted">belongs to the venue</span></div>':'<div class="muted">No photo found.</div>')+(m?'<div>'+link('https://www.openstreetmap.org/?mlat='+encodeURIComponent(m.lat)+'&mlon='+encodeURIComponent(m.lon)+'#map=16/'+encodeURIComponent(m.lat)+'/'+encodeURIComponent(m.lon),'Open the map location')+' <span class="muted">from OpenStreetMap</span></div>':'')+(r.checked?'<p class="muted">Last checked '+esc(r.checked)+'.</p>':'')+'</div>';
+    if(r._gaps.length) h+='<div class="sec"><h4>Unknown facts</h4><p>'+esc(r._gaps.join(', '))+'</p><p class="muted">Empty means no official page states it. Whim does not guess.</p></div>';
+    if(r.notes) h+='<div class="sec"><h4>Collector\'s notes</h4><p class="muted">'+esc(r.notes)+'</p></div>';
+    return h;
+  }
+
+  function open(i){
+    var r=all[i]; if(!r) return; lastFocus=document.activeElement;
+    var ov=$('ov'); ov.innerHTML='<div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt">'+detail(r)+'</div>'; ov.hidden=false;
+    document.body.style.overflow='hidden'; $('close').focus();
+  }
+  function close(){ $('ov').hidden=true; $('ov').innerHTML=''; document.body.style.overflow=''; if(lastFocus&&lastFocus.focus) lastFocus.focus() }
+  function opts(id,first,list,label){$(id).innerHTML='<option value="">'+first+'</option>'+list.map(function(v){return '<option value="'+esc(v)+'">'+esc(label?label(v):v)+'</option>'}).join('')}
+
+  function setup(){
+    var cities=[''].concat(Array.from(new Set(all.map(function(r){return r.city}))).sort());
+    $('city').innerHTML=cities.map(function(c){return '<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===state.city)+'">'+esc(c||'All places')+'</button>'}).join('');
+    opts('kind','Every kind',Array.from(new Set(all.map(function(r){return r.kind}))).sort());
+    var used=sources.filter(function(s){return s.status==='used'&&s.host});
+    opts('src','Every source',used.map(function(s){return s.host}),function(hn){var s=used.filter(function(x){return x.host===hn})[0]; return hn+' ('+s.record_ids.length+')'});
+    var rm=Array.from(new Set([].concat.apply([],all.map(function(r){return (r.sources||[]).map(function(s){return s.read_method})}))));
+    opts('rmethod','Read any way',rm,function(m){return MSHORT[m]||m});
+    var sm=Array.from(new Set([].concat.apply([],sources.map(function(s){return s.methods}))));
+    opts('smethod','Read any way',sm,function(m){return MSHORT[m]||m});
+    $('view').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return; state.view=b.dataset.v; render()});
+    $('city').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return; state.city=b.dataset.c; Array.prototype.forEach.call($('city').children,function(x){x.setAttribute('aria-pressed',x===b)}); render()});
+    [['shape','shape'],['kind','kind'],['src','source'],['rmethod','rmethod'],['smethod','smethod'],['sstatus','sstatus']].forEach(function(p){$(p[0]).addEventListener('change',function(e){state[p[1]]=e.target.value; render()})});
+    $('q').addEventListener('input',function(e){state.q=e.target.value; render()});
+    $('sq').addEventListener('input',function(e){state.sq=e.target.value; render()});
+    $('gaps').addEventListener('change',function(e){state.gaps=e.target.checked; render()});
+    $('grid').addEventListener('click',function(e){var c=e.target.closest('.card'); if(c) open(Number(c.dataset.i))});
+    $('count').addEventListener('click',function(e){ if(e.target.id==='clearsrc'){state.source=''; $('src').value=''; render()} });
+    $('stable').addEventListener('click',function(e){var b=e.target.closest('.lk'); if(!b||!b.dataset.h) return; state.source=b.dataset.h; $('src').value=b.dataset.h; state.view='records'; render(); window.scrollTo(0,0)});
+    $('ov').addEventListener('click',function(e){ if(e.target===$('ov')||e.target.id==='close') close()});
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('ov').hidden) close()});
+  }
+
+  fetch('data.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json() }).then(function(d){
+    all=d.records||[]; sources=d.sources||[]; all.forEach(function(r){r._gaps=gapsOf(r)}); setup(); render();
+  }).catch(function(err){
+    $('count').textContent='The records could not be loaded ('+err.message+'). Reload the page to try again.';
+  });
+})();
+</script>

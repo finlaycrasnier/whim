@@ -1,0 +1,197 @@
+{
+ "dates": [
+  {
+   "date": "2027-03-22",
+   "games": [
+    {
+     "gamePk": 900001,
+     "gameDate": "2027-03-22T10:33:00Z",
+     "officialDate": "2027-03-22",
+     "status": {
+      "detailedState": "Scheduled",
+      "startTimeTBD": true
+     },
+     "teams": {
+      "away": {
+       "team": {
+        "id": 900,
+        "name": "Example City Pilots"
+       }
+      },
+      "home": {
+       "team": {
+        "id": 137,
+        "name": "San Francisco Giants"
+       }
+      }
+     },
+     "venue": {
+      "id": 2395,
+      "name": "Oracle Park"
+     },
+     "seriesDescription": "Regular Season"
+    }
+   ]
+  },
+  {
+   "date": "2027-03-23",
+   "games": [
+    {
+     "gamePk": 900002,
+     "gameDate": "2027-03-23T20:05:00Z",
+     "officialDate": "2027-03-23",
+     "status": {
+      "detailedState": "Scheduled",
+      "startTimeTBD": false
+     },
+     "teams": {
+      "away": {
+       "team": {
+        "id": 137,
+        "name": "San Francisco Giants"
+       }
+      },
+      "home": {
+       "team": {
+        "id": 901,
+        "name": "Example Bay Herons"
+       }
+      }
+     },
+     "venue": {
+      "id": 9001,
+      "name": "Example Park"
+     },
+     "seriesDescription": "Regular Season"
+    }
+   ]
+  },
+  {
+   "date": "2027-03-24",
+   "games": [
+    {
+     "gamePk": 900003,
+     "gameDate": "2027-03-24T20:05:00Z",
+     "officialDate": "2027-03-24",
+     "status": {
+      "detailedState": "Scheduled",
+      "startTimeTBD": false
+     },
+     "teams": {
+      "away": {
+       "team": {
+        "id": 900,
+        "name": "Example City Pilots"
+       }
+      },
+      "home": {
+       "team": {
+        "id": 137,
+        "name": "San Francisco Giants"
+       }
+      }
+     },
+     "venue": {
+      "id": 9002,
+      "name": "Example Spring Field"
+     },
+     "seriesDescription": "Regular Season"
+    }
+   ]
+  },
+  {
+   "date": "2027-03-25",
+   "games": [
+    {
+     "gamePk": 900004,
+     "gameDate": "2027-03-25T20:05:00Z",
+     "officialDate": "2027-03-25",
+     "status": {
+      "detailedState": "Scheduled",
+      "startTimeTBD": false
+     },
+     "teams": {
+      "away": {
+       "team": {
+        "id": 902,
+        "name": "Example Valley Owls"
+       }
+      },
+      "home": {
+       "team": {
+        "id": 137,
+        "name": "San Francisco Giants"
+       }
+      }
+     },
+     "venue": {
+      "id": 2395,
+      "name": "Oracle Park"
+     },
+     "seriesDescription": "Regular Season"
+    }
+   ]
+  },
+  {
+   "date": "2027-03-26",
+   "games": [
+    {
+     "gamePk": 900005,
+     "gameDate": "2027-03-26T20:05:00Z",
+     "officialDate": "2027-03-26",
+     "status": {
+      "detailedState": "Postponed",
+      "startTimeTBD": false
+     },
+     "teams": {
+      "away": {
+       "team": {
+        "id": 900,
+        "name": "Example City Pilots"
+       }
+      },
+      "home": {
+       "team": {
+        "id": 137,
+        "name": "San Francisco Giants"
+       }
+      }
+     },
+     "venue": {
+      "id": 2395,
+      "name": "Oracle Park"
+     },
+     "seriesDescription": "Regular Season"
+    },
+    {
+     "gamePk": 900006,
+     "gameDate": "2027-03-27T02:15:00Z",
+     "officialDate": "2027-03-26",
+     "status": {
+      "detailedState": "Scheduled",
+      "startTimeTBD": false
+     },
+     "teams": {
+      "away": {
+       "team": {
+        "id": 900,
+        "name": "Example City Pilots"
+       }
+      },
+      "home": {
+       "team": {
+        "id": 137,
+        "name": "San Francisco Giants"
+       }
+      }
+     },
+     "venue": {
+      "id": 2395,
+      "name": "Oracle Park"
+     },
+     "seriesDescription": "Regular Season"
+    }
+   ]
+  }
+ ]
+}

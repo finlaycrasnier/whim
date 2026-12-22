@@ -1,0 +1,408 @@
+{
+ "about": "Source register and skipped items from the Watford collection run on 30 November 2026.",
+ "sources_register": [
+  {
+   "name": "Warner Bros. Studio Tour London",
+   "url": "https://www.wbstudiotour.co.uk/tickets/",
+   "covers": "Leavesden attraction: tickets, address, access",
+   "read_method": "page",
+   "tested": "Fetched tickets, getting-here, accessibility pages: 200 with prices and address; opening-times calendar loads by script so hours not readable"
+  },
+  {
+   "name": "Watford Borough Council parks directory",
+   "url": "https://www.watford.gov.uk/directory/7/parks-open-spaces-and-playgrounds/category/21",
+   "covers": "Cassiobury, Cheslyn, Oxhey Park and other Watford parks, with address and facilities",
+   "read_method": "page",
+   "tested": "Fetched 345, 348, 373 records and Cassiobury activities page: 200, hours only for Cheslyn and the cafe"
+  },
+  {
+   "name": "Three Rivers District Council",
+   "url": "https://www.threerivers.gov.uk/services/leisure-parks-culture/parks-open-spaces/rickmansworth-aquadrome",
+   "covers": "Rickmansworth Aquadrome and Three Rivers parks",
+   "read_method": "page",
+   "tested": "Fetched: 200 with car park hours, accessibility and address"
+  },
+  {
+   "name": "Bushey Museum",
+   "url": "https://busheymuseum.org/",
+   "covers": "Bushey Museum and Art Gallery hours and entry",
+   "read_method": "page",
+   "tested": "Fetched home page: 200, hours, address, free entry"
+  },
+  {
+   "name": "Aldenham Country Park",
+   "url": "https://aldenhamcountrypark.co.uk/plan-your-visit/times",
+   "covers": "Park, farm and playground weekly hours; parking fee",
+   "read_method": "page",
+   "tested": "Plain request got 406 (ModSecurity); with normal browser headers got 200. Times page lists weekly hours"
+  },
+  {
+   "name": "Bhaktivedanta Manor",
+   "url": "https://www.krishnatemple.com/contact/",
+   "covers": "Temple, grounds and cafe visiting hours",
+   "read_method": "page",
+   "tested": "Fetched: 200 with hours, address and free entry"
+  },
+  {
+   "name": "Flip Out Watford",
+   "url": "https://flipout.co.uk/locations/watford",
+   "covers": "Trampoline and adventure park hours and session prices",
+   "read_method": "page",
+   "tested": "Fetched: 200 with hours and from-prices; session-prices and safety sub-pages 404"
+  },
+  {
+   "name": "Rock Up Watford",
+   "url": "https://www.rock-up.co.uk/watford",
+   "covers": "Indoor climbing hours, age rules",
+   "read_method": "page",
+   "tested": "Fetched: 200 with hours, address, age rule; standard price not shown"
+  },
+  {
+   "name": "Herts and Middlesex Wildlife Trust",
+   "url": "https://www.hertswildlifetrust.org.uk/node/396",
+   "covers": "Cassiobury Park nature reserve",
+   "read_method": "page",
+   "tested": "Fetched: 200 with opening, access, entry fee"
+  },
+  {
+   "name": "Watford Museum",
+   "url": "https://www.watfordmuseum.org.uk/",
+   "covers": "Watford Museum",
+   "read_method": "page",
+   "tested": "Page says current building is closed while it moves to the Town Hall in 2027"
+  },
+  {
+   "name": "Hollywood Bowl Watford",
+   "url": "https://www.hollywoodbowl.co.uk/centres/watford",
+   "covers": "Bowling and mini golf",
+   "read_method": "browser",
+   "tested": "200 but centre details (hours, address) not in the static page"
+  },
+  {
+   "name": "Everyone Active Watford Leisure Centre Central",
+   "url": "https://everyoneactive.com/centre/watford-leisure-centre-central",
+   "covers": "Swimming and gym",
+   "read_method": "blocked",
+   "tested": "HTTP 403 to a plain request; not retried"
+  },
+  {
+   "name": "Canal and River Trust",
+   "url": "https://canalrivertrust.org.uk/places-to-visit/grand-union-canal",
+   "covers": "Grand Union Canal towpath",
+   "read_method": "page",
+   "tested": "Two guessed URLs returned 404; no official towpath hours page read"
+  },
+  {
+   "name": "Hertfordshire county open data, OpenStreetMap, OpenActive",
+   "url": "https://openactive.io/",
+   "covers": "Possible machine-readable data feeds",
+   "read_method": "data",
+   "tested": "Not tested; no requests made this pass"
+  },
+  {
+   "name": "Watford Colosseum",
+   "url": "https://www.watfordcolosseum.co.uk/",
+   "covers": "Concerts, comedy, family shows at the main Watford hall",
+   "read_method": "page",
+   "tested": "Home and 6 event pages returned 200 with dates and doors times; page also carries schema.org WebSite/MusicVenue markup but no Event markup; no prices"
+  },
+  {
+   "name": "Watford FC fixtures",
+   "url": "https://www.watfordfc.com/matches",
+   "covers": "Men's fixtures at Vicarage Road",
+   "read_method": "browser",
+   "tested": "Plain request returned an empty shell (200); fixtures render by script; read in browser pane, times in browser time zone (UTC-8)"
+  },
+  {
+   "name": "Watersmeet Theatre",
+   "url": "https://www.watersmeet.co.uk/",
+   "covers": "Rickmansworth theatre: pantomime, live shows, event cinema",
+   "read_method": "page",
+   "tested": "Peter Pan, live-shows, event-cinema and golden-boy pages returned 200 with dates; per-show times are on ticketsolve which needs script (browser)"
+  },
+  {
+   "name": "Watersmeet ticket site (Ticketsolve)",
+   "url": "https://watersmeet-tickets.ticketsolve.com/",
+   "covers": "Session times and prices for Watersmeet",
+   "read_method": "browser",
+   "tested": "200 but body says JavaScript required, no content"
+  },
+  {
+   "name": "Radlett Centre",
+   "url": "https://www.radlettcentre.co.uk/",
+   "covers": "Radlett theatre, comedy, music, pantomime",
+   "read_method": "page",
+   "tested": "Home and Snow White page returned 200 with dates and prices; no per-show times"
+  },
+  {
+   "name": "Watford Palace Theatre",
+   "url": "https://watfordpalacetheatre.co.uk/",
+   "covers": "Palace Theatre what's on, pantomime",
+   "read_method": "blocked",
+   "tested": "403 bot check ('Just a moment...') on whats-on and event pages"
+  },
+  {
+   "name": "Ents24 Watford",
+   "url": "https://www.ents24.com/whatson/watford/showsandevents",
+   "covers": "Listing site for shows near Watford",
+   "read_method": "page",
+   "tested": "Event page returned 200 with date range; list page loads by script and was empty"
+  },
+  {
+   "name": "Skiddle Watford",
+   "url": "https://www.skiddle.com/whats-on/Watford/",
+   "covers": "Gigs, clubs, comedy, seasonal near Watford",
+   "read_method": "markup",
+   "tested": "200, 63 schema.org Event entries in ld+json with start/end times; mostly London, few in Watford (Bingo Lingo, Vinyl Room at Dunnings, JUVY under-18s)"
+  },
+  {
+   "name": "Ticket Tailor Big Skate",
+   "url": "https://www.tickettailor.com/events/bigskatebywatfordboroughcouncilmacefoundation/2458275",
+   "covers": "Watford Big Skate ice rink tickets",
+   "read_method": "markup",
+   "tested": "200, Event markup and full price list and FAQ"
+  },
+  {
+   "name": "Warner Bros. Studio Tour London",
+   "url": "https://www.wbstudiotour.co.uk/the-experience/whats-on/hogwarts-in-the-snow/",
+   "covers": "Leavesden seasonal event",
+   "read_method": "page",
+   "tested": "200 with run dates and booking rule"
+  },
+  {
+   "name": "Watford Borough Council events",
+   "url": "https://www.watford.gov.uk/events",
+   "covers": "Council event calendar",
+   "read_method": "browser",
+   "tested": "200 but list empty ('Sorry, no content available'); news page 'Dates of Watford's Big Events' lists no winter 2026 events"
+  },
+  {
+   "name": "Cineworld Watford",
+   "url": "https://www.cineworld.co.uk/cinemas/watford/",
+   "covers": "Watford multiplex listings",
+   "read_method": "browser",
+   "tested": "200 with venue details and date strip but no showtimes in HTML (script-loaded); I did not query its undocumented data API"
+  },
+  {
+   "name": "Vue and Odeon Watford",
+   "url": "https://www.myvue.com/cinema/watford/whats-on",
+   "covers": "Cinema listings",
+   "read_method": "blocked",
+   "tested": "403 bot check on both Vue and Odeon pages"
+  },
+  {
+   "name": "Pump House Theatre",
+   "url": "https://www.pumphousetheatre.co.uk/",
+   "covers": "Watford theatre",
+   "read_method": "blocked",
+   "tested": "200 but page is a parked-domain notice, no listings"
+  },
+  {
+   "name": "parkrun event pages (Cassiobury, Rickmansworth, Leavesden Country)",
+   "url": "https://www.parkrun.org.uk/cassiobury/",
+   "covers": "Free weekly 5k runs",
+   "read_method": "page",
+   "tested": "Fetched three event home pages (200); Cassiobury course page (200). WebFetch got 403 at first but curl with a browser agent worked."
+  },
+  {
+   "name": "Watford Borough Council directory (walking football)",
+   "url": "https://www.watford.gov.uk/directory-record/478/walking-football",
+   "covers": "Sports and get-active listings",
+   "read_method": "page",
+   "tested": "200, full text."
+  },
+  {
+   "name": "Watford Market",
+   "url": "https://www.watfordmarket.co.uk/",
+   "covers": "Indoor and outdoor market, Market Lates",
+   "read_method": "page",
+   "tested": "200; no opening hours; Market Lates 2027 listed as TBC."
+  },
+  {
+   "name": "Hertfordshire Libraries events",
+   "url": "https://www.hertfordshire.gov.uk/services/libraries-and-archives/events-and-things-to-do/library-events.aspx",
+   "covers": "Library events for adults",
+   "read_method": "page",
+   "tested": "200; highlights shown; full list at events.hertfordshire.gov.uk/hals and herts.spydus.co.uk (not fetched)."
+  },
+  {
+   "name": "Canal & River Trust volunteering portal",
+   "url": "https://volunteer.canalrivertrust.org.uk/",
+   "covers": "Towpath volunteering",
+   "read_method": "page",
+   "tested": "One opportunity page 200; portal search not tried."
+  },
+  {
+   "name": "Friends of Cassiobury Park events",
+   "url": "https://friendsofcassioburypark.org.uk/the-park/events/",
+   "covers": "Volunteering work parties",
+   "read_method": "page",
+   "tested": "Three event pages 200 with dated recurrence lists."
+  },
+  {
+   "name": "Three Rivers Christmas events",
+   "url": "https://www.threerivers.gov.uk/services/community-and-living/christmas-events-2025",
+   "covers": "Christmas markets in Rickmansworth, Croxley, Moor Park, South Oxhey",
+   "read_method": "page",
+   "tested": "200, dated 2026 listings."
+  },
+  {
+   "name": "d20 Board Game Cafe",
+   "url": "https://www.d20cafe.co.uk/watford",
+   "covers": "Board game cafe",
+   "read_method": "page",
+   "tested": "200; events page 404."
+  },
+  {
+   "name": "Croxley Green Parish Council events",
+   "url": "https://croxleygreen-pc.gov.uk/events",
+   "covers": "Parish events",
+   "read_method": "blocked",
+   "tested": "403."
+  },
+  {
+   "name": "Krafty Koala pottery cafe",
+   "url": "https://www.kraftykoala.co.uk/",
+   "covers": "Pottery painting",
+   "read_method": "blocked",
+   "tested": "403."
+  }
+ ],
+ "skipped": [
+  {
+   "title": "Watford Museum",
+   "reason": "Official page says the current building is closed until its 2027 move to Watford Town Hall",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Hollywood Bowl Watford",
+   "reason": "Centre hours and address load by script; no official fact could be extracted",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Watford Leisure Centre Central and Woodside (swimming)",
+   "reason": "Operator site blocked (403); council page has no hours or prices",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Grand Union Canal towpath",
+   "reason": "No official page found that I could open",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Cassiobury Park paddling pools",
+   "reason": "Seasonal, reopen 1 May 2026, so not available now",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Ninja Warrior UK Adventure Park Watford and mini golf venues",
+   "reason": "No official site found in the pass",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Anton/Colosseum Shared Christmas Party 11 Dec",
+   "reason": "Corporate-style shared party, mostly pre-booked tables for groups; not a general public outing",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Watford lights switch-on and Winterfest",
+   "reason": "Council page found is the 2025 edition (15 November), no 2026 dates",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Cassiobury Fireworks 7 Nov",
+   "reason": "Before the six-week window",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "10cc, Jimmy Carr, Ed Gamble and other Colosseum 2027 shows",
+   "reason": "After mid January 2027",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Bingo Lingo Watford 12 Dec",
+   "reason": "Left out for variety, Colosseum already has five records; Skiddle shows 18:00-23:00",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Simon & Garfunkel: Through the Years, Watersmeet 22 Jan 2027",
+   "reason": "After the six-week window",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "JUVY Under 18s XMAS Tour, Watford 20 Dec",
+   "reason": "Under-18s only",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Watford Winter Wonderland Christmas Market 28/29 Nov",
+   "reason": "Already passed, and the listing seen was a third-party site",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Watford Market Lates 2026",
+   "reason": "All 2026 dates are past; 2027 dates TBC.",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Watford Market (standing)",
+   "reason": "No opening hours on the official pages I read.",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Krafty Koala pottery painting",
+   "reason": "Official site returned 403; only third-party facts.",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Classbento pottery and gonk workshops",
+   "reason": "Booking aggregator only; venues unclear and some not in Watford.",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Kate Atkinson watch party at Hitchin / Children's Winter Reads events",
+   "reason": "Out of area or children-only.",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Everyone Active leisure centres, Yoganastics yoga",
+   "reason": "No official drop-in price or timetable found.",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Moor Park and South Oxhey Christmas events",
+   "reason": "Santa and reindeer family events.",
+   "step": "6. Keep or skip, by the collecting agent"
+  },
+  {
+   "title": "Cedar Cafe at Cassiobury Park Hub",
+   "reason": "A park cafe with no menu or prices on its page. Left out for variety.",
+   "step": "Final selection"
+  },
+  {
+   "title": "Oxhey Park",
+   "reason": "The council page gives facilities only: no hours, price or access.",
+   "step": "Final selection"
+  },
+  {
+   "title": "Leavesden Country parkrun",
+   "reason": "A third parkrun. Left out for variety.",
+   "step": "Final selection"
+  },
+  {
+   "title": "Walking football, Wednesday evenings",
+   "reason": "No venue address and no dated sessions, and the booking rule is unclear.",
+   "step": "Final selection"
+  },
+  {
+   "title": "Canal towpath volunteering",
+   "reason": "The listing is dated 2024 and may be stale.",
+   "step": "Final selection"
+  },
+  {
+   "title": "Rock Up Watford indoor climbing",
+   "reason": "Duplicate of the same venue found by a second run. Merged into one record.",
+   "step": "Final selection"
+  }
+ ]
+}

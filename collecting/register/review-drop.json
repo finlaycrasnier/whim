@@ -1,0 +1,7 @@
+[
+ {"venue": "Ocean Beach", "fact": "step_free", "why": "the quote covers the route to the promenade, and events take place on the sand"},
+ {"venue": "The Walt Disney Family Museum", "fact": "step_free", "why": "the quote states an aim and no fact about the entrance"},
+ {"venue": "Sharon Art Studio", "fact": "step_free", "why": "one studio in the building has stairs only"},
+ {"venue": "Harry's Bar", "fact": "age_rule", "why": "the quote is about serving alcohol, and says nothing on entry"},
+ {"venue": "Lost Church", "fact": "age_rule", "why": "the same page also calls it a mostly 21 and over venue"}
+]

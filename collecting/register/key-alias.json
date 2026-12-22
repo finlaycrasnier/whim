@@ -1,0 +1,12 @@
+{
+ "sport": {
+  "sport:usf-mbb-2026-12-29-yale": "sport:usf-mbb-2026-12-21-yale",
+  "sport:usf-mbb-2027-01-02-denver": "sport:usf-mbb-2026-12-29-denver",
+  "sport:usf-mbb-2027-01-27-saint-mary-s": "sport:usf-mbb-2027-01-23-saint-marys",
+  "sport:usf-mbb-2027-02-06-pacific": "sport:usf-mbb-2027-02-03-pacific",
+  "sport:usf-mbb-2027-02-24-santa-clara": "sport:usf-mbb-2027-02-21-santa-clara",
+  "sport:usf-wbb-2027-01-07-lmu": "sport:usf-wbb-2027-01-02-lmu",
+  "sport:usf-wbb-2027-01-14-saint-mary-s": "sport:usf-wbb-2027-01-09-saint-marys",
+  "sport:usf-wbb-2027-02-18-pepperdine": "sport:usf-wbb-2027-02-13-pepperdine"
+ }
+}
