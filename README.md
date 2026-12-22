@@ -57,7 +57,12 @@ The hardest problems:
 
 ## What's next
 
-- **Public profiles.** Read the ones a person chooses to share, to learn their taste sooner.
+I've moved on to other projects. These are ideas for anyone who wants to take Whim further.
+
+- **Collect more data.** A reply says little about how much someone enjoyed an evening. With permission, Whim could read heart rate and sleep from a wearable to estimate enjoyment and energy. It could also read public social media profiles to learn someone's taste before the first pick.
+- **Bring people together.** Find friends who are free on the same evening and like the same things, then suggest one plan to all of them.
+- **Learn the right moment.** Work out which days and times lead to a yes, and send the pick then.
+- **Cover any city.** Have an agent find a new city's event sites, write the code that reads them and repair it when a site changes.
 
 ## For developers
 
