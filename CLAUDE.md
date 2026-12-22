@@ -53,8 +53,8 @@ If the skill is not installed, follow its main rules: use active voice and plain
 
 ## The architecture map
 
-`architecture/index.html` is built from ARCHITECTURE.md. Do not edit it by hand.
+`architecture/index.html` is the page "How I designed Whim". Do not edit it by hand. Its main part comes from `architecture/story.mjs` (words) and `architecture/figures.mjs` (drawings), and the full list of decisions comes from ARCHITECTURE.md. The build stops when a number in the story is no longer in ARCHITECTURE.md.
 
-1. After a change to ARCHITECTURE.md, run `node architecture/build.mjs`.
+1. After a change to any of these files, run `node architecture/build.mjs`.
 2. Commit the result with the change.
 3. Copy it to `whim-architecture.html` in the `personal-website` repo and push. That is the page the README links to: https://finlaycrasnier.com/whim-architecture
