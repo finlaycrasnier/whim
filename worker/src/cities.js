@@ -72,9 +72,8 @@ export const CITIES = Object.freeze({
     }),
     currency: 'GBP',
     minorPerUnit: 100,
-    // PROVISIONAL first guess (£15). The 10 paid Watford records in planning/data on 14 December 2026 have a median of
-    // £13.50, too few to set it. Measure it on the loaded catalogue, as for San Francisco, and set it again.
-    usualSpend: 1500,
+    // The median paid price in the live catalogue, measured on 22 December 2026 (£18.00, 225 paid activities).
+    usualSpend: 1800,
     locale: 'en-GB',
     dayFirst: true,
     placeNames: Object.freeze([
@@ -102,9 +101,8 @@ export const CITIES = Object.freeze({
     }),
     currency: 'GBP',
     minorPerUnit: 100,
-    // PROVISIONAL first guess (£20), before any London record is loaded. Measure it on the loaded catalogue, as for
-    // San Francisco, and set it again.
-    usualSpend: 2000,
+    // The median paid price in the live catalogue, measured on 22 December 2026 (£17.00, 1,102 paid activities).
+    usualSpend: 1700,
     locale: 'en-GB',
     dayFirst: true,
     placeNames: Object.freeze([

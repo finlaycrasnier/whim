@@ -159,7 +159,7 @@ describe('get_activity_recommendation picks from the database and records the re
         filter_counts: JSON.stringify({ considered: 3, ...filters, passed: 3 }),
         // A new person has a go-big chance of 0, so the draw is chill.
         draw: 'chill',
-        score_values_version: 'p5',
+        score_values_version: 'p7',
         result: 'pick',
         result_reason: null,
         // The test signs in with no agent name (oauth.js agentForCall).
@@ -476,7 +476,7 @@ describe('the draw and the score are stored with each request and pick', { skip 
       [parts.draw, parts.go_big_chance, parts.factor_applied, Math.round(parts.price_factor * 100) / 100, parts.price_cents, parts.budget_stated],
       ['go_big', 1, 1, 0.4, 6500, false],
     );
-    assert.deepEqual([requests(env)[0].draw, requests(env)[0].score_values_version], ['go_big', 'p5']);
+    assert.deepEqual([requests(env)[0].draw, requests(env)[0].score_values_version], ['go_big', 'p7']);
     assert.deepEqual([views(env)[0].draw, views(env)[0].goBigChance, views(env)[0].score], ['go_big', 1, 5]);
 
     // Later the same day the chance is 0, so the draw is chill and a cheap activity goes out.
@@ -519,7 +519,7 @@ describe('the draw and the score are stored with each request and pick', { skip 
     assert.equal(idOf(await recommend(env, 'daily')), daily);
     // A request the person makes while the daily pick waits, for the same activity: it is served, and nothing else moves.
     assert.equal(idOf(await recommend(env, 'ask')), daily);
-    assert.deepEqual(requests(env).map((r) => [r.result, r.draw, r.score_values_version]), [['pick', 'go_big', 'p5'], ['repeat', null, null], ['repeat', null, null]]);
+    assert.deepEqual(requests(env).map((r) => [r.result, r.draw, r.score_values_version]), [['pick', 'go_big', 'p7'], ['repeat', null, null], ['repeat', null, null]]);
     const after = rec(env, daily);
     assert.deepEqual([after.score, after.bar, after.is_big, after.score_parts], [stored.score, stored.bar, stored.is_big, stored.score_parts]);
     assert.equal(after.state, 'served');
@@ -537,7 +537,7 @@ describe('the draw and the score are stored with each request and pick', { skip 
     assert.deepEqual(daily.structuredContent, { result: 'nothing' });
     assert.deepEqual(
       [requests(env)[0].result_reason, requests(env)[0].draw, requests(env)[0].score_values_version],
-      ['the best activity is below the daily bar', 'chill', 'p5'],
+      ['the best activity is below the daily bar', 'chill', 'p7'],
     );
     assert.deepEqual([views(env)[0].draw, views(env)[0].goBigChance], ['chill', 0]);
     // Asked, it goes out with its low score.

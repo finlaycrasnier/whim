@@ -638,7 +638,7 @@ chance of go big = days since the last big pick ÷ 14               and never ab
 
 With a usual spend of $28, a $28 ticket keeps its full score, $40 keeps 74%, $56 keeps half and $100 keeps 17%. A pick counts as big above twice the usual spend. A person who states a budget gets a price factor of 1 for everything inside it.
 
-- **Where the numbers come from:** San Francisco's $28 is the middle paid price in the catalogue, measured on 11 December 2026 ($28.52) and again on 22 December ($28.45). London's £20 and Watford's £15 are first guesses, and the live catalogue now gives £17 and £18. The halving and the 14 days are first guesses. With one draw a day, the 14 gives a go-big day 4.4 days after the last big pick on average. A go-big day can still end in a cheap pick, because it only removes the price penalty.
+- **Where the numbers come from:** the usual spend starts at the middle paid price in each city's catalogue: $28 in San Francisco (measured on 11 December 2026), £17 in London and £18 in Watford (both on 22 December). The halving and the 14 days are first guesses. With one draw a day, the 14 gives a go-big day 4.4 days after the last big pick on average. A go-big day can still end in a cheap pick, because it only removes the price penalty.
 - **Cost:** everyone starts from the city's typical spend, and the person's own takes several yeses to show (10.5).
 
 ### 7.7 An unasked pick must clear a fixed bar
