@@ -8,6 +8,7 @@
 //   MODEL_QUEUE_SQL  the records a model slice may pick
 import { SOURCES, rankOf } from './sources.js';
 import { AREA_LIST, areaOf } from './areas.js';
+import { SHOWN, clearChanged, dropCleared } from './redraw.js';
 import { localDate, utcText } from './util.js';
 
 // The reason of a record that waited with no session left to attend. A changed record comes back (pages.js).
@@ -147,8 +148,8 @@ export const statusFromSessions = (ids, now) => `UPDATE activities SET status = 
     AND CASE WHEN activities.status IS NULL OR activities.status = 'rescheduled' THEN 'live' ELSE activities.status END <> n.status
     AND activities.hours_kind IS NOT 'always_open' AND NOT EXISTS (SELECT 1 FROM opening_hours h WHERE h.activity_id = activities.id)`;
 
-// The queries of mergeRepeats: the read of the pairs, then one batch of six statements.
-export const MERGE_QUERIES = 7;
+// The queries of mergeRepeats: the read of the pairs, then one batch of seven statements.
+export const MERGE_QUERIES = 8;
 
 // Merges the copies of one recurring event that are already live: activities that items of one recurring source own,
 // with the same title, place name and city. The kept one is a hand-made activity with that title, place and city when
@@ -157,8 +158,9 @@ export const MERGE_QUERIES = 7;
 // the kept one as non-owners, so the one-owner index holds. A kept activity is never itself merged, and activities
 // merged into a copy before now point at the kept one, so one step always leads to it. The search starts from the
 // card rows, which are the collected activities with a coming session. A copy's card row goes here when no card was
-// drawn, else with the next clean-up, which also deletes the drawn card (cleanup.js dropOldCards). rows: the budget of
-// rows written, at 7 a copy and 4 a session. A second run finds nothing to do. Returns the number of copies merged.
+// drawn, else with the next clean-up, which also deletes the drawn card (cleanup.js dropOldCards). The kept one's card is
+// drawn again when the added dates change what it shows (redraw.js). rows: the budget of rows written, at 7 a copy and
+// 4 a session. A second run finds nothing to do. Returns the number of copies merged.
 export async function mergeRepeats(deps, rows) {
   const { db, nowMs } = deps;
   const pairs = await db.all(
@@ -176,16 +178,19 @@ export async function mergeRepeats(deps, rows) {
      costs AS (
        SELECT id, kept, sum(7 + 4 * (SELECT count(*) FROM sessions x WHERE x.activity_id = same.id)) OVER (ORDER BY kept, id) AS cost
        FROM same WHERE id <> kept AND owner IS NOT NULL)
-     SELECT id, kept FROM costs WHERE cost <= ?2`,
+     SELECT costs.id, costs.kept, c.kv_key, ${SHOWN('c.activity_id', 'c.updated_at')} || '' AS shown, c.activity_id IS NOT NULL AS carded
+     FROM costs LEFT JOIN collector_cards c ON c.activity_id = costs.kept WHERE costs.cost <= ?2`,
     sourceFacts(nowMs), rows,
   );
   if (pairs.length === 0) return 0;
-  const list = JSON.stringify(pairs);
+  const list = JSON.stringify(pairs.map(({ id, kept }) => ({ id, kept })));
+  // The cards of the kept activities as they read before the merge (redraw.js readShown).
+  const shown = JSON.stringify(Object.fromEntries(pairs.filter((r) => r.carded).map((r) => [r.kept, { k: r.kv_key, s: r.shown }])));
   // The kept activity of each copy, as one JSON value read by path: a json_each here would count rows for each record.
   const kept = JSON.stringify(Object.fromEntries(pairs.map((r) => [r.id, r.kept])));
   const copies = `(SELECT json_extract(value, '$.id') FROM json_each(?1))`;
   const keptOf = (id) => `json_extract(?2, '$."' || ${id} || '"')`;
-  await db.batch([
+  const results = await db.batch([
     [
       `INSERT INTO sessions (activity_id, starts_at, start_on, ends_at, for_group, status, is_past)
        SELECT json_extract(j.value, '$.kept'), s.starts_at, s.start_on, s.ends_at, s.for_group, s.status, s.is_past
@@ -201,6 +206,8 @@ export async function mergeRepeats(deps, rows) {
       WHERE id IN ${copies} OR merged_into_id IN ${copies}`, list, kept],
     [`DELETE FROM collector_cards WHERE kv_key IS NULL AND activity_id IN ${copies}`, list],
     [statusFromSessions(`SELECT json_extract(value, '$.kept') FROM json_each(?1)`, '?2'), list, utcText(nowMs)],
+    clearChanged(shown, nowMs),
   ]);
+  await dropCleared(deps, shown, results.at(-1));
   return pairs.length;
 }

@@ -2,18 +2,24 @@
 //
 // At once: a record goes live with the scene card its kind and title select (sceneOf, the same rules as the static
 // cards), served by the connector from /cards/s/<scene>.jpg.
-// Then: a screenshot job reads a photo through the fetch routine, puts it in a card page beside its credit, the title,
-// one line and the place, and has Browser Rendering draw a 1080 by 1080 JPEG. The photo is the event's own, else one of
-// the venue, else a stock photo (place-photos.js). With none that can be read, the scene card stays. The JPEG goes to
-// the CARDS key-value store, and the card row points at it. A card shows no date or price, so it never goes stale; the
-// message carries those. Jobs stop at the day's browser cap (keeping the reserve for site reads) and the KV write cap.
+// Then: a screenshot job reads a photo through the fetch routine, puts it in a card page (card-page.js) with its credit,
+// the title, one line, the place, when, cost, time and age limit, and has Browser Rendering draw a 1080 by 1080 JPEG.
+// The photo is the event's own, else one of the venue, else a stock photo (place-photos.js). With none that can be
+// read, the scene card stays. The JPEG goes to the CARDS key-value store, and the card row points at it.
+// An activity has one card, so one with several dates says so and the message carries the date of the pick. A card whose
+// facts change is cleared and drawn again (redraw.js).
+// Jobs stop at the day's browser cap (keeping the reserve for site reads) and the KV write cap.
 import { ruleScene } from '../../worker/scripts/cards/event-scene.mjs';
+import { collectedFacts } from '../../worker/scripts/cards/card-facts.mjs';
+import { tidyTitle } from '../../worker/scripts/cards/title.mjs';
+import { SIZE, cardHtml } from './card-page.js';
 import { readPage, WAIT_MAX_MS } from './fetch-routine.js';
 import { siteOf } from './fetch-rules.js';
 import { inBrowser } from './browser.js';
 import { siteStore } from './site-store.js';
 import { finishJob, failTry, sendLater } from './jobs.js';
 import { PHOTOS } from './place-photos.js';
+import { COMING, PLACE_SHOWN, dropCards } from './redraw.js';
 import { utcText } from './util.js';
 
 async function bytesHash(bytes) {
@@ -21,9 +27,7 @@ async function bytesHash(bytes) {
   return [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export const SIZE = 1080;
-export const TOP = 470;
-export const LABEL = "whim · today's pick";
+export { cardHtml };
 // A card over this is not stored (KV takes 25 MiB a value; a pick sends the bytes, so small is better).
 export const CARD_MAX_BYTES = 300 * 1024;
 // A photo over this is not used: the card page carries it inline.
@@ -47,8 +51,6 @@ export function photoType(bytes) {
 // The scene key for a record (kind in words, as the static cards take it).
 export const sceneOf = (r) => ruleScene(r);
 
-const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
 export function base64(bytes) {
   let out = '';
   for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -61,30 +63,6 @@ export function oneLine(description) {
   const first = (/^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text).trim();
   if (first.length <= 110) return first;
   return `${first.slice(0, 107).replace(/\s+\S*$/, '')}...`;
-}
-
-// The card page: the layout of worker/scripts/cards/render.mjs (picture on top, label pill, title, line, place),
-// with the photo and the two font weights inline, so the browser fetches nothing.
-// facts: { title, line, place }. photo: { type, base64, credit }. fonts: { w500, w800 } as base64.
-export function cardHtml(facts, photo, fonts) {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:R;font-weight:500;src:url(data:font/woff2;base64,${fonts.w500}) format('woff2')}
-@font-face{font-family:R;font-weight:800;src:url(data:font/woff2;base64,${fonts.w800}) format('woff2')}
-*{margin:0;box-sizing:border-box}
-body{width:${SIZE}px;height:${SIZE}px;font-family:R,sans-serif;color:#16304d;background:#fff;overflow:hidden}
-.top{position:relative;height:${TOP}px;background:#3b6e8f url(data:${photo.type};base64,${photo.base64}) center 22%/cover no-repeat}
-.top:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 45%)}
-.pill{position:absolute;z-index:1;left:48px;top:48px;display:flex;align-items:center;background:#fff;color:#1479e6;font-weight:800;font-size:42px;line-height:1;border-radius:99px;padding:12px 34px 12px 14px}
-.credit{position:absolute;z-index:1;right:16px;bottom:10px;max-width:${SIZE - 32}px;padding:2px 4px;font-weight:500;font-size:20px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kite{width:58px;height:58px;margin-right:16px;border-radius:12px;background:#2A8CFF}
-.body{padding:44px 60px 0}
-h1{font-weight:800;font-size:76px;line-height:1.05;max-height:160px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.line{margin-top:18px;font-weight:500;font-size:44px;line-height:1.3;color:#4a6178;max-height:115px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.where{margin-top:34px;font-weight:500;font-size:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.where b{display:block;font-weight:800;font-size:32px;letter-spacing:2px;color:#4a6178;margin-bottom:4px}
-</style></head><body><div class="top"><div class="pill"><div class="kite"></div>${escapeHtml(LABEL)}</div>${photo.credit ? `<div class="credit">${escapeHtml(photo.credit)}</div>` : ''}</div>
-<div class="body"><h1>${escapeHtml(facts.title)}</h1>${facts.line ? `<div class="line">${escapeHtml(facts.line)}</div>` : ''}
-${facts.place ? `<div class="where"><b>WHERE</b>${escapeHtml(facts.place)}</div>` : ''}</div></body></html>`;
 }
 
 // The photo a card job reads: the event's own (activities.photo), else the venue's or a stock one. The card row's photo
@@ -108,10 +86,14 @@ export async function screenshotJob(deps, job) {
   const { db, nowMs, usage, photos = PHOTOS } = deps;
   const activityId = Number(job.target);
   const row = await db.first(
-    `SELECT a.public_id, a.city, a.title, a.description, a.place_name, a.photo AS own, c.scene, c.photo, c.kv_key
+    `SELECT a.public_id, a.city, a.link, a.title, a.description, a.place_name, ${PLACE_SHOWN} AS place, a.fixed_start,
+       a.duration_min_minutes, a.duration_max_minutes, a.currency, a.price_amount, a.price_text, a.min_age, a.id_required,
+       a.photo AS own, c.scene, c.photo, c.kv_key, c.updated_at,
+       (SELECT json_group_array(json_object('starts_at', s.starts_at, 'start_on', s.start_on, 'ends_at', s.ends_at))
+        FROM sessions s WHERE s.activity_id = a.id AND ${COMING('s', '?2')}) AS sessions
      FROM collector_cards c JOIN activities a ON a.id = c.activity_id
      WHERE c.activity_id = ?1`,
-    activityId,
+    activityId, utcText(nowMs),
   );
   const { photo, spare } = row ? photoFor(row, photos) : {};
   if (!photo || row.kv_key) {
@@ -148,13 +130,15 @@ export async function screenshotJob(deps, job) {
   if (!type) return unusable('photo is not an image the card can show');
   if (got.body.length > PHOTO_MAX_BYTES) return unusable('photo too large');
   const html = cardHtml(
-    { title: row.title, line: oneLine(row.description), place: row.place_name },
-    { type, base64: base64(got.body), credit: photos.creditOf(photo) },
+    { title: tidyTitle(row.title), line: oneLine(row.description), place: row.place, ...collectedFacts(row, JSON.parse(row.sessions)) },
+    { type, base64: base64(got.body), credit: photos.creditOf(photo, row.link) },
     deps.fonts(),
   );
   const shot = await inBrowser(deps, 'card', async (page) => {
     await page.setViewport({ width: SIZE, height: SIZE, deviceScaleFactor: 1 });
     await page.setContent(html, { waitUntil: 'load' });
+    // The page sets its fonts and fits its words, then this resolves.
+    await page.evaluate('window.fitted');
     return page.screenshot({ type: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: SIZE, height: SIZE } });
   });
   if (shot.kind === 'cap') {
@@ -170,7 +154,17 @@ export async function screenshotJob(deps, job) {
   const key = `card/${row.public_id}-${(await bytesHash(jpeg)).slice(0, 8)}`;
   await deps.cards.put(key, jpeg);
   usage.add('kv_writes', 1);
-  await db.run(`UPDATE collector_cards SET kv_key = ?2, bytes = ?3, updated_at = ?4 WHERE activity_id = ?1`, activityId, key, jpeg.length, utcText(nowMs));
+  // updated_at is the moment whose facts the card shows. A row that changed since the job read it keeps no card of the
+  // old facts: the job waits, and the next night draws the new ones.
+  const [stored] = await db.batchCount([[
+    `UPDATE collector_cards SET kv_key = ?2, bytes = ?3, updated_at = ?4 WHERE activity_id = ?1 AND kv_key IS NULL AND updated_at = ?5`,
+    activityId, key, jpeg.length, utcText(nowMs), row.updated_at,
+  ]]);
+  if (stored === 0 && (await db.first(`SELECT kv_key FROM collector_cards WHERE activity_id = ?1`, activityId))?.kv_key !== key) {
+    await dropCards(deps, [{ kv_key: key }]);
+    await db.run(`UPDATE collector_jobs SET state = 'waiting' WHERE id = ?1`, job.id);
+    return { outcome: 'waiting', why: 'the card row changed while the card was drawn' };
+  }
   await finishJob(db, job, 'done', `card ${key}, ${jpeg.length} bytes`, nowMs);
   return { outcome: 'done', key, bytes: jpeg.length };
 }

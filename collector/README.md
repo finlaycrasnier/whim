@@ -12,7 +12,7 @@ It runs on Cloudflare's free Workers plan only. Nothing in it can bill: the code
 2. **The queue consumer** runs one job per message, so each run stays inside the free plan's 10 ms of CPU. A page job reads one page under the fetch rules, parses it with plain code, checks each fact's quote against the page, and stages new or changed items. A big page is read in parts of 25 items, with the page kept in `collector_pages` for the later parts. When a run's last job ends, the run check compares the run with the source's last good one. A run that passes makes its staged records ready. A run that fails holds the source. A run whose last jobs cannot finish closes when it is a day old (see Runs).
 3. **The 00:30 UTC timer**, just after the free allowances reset, closes every run that is a day old, sends again the page jobs left waiting, merges copies of repeating events, prepares the queue and applies changes to records already live, then sends model jobs for ready records within the neuron and queue caps, shared fairly between the cities (see The queue of ready records), and card jobs within the browser and KV write caps. It writes the status line about the day that ended, and sends the alert email when the day held a fault (see Alerts).
 4. **A model job** takes one ready record: future sessions and a place, the keep-or-skip rules, the merge check against stored activities, the map location and the area it falls in, then the texts (written by GLM-4.7-Flash and checked by Gemma 4, or the source's own sentence when the record has only a title), the vector (Qwen3-Embedding 0.6B, the active version), the sentiment mark, and one batch that makes the record live with its sessions, vector and scene card.
-5. **A card job** reads one photo under the fetch rules, lays out its credit, the title, one line and the place with it, and has Browser Rendering take a 1080 by 1080 JPEG. The card goes to the `CARDS` key-value store and the connector shows it (see Card photos).
+5. **A card job** reads one photo under the fetch rules, lays out its credit, the title, one line, the place, when, cost, time and age limit with it, and has Browser Rendering take a 1080 by 1080 JPEG. The card goes to the `CARDS` key-value store and the connector shows it (see Card photos).
 
 Every write is keyed, so a message that arrives twice changes nothing. Each job costs one queue message, and a job that has to wait costs at most one more (see Sending). A job that fails three times is listed in `collector_failed_jobs`. A job that starts 12 times without finishing (for example, stopped by the platform for its CPU time) also ends as failed.
 
@@ -162,7 +162,7 @@ A hand-made record has no owning item, so there the rule is wider: an item from 
 
 The activity's status follows all its coming sessions: live while any date can be attended, else sold out, else postponed, else cancelled. A record with opening hours keeps its status.
 
-When an owning item is the only item linked to its activity, its record is the whole programme. A coming session the record no longer lists is then cancelled (the event moved), and the link, place and address follow the record. The title follows too, except from an Eventbrite item or when it holds a web address, an email address or a phone number. A changed title or place clears the drawn card, so it is drawn again. A new place with no map point of its own takes the point of a stored venue with that name, else none, and matching leaves the activity out until it has one. Items that join the activity in the same night are linked first, so their dates are never cancelled. A record with 60 sessions, the most a record holds, cancels nothing, because its list may be cut.
+When an owning item is the only item linked to its activity, its record is the whole programme. A coming session the record no longer lists is then cancelled (the event moved), and the link, place and address follow the record. The title follows too, except from an Eventbrite item or when it holds a web address, an email address or a phone number. A drawn card whose facts change is drawn again (see Drawing a card again). A new place with no map point of its own takes the point of a stored venue with that name, else none, and matching leaves the activity out until it has one. Items that join the activity in the same night are linked first, so their dates are never cancelled. A record with 60 sessions, the most a record holds, cancels nothing, because its list may be cut.
 
 An item that does not own an activity adds new sessions only when it is not from Eventbrite. When it may not set statuses either, it adds no start within 15 minutes of a stored one: another site's 19:45 for the venue's 20:00 would keep the activity live after the venue cancels.
 
@@ -181,7 +181,25 @@ A card shows the first of these that the collector can read:
 
 `collector_cards.photo` names the photo the card uses, and `activities.photo` holds only the event's own. When a job cannot use the event's own photo (refused, missing, over 1.5 MB or not an image), it writes the fallback to the card row and goes back to the queue, so one run reads one photo. A host that gives no answer gets four runs before the fallback takes over. When the fallback fails too, the job ends and the scene stays. An own photo that a merged record brings later replaces a fallback.
 
-A changed title, place or owner clears the drawn card. The 00:30 timer then sends a new card job, because it ignores jobs that ended before the row last changed. Rows with no photo get a job too, so older events also receive a venue or stock photo.
+## The facts on a card
+
+A collected card looks like the cards the Mac draws (`worker/scripts/cards/render.mjs`). `src/card-page.js` holds the page and `worker/scripts/cards/card-facts.mjs` the words, which both kinds of card share. A fact the record does not hold is left out.
+
+- **Where:** the place name, or the first part of the address.
+- **When:** the date and start in the city's time. An activity has one card, so one with more than one coming date shows "Several dates", and the message gives the date of the pick. Dates that are past, cancelled, sold out or postponed do not count.
+- **Cost:** the price, with "From" for a range, or "Free".
+- **Time:** the stored duration, or the length from start to end when every coming date has an end and lasts as long. A length over 12 hours is left out. An event with no fixed start shows its opening window in the When and takes no time from its dates.
+- **Age limit:** a badge at the top right.
+
+## Drawing a card again
+
+A card is cleared when what it shows changes: the title, place, when, cost, time or age limit. `src/redraw.js` holds these facts as one SQL text and compares it before and after each change. A price that reads the same, or a third date on a card that says "Several dates", clears nothing. Three things clear a card:
+
+- an update, a merge or a takeover that changes a stored activity, in the same batch;
+- a shown date that has passed, checked by both timers;
+- a first photo of its own, or a new owner.
+
+The 00:30 timer then sends a new card job, because it ignores jobs that ended before the row last changed. The scene card shows until the new card is drawn. When a fact changes while a job draws the card, the job stores nothing and waits for the next night. Rows with no photo get a job too, so older events also receive a venue or stock photo.
 
 ## Fetch rules
 

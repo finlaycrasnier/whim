@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { DEFAULT_DATA_DIR, readRecordFiles, sqlString, updateWhenChanged } from './build-load-sql.mjs';
 import { activityFacts, cardSlots, fileKey } from './cards/card-text.mjs';
+import { creditName } from './cards/credit.mjs';
 import { SCENE, sceneFor } from './cards/scenes.mjs';
 import { CARD_PATH_RE } from '../src/session-card.js';
 
@@ -48,7 +49,7 @@ export const MAX_FILES = 20_000;
 // The renderer's code and font version. A change to either draws every card again.
 const RENDERER = (() => {
   const h = createHash('sha256');
-  for (const f of ['cards/render.mjs', 'cards/fonts.mjs']) h.update(readFileSync(join(HERE, f)));
+  for (const f of ['cards/render.mjs', 'cards/crop.mjs', 'cards/fonts.mjs']) h.update(readFileSync(join(HERE, f)));
   const require = createRequire(import.meta.url);
   h.update(JSON.parse(readFileSync(require.resolve('@fontsource/m-plus-rounded-1c/package.json'), 'utf8')).version);
   return h.digest('hex');
@@ -70,11 +71,18 @@ export function readPhotoManifests(dataDir) {
   return out;
 }
 
+// What scripts/photo-focus.swift found in each photo file (faces, text, the part that draws the eye), so that a crop
+// keeps clear of it. Without the file a crop keeps the middle of the photo.
+export function readPhotoFocus(dataDir) {
+  const path = join(dataDir, 'photo-focus.json');
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+}
+
 const CREDIT_MAX = 60;
 
 // The picture for one record: its photo when the manifest lists a readable file, else its scene.
 // Returns { type: 'photo', path, kind, credit, identity } or { type: 'scene', key, identity }.
-export async function pictureFor(record, manifest, photoDir, check) {
+export async function pictureFor(record, manifest, photoDir, check, focusOf = {}) {
   const entry = manifest[record.id];
   const key = sceneFor(record);
   const scene = { type: 'scene', key, identity: `scene:${sha(SCENE[key])}` };
@@ -84,8 +92,9 @@ export async function pictureFor(record, manifest, photoDir, check) {
   const bytes = readFileSync(path);
   if (!(await check(bytes))) return { ...scene, unreadable: true };
   const kind = entry.kind === 'flyer' ? 'flyer' : 'photo';
-  const source = typeof entry.source === 'string' ? entry.source.trim().slice(0, CREDIT_MAX) : '';
-  return { type: 'photo', path, kind, scene: key, credit: source ? `Photo: ${source}` : '', identity: `photo:${kind}:${sha(bytes)}` };
+  const source = creditName(entry.source, record.link).slice(0, CREDIT_MAX);
+  const focus = focusOf[entry.file] ?? null;
+  return { type: 'photo', path, kind, focus, scene: key, credit: source ? `Photo: ${source}` : '', identity: `photo:${kind}:${sha(bytes)}:${sha(JSON.stringify(focus))}` };
 }
 
 // True when sharp can read the image's size.
@@ -103,14 +112,14 @@ async function sharpCanRead(bytes) {
 
 // Every card the records need. Returns a list of activities, each
 // { publicId, picture, cards: [{ sessionKey, fileName, hash, facts }] }. facts holds the full words, before fitting.
-export async function planCards({ converted, manifest = {}, photoDir = DEFAULT_PHOTO_DIR, only = null, check = sharpCanRead }) {
+export async function planCards({ converted, manifest = {}, focus = {}, photoDir = DEFAULT_PHOTO_DIR, only = null, check = sharpCanRead }) {
   const plan = [];
   for (const { activity, sessions, hours, record } of converted) {
     if (only && !only.has(activity.public_id)) continue;
     const slots = cardSlots({ activity, sessions, hours });
     if (slots.length === 0) continue;
     if (!/^[a-z0-9_-]+$/.test(activity.public_id)) throw new Error(`${activity.public_id}: the id cannot go in a file name`);
-    const picture = await pictureFor(record, manifest, photoDir, check);
+    const picture = await pictureFor(record, manifest, photoDir, check, focus);
     const shared = activityFacts(activity);
     const cards = slots.map(({ key, when }) => {
       const facts = { title: shared.title, hook: shared.hook, where: shared.where, when, cost: shared.cost, time: shared.time, age: shared.age };
@@ -252,7 +261,7 @@ export async function buildCards({
   if (!Number.isFinite(nowMs)) throw new Error(`--now is not a moment: ${now}`);
   const { converted } = readRecordFiles({ dataDir, nowMs });
   const manifest = readPhotoManifests(dataDir);
-  const plan = await planCards({ converted, manifest, photoDir, only });
+  const plan = await planCards({ converted, manifest, focus: readPhotoFocus(dataDir), photoDir, only });
   const count = plan.reduce((n, a) => n + a.cards.length, 0);
   if (count > MAX_FILES) throw new Error(`${count} cards is over the ${MAX_FILES} files a Worker version can hold`);
 

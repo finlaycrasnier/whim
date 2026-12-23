@@ -10,6 +10,7 @@ import { ServiceFault, failTry, finishJob, sendLater } from './jobs.js';
 import { sceneOf } from './cards.js';
 import { PHOTOS } from './place-photos.js';
 import { lineTexts, onlyTitle, withSourcePrice } from './source-line.js';
+import { clearChanged, dropCards, dropCleared, readShown } from './redraw.js';
 import { sourceFact, sourceFacts, statusFromSessions } from './repeats.js';
 import { localDate, publicIdFor, sha256Hex, utcText } from './util.js';
 
@@ -307,7 +308,7 @@ const SESSION_STATUS_SQL = `UPDATE sessions SET status = json_extract(j.value, '
 // later reads can never change the activity's price, or hold it back. owner: the activity's owning item, or null for
 // a hand-made one. The record sets the status of the sessions it lists only when mayState says so.
 // When the record brings the activity's first photo of its own, the card takes it in place of a venue or stock photo and
-// is drawn again.
+// is drawn again. A drawn card is also drawn again when a filled fact or an added session changes what it shows.
 async function mergeInto(deps, row, record, activityId, owner) {
   const { db, nowMs, cards, usage } = deps;
   const now = utcText(nowMs);
@@ -321,6 +322,7 @@ async function mergeInto(deps, row, record, activityId, owner) {
     [`SELECT kv_key FROM collector_cards WHERE ${noPhoto} AND kv_key IS NOT NULL`, activityId],
     [`UPDATE collector_cards SET photo = ?2, kv_key = NULL, bytes = NULL, updated_at = ?3 WHERE ${noPhoto}`, activityId, record.photo, now],
   ] : [];
+  const shown = await readShown(db, '?1', activityId);
   const results = await db.batch([
     ...firstPhoto,
     [
@@ -339,15 +341,10 @@ async function mergeInto(deps, row, record, activityId, owner) {
     ] : []),
     [`UPDATE collector_items SET activity_id = ?3, owner = 0 WHERE source_id = ?1 AND item_key = ?2`, row.source_id, row.item_key, activityId],
     [`UPDATE collector_staging SET state = 'merged', reason = ?3, updated_at = ?2, activity_id = ?4 WHERE id = ?1`, row.id, now, `same as activity ${activityId}`, activityId],
+    clearChanged(shown, nowMs),
   ]);
-  if (firstPhoto.length) await dropCard({ cards, usage }, results[0][0]?.kv_key);
-}
-
-// Deletes a drawn card that its row no longer names.
-async function dropCard({ cards, usage }, key) {
-  if (!key || !cards || !usage.has('kv_deletes', 1)) return;
-  await cards.delete(key);
-  usage.add('kv_deletes', 1);
+  if (firstPhoto.length && results[0].length) await dropCards({ cards, usage }, results[0]);
+  else await dropCleared({ cards, usage }, shown, results.at(-1));
 }
 
 // True when a merged item of a source may set the status of the sessions its own record lists:
@@ -385,7 +382,7 @@ async function takeOver(deps, row, record, activityId, owner) {
     [`UPDATE collector_staging SET state = 'merged', reason = ?3, updated_at = ?2, activity_id = ?4 WHERE id = ?1`,
       row.id, now, `took over activity ${activityId} from ${owner.source_id}`, activityId],
   ]);
-  await dropCard({ cards, usage }, card?.kv_key);
+  await dropCards({ cards, usage }, card ? [card] : []);
 }
 
 // Applies the ready records of stored activities as set updates in D1: changed records, and records that joinRepeats
@@ -396,18 +393,18 @@ async function takeOver(deps, row, record, activityId, owner) {
 // - The item that owns the activity (collector_items.owner = 1) sets its session statuses, price and checked date. When
 //   it is the only linked item, its record is the whole programme: a coming session it no longer lists is cancelled
 //   (the event moved), and the link, place name and address follow the record, and so does the title, except on an
-//   open listing site or when the title holds a web address, an email address or a phone number. A changed title or
-//   place clears the drawn card, so it is drawn again. A new place with no map point of its own takes the point of a
-//   stored venue of that name, else none, so the activity is left out of matching until it has one. A record with 60
-//   sessions may have been cut (extract.js), so it cancels nothing.
+//   open listing site or when the title holds a web address, an email address or a phone number. A new place with
+//   no map point of its own takes the point of a stored venue of that name, else none, so the activity is left out of
+//   matching until it has one. A record with 60 sessions may have been cut (extract.js), so it cancels nothing.
 // - An item merged into another record fills an empty price. It sets the status of the sessions its own record lists
 //   only when mayState (above) allows it: a source of rank 1 or more on a hand-made activity, or another date of the
 //   owner's own recurring source. So a copy of an event that someone posts on a listing site can never mark the real
 //   record sold out, cancelled or free.
-// The activity's status then follows all its coming sessions (statusFromSessions). The texts stay. OR IGNORE: a value
-// the table refuses (a session that ends before it starts) is left out, and the other records still apply. The number
-// of statements is APPLY_QUERIES whatever the number of records, so the Worker's CPU does no per-record work. Runs
-// before each model slice. Returns the number of records applied.
+// The activity's status then follows all its coming sessions (statusFromSessions). A drawn card that now reads
+// differently is cleared, so it is drawn again (redraw.js). The texts stay. OR IGNORE: a value the table
+// refuses (a session that ends before it starts) is left out, and the other records still apply. The number of
+// statements is APPLY_QUERIES whatever the number of records, so the Worker's CPU does no per-record work. Runs before
+// each model slice. Returns the number of records applied.
 export const APPLY_QUERIES = 10;
 export async function applyUpdates(deps) {
   const { db, nowMs, cards, usage } = deps;
@@ -436,16 +433,10 @@ export async function applyUpdates(deps) {
   const owned = `(SELECT st.activity_id, st.record, ${sole} AS sole, ${sourceFact('st', 'area')} AS area,
       (${sourceFact('st', 'curated')} = 1 AND json_extract(st.record, '$.titleContacts') IS NULL) AS titled
     FROM collector_staging st WHERE ${ready} AND json_array_length(st.record, '$.sessions') > 0 AND ${owns}) u`;
-  const newTitle = `(u.sole AND u.titled AND ${fact('title')} IS NOT NULL AND ${fact('title')} IS NOT activities.title)`;
-  const newPlace = `(u.sole AND ${fact('place.name')} IS NOT NULL AND ${fact('place.name')} IS NOT activities.place_name)`;
   // Each activity's checked date is its own city's date.
   const dates = JSON.stringify(Object.fromEntries(AREA_LIST.map((a) => [a.key, localDate(nowMs, a.timeZone)])));
-  const redrawn = `activities, ${owned}
-       WHERE activities.id = u.activity_id AND collector_cards.activity_id = activities.id AND activities.merged_into_id IS NULL
-         AND (${newTitle} OR ${newPlace})`;
-  // The drawn cards that a changed title or place makes old, read before they are cleared so they leave KV too.
-  const oldCards = [`SELECT collector_cards.kv_key FROM collector_cards, ${redrawn} AND collector_cards.kv_key IS NOT NULL`, facts];
-  const statements = [
+  const shown = await readShown(db, `SELECT st.activity_id FROM collector_staging st WHERE ${ready}`);
+  const results = await db.batch([
     [
       `UPDATE collector_items SET activity_id = st.activity_id, owner = 0
        FROM collector_staging st
@@ -478,8 +469,6 @@ export async function applyUpdates(deps) {
          AND NOT EXISTS (SELECT 1 FROM json_each(st.record, '$.sessions') j WHERE ${sameTime})`,
       facts, now,
     ],
-    oldCards,
-    [`UPDATE collector_cards SET kv_key = NULL, bytes = NULL, updated_at = ?2 FROM ${redrawn}`, facts, now],
     [
       `UPDATE OR IGNORE activities SET
          price_amount = coalesce(json_extract(u.record, '$.price.cents'), activities.price_amount),
@@ -505,18 +494,14 @@ export async function applyUpdates(deps) {
        WHERE ${ready} AND st.activity_id = activities.id AND activities.price_amount IS NULL
          AND json_extract(st.record, '$.price.cents') IS NOT NULL AND NOT ${owns}`,
     ],
+    clearChanged(shown, nowMs),
     [
       `UPDATE collector_staging SET state = CASE WHEN reason LIKE 'joins activity %' THEN 'merged' ELSE 'live' END,
          reason = CASE WHEN reason LIKE 'joins activity %' THEN reason ELSE 'update of a stored activity' END, updated_at = ?1
        WHERE state = 'ready' AND activity_id IS NOT NULL RETURNING id`,
       now,
     ],
-  ];
-  const results = await db.batch(statements);
-  for (const { kv_key: key } of results[statements.indexOf(oldCards)]) {
-    if (!cards || !usage.has('kv_deletes', 1)) break;
-    await cards.delete(key);
-    usage.add('kv_deletes', 1);
-  }
+  ]);
+  await dropCleared({ cards, usage }, shown, results.at(-2));
   return results.at(-1).length;
 }

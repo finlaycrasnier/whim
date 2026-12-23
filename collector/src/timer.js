@@ -10,6 +10,7 @@ import { SEND_QUERIES, addJobs, sendJobs } from './jobs.js';
 import { closeStaleRuns, discover } from './runs.js';
 import { cleanup } from './cleanup.js';
 import { APPLY_QUERIES, applyUpdates } from './golive.js';
+import { ENDED_QUERIES, clearEnded } from './redraw.js';
 import { JOB_LIFE_MS, MERGE_QUERIES, MODEL_QUEUE_SQL, joinRepeats, mergeRepeats, retireUnusable, sourceFacts } from './repeats.js';
 import { dayStatus, writeStatus } from './status.js';
 import { CAPS, BROWSER_READ_RESERVE_MS, OPS_PER_MESSAGE, utcDay } from './usage.js';
@@ -28,8 +29,8 @@ const EXPIRED_MS = JOB_LIFE_MS;
 export const RESEND_MAX = 400;
 // The queries of resendStale: the read, then sendJobs' two.
 const RESEND_QUERIES = 3;
-// The queries of the card jobs: two reads, the new jobs, then sendJobs' two.
-const CARD_QUERIES = 5;
+// The queries of the card jobs: the cards whose date passed, two reads, the new jobs, then sendJobs' two.
+const CARD_QUERIES = 5 + ENDED_QUERIES;
 
 async function state(db) {
   // All columns: the alert columns (migration 0012) are read when they exist, and a collector deployed before the
@@ -239,9 +240,12 @@ export async function night(deps) {
   out.models = slice.sent;
   out.modelShare = slice.share;
 
+  // The cards whose date passed since they were drawn are cleared first, so they are drawn again tonight.
+  out.redraw = db.queriesLeft() >= CARD_QUERIES ? await step('redraw', () => clearEnded(deps)) : 'no D1 queries left';
+
   // Card jobs: within the browser time left after the reserve for site reads, and the KV writes left. A card with no
-  // drawn picture gets one job. A job that ended before the row last changed does not count: the title, place or owner
-  // changed since and cleared the card (golive.js). The ended jobs are read once, not once a card. A row with no photo
+  // drawn picture gets one job. A job that ended before the row last changed does not count: a fact on the
+  // card changed since and cleared it (redraw.js). The ended jobs are read once, not once a card. A row with no photo
   // is taken too, because the job looks for one of the venue or a stock one.
   const byBrowser = Math.floor((usage.left('browser_ms') - BROWSER_READ_RESERVE_MS) / BROWSER_MS_PER_CARD);
   const cards = Math.max(0, Math.min(byBrowser, Math.floor(usage.left('kv_writes')) - 2, 60));

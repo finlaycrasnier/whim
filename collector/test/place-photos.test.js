@@ -64,6 +64,8 @@ test('a listed photo has its own credit, and any other names its site', () => {
   assert.equal(creditOf(VENUE), 'Photo: A <b> & Co, CC BY-SA 2.0');
   assert.equal(creditOf(STOCK[1]), 'Stock photo: B, CC0');
   assert.equal(creditOf('https://www.example.org/p.jpg'), 'Photo: example.org');
+  assert.equal(creditOf('https://img.evbuc.com/p.jpg'), 'Photo: Eventbrite');
+  assert.equal(creditOf('https://static1.squarespace.com/p.jpg', 'https://www.balboamovies.com/a'), 'Photo: balboamovies.com');
   assert.equal(creditOf('not an address'), '');
 });
 
@@ -145,7 +147,7 @@ function drawEnv(pages, options = {}) {
   env.html = [];
   env.launch = async () => ({
     async newPage() {
-      return { async setViewport() {}, async setContent(html) { env.html.push(html); }, async screenshot() { return SHOT; } };
+      return { async setViewport() {}, async setContent(html) { env.html.push(html); }, async evaluate() {}, async screenshot() { return SHOT; } };
     },
     async close() {},
   });
@@ -171,7 +173,7 @@ test('an event\'s own photo is drawn with its site as the credit, and no other p
   await oneNight(env);
   assert.match(cardOf(env).kv_key, /^card\//);
   assert.deepEqual(asked(env), [OWN]);
-  assert.ok(env.html[0].includes('>Photo: img.example.org</div>'));
+  assert.ok(env.html[0].includes('>Photo: example.org</div>'));
 });
 
 test('a card row with no photo takes the venue\'s, with the author and licence on the card', { skip }, async () => {
@@ -214,7 +216,7 @@ test('a small thumbnail of an own photo is read as its original on the same site
   await oneNight(env);
   assert.deepEqual(asked(env), [OWN]);
   assert.match(cardOf(env).kv_key, /^card\//);
-  assert.ok(env.html[0].includes('>Photo: img.example.org</div>'));
+  assert.ok(env.html[0].includes('>Photo: example.org</div>'));
 });
 
 test('a large thumbnail is read as it is', { skip }, async () => {

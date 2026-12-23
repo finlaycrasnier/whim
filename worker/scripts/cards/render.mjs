@@ -4,14 +4,15 @@
 // where, when, cost and time sit on white below.
 //
 // Three steps, all local and free:
-// 1. The picture (sharp, and resvg for a scene): a photo cropped to cover; a flyer, a portrait or a small image
-//    shown whole on a blurred, darkened copy of itself; or the record's scene.
+// 1. The picture (sharp, and resvg for a scene): a photo or a flyer cut to fill it, clear of faces and words
+//    (crop.mjs); or the record's scene.
 // 2. The text layer (Satori to SVG, resvg to pixels): everything but the picture, on a clear background. The lines
 //    and sizes come from layoutCard, which measures the text first (fonts.mjs).
 // 3. sharp lays the text layer over the picture on white and writes a JPEG of at most MAX_BYTES, lowering the
 //    quality step by step when a busy photo needs it.
 import { createRequire } from 'node:module';
 import { FAMILY, fitLine, measure, satoriFonts, wrap } from './fonts.mjs';
+import { cropWindow } from './crop.mjs';
 import { SCENE } from './scenes.mjs';
 
 const require = createRequire(import.meta.url);
@@ -24,9 +25,6 @@ export const TOP = 470;
 // A card file must stay under 150 KB (planning/card-photos-plan.md, "Risks"). The encoder aims below this.
 export const MAX_BYTES = 140 * 1024;
 const QUALITIES = [84, 78, 72, 66, 60, 54, 48, 42];
-const WHOLE_MARGIN = 24;
-// The strip at the bottom of the picture that the credit line takes.
-const CREDIT_CLEAR = 44;
 
 const INK = '#16304d';
 const MUTED = '#4a6178';
@@ -105,7 +103,7 @@ export function layoutCard(facts) {
   return { title, hook, fields, values };
 }
 
-// The width of the label pill, so a picture shown whole can sit clear of it.
+// Where the label pill ends, so a crop can keep faces clear of it.
 export function pillRight() {
   return PILL.left + PILL.padLeft + PILL.icon + PILL.gap + Math.ceil(measure(LABEL, 800, PILL.size)) + PILL.padRight;
 }
@@ -138,16 +136,15 @@ function pillElement() {
   );
 }
 
-function cardElement(layout, { credit, age, badgeUnderLabel }) {
+function cardElement(layout, { credit, age }) {
   const top = h('div', { position: 'relative', display: 'flex', width: SIZE, height: TOP, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0) 45%)' }, [
     pillElement(),
-    // An age limit sits top right, level with the label, so it shows before anyone reads the details. Over an
-    // image shown whole it sits under the label instead, on the blurred copy, so it covers none of the image.
+    // An age limit sits top right, level with the label, so it shows before anyone reads the details.
     ...(age
       ? [
           h(
             'div',
-            { position: 'absolute', ...(badgeUnderLabel ? { left: PILL.left, top: PILL.top + PILL.icon + 2 * PILL.padY + 16 } : { right: PILL.left, top: PILL.top }), height: PILL.icon + 2 * PILL.padY, display: 'flex', alignItems: 'center', background: '#fff', color: INK, fontWeight: 800, fontSize: PILL.size, lineHeight: 1, borderRadius: 99, padding: `0 ${PILL.padLeft + 14}px` },
+            { position: 'absolute', right: PILL.left, top: PILL.top, height: PILL.icon + 2 * PILL.padY, display: 'flex', alignItems: 'center', background: '#fff', color: INK, fontWeight: 800, fontSize: PILL.size, lineHeight: 1, borderRadius: 99, padding: `0 ${PILL.padLeft + 14}px` },
             age,
           ),
         ]
@@ -179,10 +176,10 @@ function cardElement(layout, { credit, age, badgeUnderLabel }) {
 }
 
 // The text layer as premultiplied RGBA pixels, SIZE by SIZE.
-export async function textLayer(facts, { credit = '', badgeUnderLabel = false } = {}) {
+export async function textLayer(facts, { credit = '' } = {}) {
   const layout = layoutCard(facts);
   const texts = [LABEL, credit, facts.age || '', ...layout.title.lines, ...layout.hook, ...Object.values(layout.values).map((v) => v.line), 'WHEREWHENCOSTTIME'];
-  const svg = await satori(cardElement(layout, { credit, age: facts.age || '', badgeUnderLabel }), { width: SIZE, height: SIZE, fonts: satoriFonts(texts) });
+  const svg = await satori(cardElement(layout, { credit, age: facts.age || '' }), { width: SIZE, height: SIZE, fonts: satoriFonts(texts) });
   const rendered = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
   return { pixels: rendered.pixels, layout };
 }
@@ -200,64 +197,28 @@ export function scenePicture(key) {
   return sharp(rendered.pixels, { raw: { width: SIZE, height: TOP, channels: 4, premultiplied: true } }).removeAlpha().raw().toBuffer();
 }
 
-// How a photo is shown: 'cover' fills the box, 'whole' shows it all on a blurred copy. A flyer, a portrait, or an
-// image that cover would enlarge more than 1.6 times is shown whole.
-export function photoFit({ kind, width, height }) {
-  if (kind === 'flyer' || height > width) return 'whole';
-  return Math.max(SIZE / width, TOP / height) > 1.6 ? 'whole' : 'cover';
-}
+// The part of the picture that the label covers, as parts of its width and height.
+const labelBox = () => [0, 0, pillRight() / SIZE, (PILL.top + PILL.icon + 2 * PILL.padY) / TOP];
 
-// A photo from the cache, as raw RGB pixels for the top of the card.
-// A photo from the cache: { pixels, whole }, where pixels are raw RGB for the top of the card and whole says the
-// image is shown whole on a blurred copy of itself.
-export async function photoPicture(file, kind) {
+// A photo from the cache as raw RGB for the top of the card. The image fills the picture, cut clear of its faces and
+// words (crop.mjs). focus: what photo-focus.swift found in the image.
+export async function photoPicture(file, kind, focus) {
   const meta = await sharp(file).metadata();
   const turned = (meta.orientation ?? 1) >= 5;
   const width = turned ? meta.height : meta.width;
   const height = turned ? meta.width : meta.height;
-  const source = () => sharp(file, { failOn: 'none' }).rotate();
-  if (photoFit({ kind, width, height }) === 'cover') {
-    // The template's background-position: centred across, 22% down.
-    const scale = Math.max(SIZE / width, TOP / height);
-    const w = Math.max(SIZE, Math.round(width * scale));
-    const hgt = Math.max(TOP, Math.round(height * scale));
-    const pixels = await source()
-      .resize(w, hgt)
-      .extract({ left: Math.round((w - SIZE) / 2), top: Math.round((hgt - TOP) * 0.22), width: SIZE, height: TOP })
-      .flatten({ background: '#3b6e8f' })
-      .removeAlpha()
-      .raw()
-      .toBuffer();
-    return { pixels, whole: false };
-  }
-  const back = await source().resize(SIZE, TOP, { fit: 'cover' }).flatten({ background: '#3b6e8f' }).blur(28).modulate({ brightness: 0.55 }).removeAlpha().raw().toBuffer();
-  // A margin of WHOLE_MARGIN all round, so the blurred copy frames the image, and room at the bottom for the
-  // credit, which white text on a white flyer would hide.
-  const scale = Math.min((SIZE - 2 * WHOLE_MARGIN) / width, (TOP - WHOLE_MARGIN - CREDIT_CLEAR) / height, 1.6);
-  const fw = Math.round(width * scale);
-  const fh = Math.round(height * scale);
-  const front = await source().resize(fw, fh).flatten({ background: '#ffffff' }).removeAlpha().raw().toBuffer();
-  // Centred in the space right of the label when it fits there, so the label covers none of a flyer's text.
-  // A wider image is centred on the card and sits under the label, as a cropped photo does.
-  const clearLeft = pillRight() + WHOLE_MARGIN;
-  const room = SIZE - WHOLE_MARGIN - clearLeft;
-  const left = fw <= room ? clearLeft + Math.round((room - fw) / 2) : Math.round((SIZE - fw) / 2);
-  const top = WHOLE_MARGIN + Math.round((TOP - WHOLE_MARGIN - CREDIT_CLEAR - fh) / 2);
-  // A soft shadow under the image, drawn on a clear layer the size of the picture.
-  const shadow = await sharp({ create: { width: SIZE, height: TOP, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([{ input: { create: { width: fw, height: fh, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0.5 } } }, left, top: Math.min(top + 6, TOP - fh) }])
-    .png()
-    .toBuffer();
-  const softShadow = await sharp(shadow).blur(10).png().toBuffer();
-  const pixels = await sharp(back, { raw: RAW })
-    .composite([
-      { input: softShadow, left: 0, top: 0 },
-      { input: front, raw: { width: fw, height: fh, channels: 3 }, left, top },
-    ])
+  const cut = cropWindow({ width, height, kind, focus, shape: SIZE / TOP, label: labelBox() });
+  const w = Math.max(1, Math.min(width, Math.round(cut.width * width)));
+  const h = Math.max(1, Math.min(height, Math.round(cut.height * height)));
+  const left = Math.min(width - w, Math.round(cut.left * width));
+  const top = Math.min(height - h, Math.round(cut.top * height));
+  return sharp(await sharp(file, { failOn: 'none' }).rotate().extract({ left, top, width: w, height: h }).toBuffer())
+    .resize(SIZE, TOP, { fit: 'fill' })
+    .flatten({ background: '#ffffff' })
+    .toColourspace('srgb')
     .removeAlpha()
     .raw()
     .toBuffer();
-  return { pixels, whole: true };
 }
 
 // ---- The scene card ----
@@ -284,9 +245,8 @@ export async function renderSceneCard(key) {
 // ---- The card ----
 
 // The card as a JPEG Buffer. picture: raw RGB pixels, SIZE by TOP. Returns { jpeg, quality, layout }.
-// badgeUnderLabel: the picture is an image shown whole, so the age badge goes under the label.
-export async function renderCard(picture, facts, { credit = '', badgeUnderLabel = false } = {}) {
-  const { pixels, layout } = await textLayer(facts, { credit, badgeUnderLabel });
+export async function renderCard(picture, facts, { credit = '' } = {}) {
+  const { pixels, layout } = await textLayer(facts, { credit });
   const flat = await sharp({ create: { width: SIZE, height: SIZE, channels: 3, background: '#ffffff' } })
     .composite([
       { input: picture, raw: RAW, left: 0, top: 0 },

@@ -12,10 +12,9 @@ createRequire(import.meta.url)('sharp').concurrency(1);
 // The picture's raw pixels. build-cards.mjs has already checked that sharp can read each photo.
 async function pictureOf(picture) {
   if (picture.type === 'photo') {
-    const { pixels, whole } = await photoPicture(picture.path, picture.kind);
-    return { pixels, whole, credit: picture.credit };
+    return { pixels: await photoPicture(picture.path, picture.kind, picture.focus), credit: picture.credit };
   }
-  return { pixels: await scenePicture(picture.key), whole: false, credit: '' };
+  return { pixels: await scenePicture(picture.key), credit: '' };
 }
 
 parentPort.on('message', async (job) => {
@@ -23,7 +22,7 @@ parentPort.on('message', async (job) => {
     const picture = await pictureOf(job.picture);
     const out = [];
     for (const card of job.cards) {
-      const { jpeg, quality } = await renderCard(picture.pixels, card.facts, { credit: picture.credit, badgeUnderLabel: picture.whole });
+      const { jpeg, quality } = await renderCard(picture.pixels, card.facts, { credit: picture.credit });
       const temp = `${card.outPath}.tmp`;
       writeFileSync(temp, jpeg);
       renameSync(temp, card.outPath);

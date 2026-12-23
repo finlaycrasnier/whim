@@ -1013,7 +1013,7 @@ function placeholderCard(deps, first) {
 // when there is one, and the Ask, then the details for later. The Activity line says what the activity is, not only its
 // name: an agent that holds an old copy of the tool rules repeats just the Activity, When and Cost lines.
 // A collected activity's card (entry.collectedCard) takes the placeholder's place with the same lines: its picture
-// shows no date or price, so the When and Cost lines carry them.
+// can say "Several dates" or lack a price, so the When and Cost lines carry them.
 function placeholderResult(entry, base, deps, first, daily) {
   const { key, png } = entry.collectedCard ? { key: null, png: null } : placeholderCard(deps, first);
   const imageUrl = entry.collectedCard ? entry.collectedCard.url : `${deps.origin}/cards/${key}-${png.hash}.${png.ext}`;
