@@ -172,7 +172,7 @@ A title with a web address, an email address or a phone number never goes live (
 
 A card shows the first of these that the collector can read:
 
-1. The event's own photo (`activities.photo`), credited to its site.
+1. The event's own photo (`activities.photo`), credited to its site. A small WordPress thumbnail (`name-80x80.jpg`, either side under 400 pixels) is read as its original, the address without the size.
 2. A photo of the venue, credited with its author and licence.
 3. A stock photo for the kind of activity (its scene), credited as stock. The activity's public id picks one from the list, so events of one kind differ and each event keeps its photo.
 4. The scene card: the connector's own stock photo for the kind, or a drawing where no photo exists. A new event shows it until its card is drawn.
