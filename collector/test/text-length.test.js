@@ -26,7 +26,9 @@ const profileParts = (c) => Object.fromEntries(['feel', 'who', 'pace', 'sound'].
 const GOOD = { description: DESCRIPTION, rewrite_parts: rewriteParts([10, 10, 10, 10, 10]), profile_parts: profileParts([9, 9, 9, 9]) };
 
 // A fake Workers AI that answers the write call, the fix pass and the check from a script. The check model returns
-// the texts it is given (or `checked` when set). calls lists what was asked, with the user message of each.
+// the texts it is given (or `checked` when set). `checked` may be a list, one answer for each check call in turn: an
+// Error makes that call fail, and a string is an answer with no JSON. calls lists what was asked, with the user
+// message of each.
 function scriptedAi({ first, fix = null, checked = null }) {
   const calls = [];
   return {
@@ -41,7 +43,12 @@ function scriptedAi({ first, fix = null, checked = null }) {
       let step;
       if (model.includes('gemma')) {
         step = 'check';
-        body = checked ?? JSON.parse(user.slice(user.indexOf('Texts to check: ') + 'Texts to check: '.length).split('\n\n')[0]);
+        const answer = Array.isArray(checked) ? checked[calls.filter((c) => c.step === 'check').length] : checked;
+        if (answer instanceof Error) {
+          calls.push({ step, user });
+          throw answer;
+        }
+        body = answer ?? JSON.parse(user.slice(user.indexOf('Texts to check: ') + 'Texts to check: '.length).split('\n\n')[0]);
       } else if (input.messages[0].content.includes('This is a fix pass')) {
         step = 'fix';
         body = fix;
@@ -55,8 +62,9 @@ function scriptedAi({ first, fix = null, checked = null }) {
   };
 }
 
-// Reads the first staged record of the foopee fixtures through to "ready", then runs its model job once.
-async function modelJobFor(ai) {
+// Reads the first staged record of the foopee fixtures through to "ready", then runs its model job once. source: the
+// record is taken as this source's (foopee has rank 1, eventbrite rank 0).
+async function modelJobFor(ai, { source = null } = {}) {
   const env = makeEnv({
     pages: { [FOOPEE]: { body: fixture('foopee-index.html') }, [`${FOOPEE}by-date.0.html`]: { body: fixture('foopee-week.html') } },
     ai,
@@ -69,6 +77,7 @@ async function modelJobFor(ai) {
   await drain(env);
   const db = new Db(env.d1);
   const [row] = env.d1.rows(`SELECT id FROM collector_staging WHERE state = 'ready' ORDER BY id LIMIT 1`);
+  if (source) env.d1.db.prepare(`UPDATE collector_staging SET record = json_set(record, '$.source', ?) WHERE id = ?`).run(source, row.id);
   const [job] = await addJobs(db, { sourceId: 'foopee', nowMs: env.nowMs }, [{ step: 'model', target: String(row.id) }]);
   env.d1.db.exec(`UPDATE collector_jobs SET state = 'sent' WHERE id = ${job.id}`);
   const result = await runJob({ ...env, db }, job.id);
@@ -117,7 +126,7 @@ test('a text still a little short after the fix pass goes live at its floor and 
   const fix = { rewrite_parts: rewriteParts([7, 7, 7, 7, 7]), profile_parts: profileParts([7, 7, 6, 6]) };
   const { result, steps, staging, env } = await modelJobFor(scriptedAi({ first, fix }));
   assert.equal(result.outcome, 'live', JSON.stringify(result));
-  assert.deepEqual(steps, ['write', 'fix', 'check', 'embed']);
+  assert.deepEqual(steps, ['write', 'fix', 'check', 'check', 'embed']);
   assert.equal(staging.state, 'live');
   assert.equal(readBy(env), 'collector:checked-short');
   const live = JSON.parse(staging.texts);
@@ -131,7 +140,7 @@ test('a text far too short after the fix pass is held with a note and is not tri
   const fix = { rewrite_parts: rewriteParts([5, 5, 5, 5, 5]), profile_parts: profileParts([5, 5, 5, 5]) };
   const { result, steps, staging, jobRow, env } = await modelJobFor(scriptedAi({ first, fix }));
   assert.equal(result.outcome, 'held', JSON.stringify(result));
-  assert.deepEqual(steps, ['write', 'fix', 'check'], 'no vector is made');
+  assert.deepEqual(steps, ['write', 'fix', 'check', 'check'], 'no vector is made');
   assert.equal(staging.state, 'held');
   assert.match(staging.reason, /too short after the fix pass/);
   assert.match(staging.reason, /rewrite has 25 words, needs 40 to 80 \(the floor is 30\)/);
@@ -146,10 +155,88 @@ test('the floor never relaxes the banned words: a short text with one is tried a
   const fix = { rewrite_parts: { mood: 'The mood is calm and not loud at all today' } };
   const { result, steps, staging, jobRow } = await modelJobFor(scriptedAi({ first, fix }));
   assert.equal(result.outcome, 'retry', JSON.stringify(result));
-  assert.deepEqual(steps, ['write', 'fix', 'check']);
+  assert.deepEqual(steps, ['write', 'fix', 'check', 'check']);
   assert.notEqual(staging.state, 'live');
   assert.match(jobRow.note, /texts break the rules/);
   assert.match(jobRow.note, /negation/);
+});
+
+// ---- The second check ----
+
+// A check model's answer with the given word counts. tail makes it break a rule.
+const answer = (rewrite, profile, { w = 'checked', tail = '' } = {}) =>
+  ({ description: DESCRIPTION, rewrite: `${words(rewrite - 1, w)} done${tail}`, profile: `${words(profile - 1, w)} done` });
+const NEGATED = answer(50, 40, { tail: ' with no music' });
+const liveRewrite = (staging) => JSON.parse(staging.texts).rewrite;
+
+test('a check answer that breaks a rule is checked once more, with its problems named', { skip }, async () => {
+  const second = answer(50, 40, { w: 'better' });
+  const ai = scriptedAi({ first: GOOD, checked: [NEGATED, second] });
+  const { result, steps, calls, staging, env } = await modelJobFor(ai, { source: 'eventbrite' });
+  assert.equal(result.outcome, 'live', JSON.stringify(result));
+  assert.deepEqual(steps, ['write', 'check', 'check', 'embed']);
+  const ask = calls.filter((c) => c.step === 'check')[1].user;
+  assert.ok(ask.includes(NEGATED.rewrite), 'it checks the checked texts, not the written ones');
+  assert.match(ask, /These texts break rules; fix them too: rewrite has a negation \(no\)/);
+  assert.equal(liveRewrite(staging), second.rewrite);
+  assert.equal(readBy(env), 'collector:checked');
+});
+
+test('a checked text at its floor goes live before an unchecked text of full length', { skip }, async () => {
+  for (const source of ['eventbrite', 'foopee']) {
+    const { result, staging, env } = await modelJobFor(scriptedAi({ first: GOOD, checked: [answer(35, 40), answer(37, 40)] }), { source });
+    assert.equal(result.outcome, 'live', JSON.stringify(result));
+    assert.equal(liveRewrite(staging).split(/\s+/).length, 37, 'the second answer comes first');
+    assert.equal(readBy(env), 'collector:checked-short');
+  }
+});
+
+test('a second check that fails or gives nothing leaves the first answer in place', { skip }, async () => {
+  const cases = [
+    ['eventbrite', 'sorry'], ['eventbrite', new Error('down')], ['foopee', 'sorry'], ['foopee', new Error('down')],
+    // A second answer that breaks a rule does not displace the first.
+    ['eventbrite', NEGATED],
+  ];
+  for (const [source, second] of cases) {
+    const { result, staging, jobRow, env } = await modelJobFor(scriptedAi({ first: GOOD, checked: [answer(35, 40), second] }), { source });
+    assert.equal(result.outcome, 'live', JSON.stringify(result));
+    assert.equal(liveRewrite(staging), answer(35, 40).rewrite);
+    assert.equal(readBy(env), 'collector:checked-short');
+    assert.equal(jobRow.attempts, 0);
+  }
+});
+
+test('an open listing\'s texts never go live unchecked: the try fails and runs again', { skip }, async () => {
+  const ai = scriptedAi({ first: GOOD, checked: [NEGATED, NEGATED] });
+  const { result, staging, jobRow, env } = await modelJobFor(ai, { source: 'eventbrite' });
+  assert.equal(result.outcome, 'retry', JSON.stringify(result));
+  assert.equal(staging.state, 'ready');
+  assert.equal(jobRow.attempts, 1);
+  assert.match(jobRow.note, /texts break the rules: rewrite has a negation/);
+  assert.equal(env.d1.count('activities'), 0);
+});
+
+test('a venue\'s or a curated listing\'s written texts still go live when no checked text passes', { skip }, async () => {
+  const { result, staging, env } = await modelJobFor(scriptedAi({ first: GOOD, checked: [NEGATED, NEGATED] }));
+  assert.equal(result.outcome, 'live', JSON.stringify(result));
+  assert.equal(liveRewrite(staging), Object.values(GOOD.rewrite_parts).map((p) => `${p}.`).join(' '));
+  assert.equal(readBy(env), 'collector:written');
+});
+
+test('when the second check finds the service down and nothing else may go live, the job waits and uses no try', { skip }, async () => {
+  const { jobRow, staging, env } = await modelJobFor(scriptedAi({ first: GOOD, checked: [NEGATED, new Error('down')] }), { source: 'eventbrite' });
+  assert.equal(jobRow.attempts, 0);
+  assert.notEqual(jobRow.state, 'done');
+  assert.equal(staging.state, 'ready');
+  assert.equal(env.d1.count('activities'), 0);
+});
+
+test('an open listing\'s texts that are all far too short are held, not tried again', { skip }, async () => {
+  const first = { ...GOOD, rewrite_parts: rewriteParts([4, 4, 4, 4, 4]), profile_parts: profileParts([4, 4, 4, 4]) };
+  const { result, staging, jobRow } = await modelJobFor(scriptedAi({ first, checked: [answer(20, 20), answer(22, 20)] }), { source: 'eventbrite' });
+  assert.equal(result.outcome, 'held', JSON.stringify(result));
+  assert.match(staging.reason, /too short after the fix pass/);
+  assert.equal(jobRow.attempts, 0);
 });
 
 test('the fix pass says which parts are short, or missing, and leaves long enough parts out', () => {

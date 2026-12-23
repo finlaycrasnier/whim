@@ -6,7 +6,7 @@ import { AREA_LIST, areaAt } from './areas.js';
 import { SOURCE_BY_ID, rankOf } from './sources.js';
 import { keepOrSkip, kindByRule, KIND_WORDS } from './kind.js';
 import { NEURONS_PER_EVENT, PROMPT_VERSION, activityText, belowFloorOnly, checkTexts, contacts, embed, fixTexts, textProblems, vectorHex, writeTexts } from './model.js';
-import { failTry, finishJob, sendLater } from './jobs.js';
+import { ServiceFault, failTry, finishJob, sendLater } from './jobs.js';
 import { sceneOf } from './cards.js';
 import { sourceFact, sourceFacts, statusFromSessions } from './repeats.js';
 import { localDate, publicIdFor, sha256Hex, utcText } from './util.js';
@@ -21,6 +21,21 @@ export function parseVersion(version) {
   const m = /^qwen3-embedding-0\.6b(?:-d(\d+))?\/texts-(v\d+)$/.exec(version ?? '');
   if (!m) return null;
   return { dims: m[1] ? Number(m[1]) : 1024, prompt: m[2] };
+}
+
+// The texts that go live, with the read_by mark, or null when none may. checked: the check model's answers, the latest
+// first. unchecked: the written texts may go live when no checked text keeps the rules. A text a little short goes live
+// at its floor, and a checked one comes before any unchecked one, because the second model has read it against the
+// source.
+function liveTexts(written, checked, { unchecked }) {
+  const full = checked.find((t) => textProblems(t).length === 0);
+  if (full) return { ...full, readBy: 'checked' };
+  const short = checked.find((t) => textProblems(t, { floor: true }).length === 0);
+  if (short) return { ...short, readBy: 'checked-short' };
+  if (!unchecked) return null;
+  if (textProblems(written).length === 0) return { ...written, readBy: 'written' };
+  if (textProblems(written, { floor: true }).length === 0) return { ...written, readBy: 'written-short' };
+  return null;
 }
 
 async function setStaging(db, id, state, reason, nowMs, extra = {}) {
@@ -129,21 +144,28 @@ export async function modelJob(deps, job) {
     // The check model reads every record, and is also told what the written texts still break.
     const checked = await checkTexts(deps, { ...record, kind }, texts, problems);
     neurons += checked.neurons;
-    // The checked texts replace the written ones only when they keep every rule.
-    if (!checked.error && textProblems(checked.texts).length === 0) texts = { ...checked.texts, readBy: 'checked' };
-    else if (problems.length === 0) texts = { ...texts, readBy: 'written' };
-    else {
-      // A text that is a little short after the fix pass goes live at or above its floor (marked in read_by, so the
-      // records can be found and written again). The checked texts come first: the second model has read them
-      // against the source.
-      const small = [!checked.error && ['checked-short', checked.texts], ['written-short', texts]]
-        .find((c) => c && textProblems(c[1], { floor: true }).length === 0);
-      if (small) texts = { ...small[1], readBy: small[0] };
-      // Far too short and nothing else wrong: another try would write the same short texts, so the record is held.
-      else if (belowFloorOnly(texts)) {
-        return { ...(await endAs(deps, job, row, 'held', `texts too short after the fix pass: ${textProblems(texts, { floor: true }).join('; ')}`.slice(0, 280))), neurons };
-      } else throw new Error(`texts break the rules: ${problems.slice(0, 3).join('; ')}`);
+    const answers = checked.error ? [] : [checked.texts];
+    const broken = answers.length ? textProblems(checked.texts) : [];
+    let fault = null;
+    if (broken.length) {
+      // One more check, on the checked texts, with what they break. Its failure leaves the first answer in place.
+      try {
+        const again = await checkTexts(deps, { ...record, kind }, checked.texts, broken);
+        neurons += again.neurons;
+        if (!again.error) answers.unshift(again.texts);
+      } catch (err) {
+        fault = err;
+      }
     }
+    // An open listing site's texts (rank 0) never go live unchecked.
+    const live = liveTexts(texts, answers, { unchecked: rankOf(record.source) >= 1 });
+    if (live) texts = live;
+    // The second check could not run: the job waits for the service, and uses up no try.
+    else if (fault instanceof ServiceFault) throw fault;
+    // Far too short and nothing else wrong: another try would write the same short texts, so the record is held.
+    else if ([texts, ...answers].every(belowFloorOnly)) {
+      return { ...(await endAs(deps, job, row, 'held', `texts too short after the fix pass: ${textProblems(texts, { floor: true }).join('; ')}`.slice(0, 280))), neurons };
+    } else throw new Error(`texts break the rules: ${textProblems(answers[0] ?? texts).slice(0, 3).join('; ')}`);
   } catch (err) {
     const how = await failTry(deps, job, err);
     return { outcome: how, neurons };
