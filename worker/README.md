@@ -76,7 +76,7 @@ node scripts/build-cards.mjs --only sf26,sf0989    # some activities, to look at
 
 A record the collector (`../collector/`) adds has no session card until the next build on the Mac. Its pick shows, in this order (`collectedCardFor` in `src/mcp.js`):
 
-1. The collector's own card: a 1080 by 1080 JPEG of the record's photo, title, one line and place, drawn by Browser Rendering and kept in the `CARDS` key-value store under `card/<public id>-<hash>`. `collector_cards.kv_key` names it. The Worker serves it at `/cards/c/<public id>-<hash>.jpg` with a year's cache.
+1. The collector's own card: a 1080 by 1080 JPEG of a photo with its credit, the title, one line and the place, drawn by Browser Rendering and kept in the `CARDS` key-value store under `card/<public id>-<hash>`. `collector_cards.kv_key` names it. The Worker serves it at `/cards/c/<public id>-<hash>.jpg` with a year's cache.
 2. The record's scene card, `/cards/s/<scene>.jpg`: the full square scene with the label, one per scene (30 files), drawn by `scripts/build-cards.mjs` into `.cards/cards/s/` with a day's cache. `collector_cards.scene` names it.
 3. The placeholder.
 

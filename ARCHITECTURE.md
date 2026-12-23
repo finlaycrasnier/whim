@@ -754,12 +754,12 @@ A square picture carries the title, one line, the place, time, cost and length. 
 
 - **Cost:** the date is on the card, so each session needs its own: 4,852 cards for 2,802 activities on 14 December 2026.
 
-### 9.2 Events use their own photo, and the rest use a drawing
+### 9.2 Every card shows a photo when one can be read
 
-An event shows the photo from its public page with a credit. Everything else uses one of 30 scenes drawn for Whim, in a flat style that nobody could mistake for a photo of the place.
+An event shows the photo from its public page. When that page has none, the card shows the artist or the venue, from Wikimedia Commons, with the author and licence. After that comes a stock photo that fits the activity, credited as stock. One of 30 scenes drawn for Whim appears only when no photo can be read, because a drawing says little about the event.
 
-- **Alternative:** generated images, which drift in style and use up money or allowance.
-- **Cost:** a flyer has to sit on a blurred copy of itself, which looks less clean than a photo.
+- **Alternative:** generated images, which drift in style and cost money.
+- **Cost:** a stock photo does not show the real place, so its credit says it is stock. A flyer has to sit on a blurred copy of itself, which looks less clean than a photo.
 
 ### 9.3 Cards are drawn in advance
 
@@ -776,9 +776,10 @@ The name ends in a hash of the words, the picture and the drawing code. A rebuil
 
 ### 9.5 New events start with a drawing
 
-The collector cannot add static files, so a new event goes live with a scene that suits its kind. A later job lays out the photo and facts in a headless browser and stores a screenshot in Workers KV.
+The collector cannot add static files, so a new event goes live with a scene that suits its kind. A later job lays out the photo, its credit and the facts in a headless browser and stores a screenshot in Workers KV. The job tries the event's own photo first. When it cannot read that one, it takes a photo of the venue or a stock photo from a list that ships with the collector. A new title or place gets a new card.
 
-- **Cost:** on a day with no browser time left, new events keep the drawing. These cards carry no date, so the message states it.
+- **Alternative:** a photo search for each event, which adds requests and could put the wrong place on a card.
+- **Cost:** on a day with no browser time left, new events keep the drawing. The list of photos changes only on a deploy. These cards carry no date, so the message states it.
 
 ## 10. Learning
 

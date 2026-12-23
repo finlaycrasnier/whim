@@ -6,6 +6,7 @@ import { FakeD1 } from '../../worker/test/support/fake-d1.js';
 import { Db } from '../src/db.js';
 import { Usage } from '../src/usage.js';
 import { runJob } from '../src/consumer.js';
+import { photoBook } from '../src/place-photos.js';
 
 export { FakeD1 };
 
@@ -97,12 +98,14 @@ export function fakeFetch(pages) {
   return fn;
 }
 
-// The bindings of one test. now is a UTC moment as text.
-export function makeEnv({ now = '2026-12-13T18:00:00Z', activities = false, pages = {}, ai = fakeAi(), d1 = null } = {}) {
+// The bindings of one test. now is a UTC moment as text. photos: the venue and stock photos (place-photos.js), none
+// unless a test gives some, so no test depends on the generated list.
+export function makeEnv({ now = '2026-12-13T18:00:00Z', activities = false, pages = {}, ai = fakeAi(), d1 = null, photos = { places: {}, stock: {} } } = {}) {
   const env = {
     d1: d1 ?? new FakeD1({ activities }),
     queue: fakeQueue(() => env.nowMs),
     ai,
+    photos: photoBook(photos),
     cards: fakeKv(),
     log: fakeKv(),
     fetchFn: fakeFetch(pages),

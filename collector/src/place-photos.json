@@ -1,0 +1,11 @@
+{
+  "places": {
+    "san_francisco|mussel rock park": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Mussel_Rock_Park_Coastal_Bluffs.jpg/1280px-Mussel_Rock_Park_Coastal_Bluffs.jpg", "Photo: Lee Ball, CC0"]
+  },
+  "stock": {
+    "museum": [
+      ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Fitzwilliam_Museum_interior.jpg/1280px-Fitzwilliam_Museum_interior.jpg", "Stock photo: Zhurakovskyi, CC0"],
+      ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Crispus_Attucks_Museum_Interior.jpg/1280px-Crispus_Attucks_Museum_Interior.jpg", "Stock photo: IndiaTapolis, CC0"]
+    ]
+  }
+}

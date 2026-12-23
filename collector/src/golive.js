@@ -8,6 +8,7 @@ import { keepOrSkip, kindByRule, KIND_WORDS } from './kind.js';
 import { NEURONS_PER_EVENT, NEURONS_PER_LINE, PROMPT_VERSION, activityText, belowFloorOnly, checkTexts, contacts, embed, fixTexts, textProblems, vectorHex, writeTexts } from './model.js';
 import { ServiceFault, failTry, finishJob, sendLater } from './jobs.js';
 import { sceneOf } from './cards.js';
+import { PHOTOS } from './place-photos.js';
 import { lineTexts, onlyTitle, withSourcePrice } from './source-line.js';
 import { sourceFact, sourceFacts, statusFromSessions } from './repeats.js';
 import { localDate, publicIdFor, sha256Hex, utcText } from './util.js';
@@ -253,6 +254,8 @@ export async function goLive(deps, { row, record, kind, texts, text, vector, ver
   const timed = record.sessions.some((s) => s.start);
   const sourceFingerprint = await sha256Hex(record.sourceText ?? '');
   const scene = sceneOf({ kind: KIND_WORDS[kind], title: record.title, genre: record.genre, place_name: place.name, description: texts.description });
+  // The activity keeps only the event's own photo; its card may take one of the venue or a stock one (cards.js).
+  const cardPhoto = record.photo ?? (deps.photos ?? PHOTOS).fallbackPhoto({ city: area.key, place: place.name, scene, seed: publicId });
   const now = utcText(nowMs);
   await db.batch([
     [
@@ -278,7 +281,7 @@ export async function goLive(deps, { row, record, kind, texts, text, vector, ver
     [
       `INSERT INTO collector_cards (activity_id, scene, photo, updated_at) SELECT id, ?2, ?3, ?4 FROM activities WHERE public_id = ?1
        ON CONFLICT (activity_id) DO NOTHING`,
-      publicId, scene, record.photo, now,
+      publicId, scene, cardPhoto, now,
     ],
     // The item that created the activity owns it.
     [`UPDATE collector_items SET activity_id = (SELECT id FROM activities WHERE public_id = ?3), owner = 1 WHERE source_id = ?1 AND item_key = ?2`, row.source_id, row.item_key, publicId],
@@ -303,14 +306,23 @@ const SESSION_STATUS_SQL = `UPDATE sessions SET status = json_extract(j.value, '
 // copy's 19:45 cannot keep an activity live when the venue cancels its 20:00. The item does not own the activity (owner 0), so its
 // later reads can never change the activity's price, or hold it back. owner: the activity's owning item, or null for
 // a hand-made one. The record sets the status of the sessions it lists only when mayState says so.
+// When the record brings the activity's first photo of its own, the card takes it in place of a venue or stock photo and
+// is drawn again.
 async function mergeInto(deps, row, record, activityId, owner) {
-  const { db, nowMs } = deps;
+  const { db, nowMs, cards, usage } = deps;
   const now = utcText(nowMs);
   const hasPoint = Number.isFinite(record.place.lat) && Number.isFinite(record.place.lon);
   const states = mayState(row.source_id, owner);
   const addSessions = rankOf(row.source_id) === 0 ? []
     : [[states ? STORED_SESSIONS_SQL : STORED_SESSIONS_SQL.replace('WHERE true', `WHERE NOT ${NEAR_STORED('?1', "json_extract(value, '$.starts_at')")}`), activityId, sessionRows(record, nowMs)]];
-  await db.batch([
+  // Read and written before the activity's own update, while its photo is still empty.
+  const noPhoto = `activity_id = ?1 AND EXISTS (SELECT 1 FROM activities a WHERE a.id = ?1 AND a.photo IS NULL)`;
+  const firstPhoto = record.photo ? [
+    [`SELECT kv_key FROM collector_cards WHERE ${noPhoto} AND kv_key IS NOT NULL`, activityId],
+    [`UPDATE collector_cards SET photo = ?2, kv_key = NULL, bytes = NULL, updated_at = ?3 WHERE ${noPhoto}`, activityId, record.photo, now],
+  ] : [];
+  const results = await db.batch([
+    ...firstPhoto,
     [
       `UPDATE activities SET price_amount = coalesce(price_amount, ?2), price_text = coalesce(price_text, ?3), min_age = coalesce(min_age, ?4),
          photo = coalesce(photo, ?5), genre = coalesce(genre, ?6),
@@ -328,6 +340,14 @@ async function mergeInto(deps, row, record, activityId, owner) {
     [`UPDATE collector_items SET activity_id = ?3, owner = 0 WHERE source_id = ?1 AND item_key = ?2`, row.source_id, row.item_key, activityId],
     [`UPDATE collector_staging SET state = 'merged', reason = ?3, updated_at = ?2, activity_id = ?4 WHERE id = ?1`, row.id, now, `same as activity ${activityId}`, activityId],
   ]);
+  if (firstPhoto.length) await dropCard({ cards, usage }, results[0][0]?.kv_key);
+}
+
+// Deletes a drawn card that its row no longer names.
+async function dropCard({ cards, usage }, key) {
+  if (!key || !cards || !usage.has('kv_deletes', 1)) return;
+  await cards.delete(key);
+  usage.add('kv_deletes', 1);
 }
 
 // True when a merged item of a source may set the status of the sessions its own record lists:
@@ -340,7 +360,7 @@ const mayState = (sourceId, owner) => (owner ? SOURCE_BY_ID.get(sourceId)?.recur
 // A record from a better-ranked source takes over an activity a lower-ranked source created: its link and facts
 // (status, price, minimum age, photo, evidence, session statuses) replace the copy's, its sessions are added, and its
 // item becomes the owner. The texts stay. The copy's drawn card is dropped, so the card is drawn again from this
-// record's photo.
+// record's photo, or from the photo the card row had when this record has none.
 async function takeOver(deps, row, record, activityId, owner) {
   const { db, nowMs, cards, usage } = deps;
   const now = utcText(nowMs);
@@ -365,10 +385,7 @@ async function takeOver(deps, row, record, activityId, owner) {
     [`UPDATE collector_staging SET state = 'merged', reason = ?3, updated_at = ?2, activity_id = ?4 WHERE id = ?1`,
       row.id, now, `took over activity ${activityId} from ${owner.source_id}`, activityId],
   ]);
-  if (card?.kv_key && cards && usage.has('kv_deletes', 1)) {
-    await cards.delete(card.kv_key);
-    usage.add('kv_deletes', 1);
-  }
+  await dropCard({ cards, usage }, card?.kv_key);
 }
 
 // Applies the ready records of stored activities as set updates in D1: changed records, and records that joinRepeats
