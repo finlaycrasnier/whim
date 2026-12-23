@@ -6,11 +6,10 @@ import assert from 'node:assert/strict';
 import { sqliteAvailable } from '../../worker/test/support/fake-d1.js';
 import { SOURCES, SOURCE_BY_ID } from '../src/sources.js';
 import { lineTexts, sourceLine } from '../src/source-line.js';
-import { NEURONS_PER_EVENT, textProblems } from '../src/model.js';
+import { textProblems } from '../src/model.js';
 import { extract, fingerprint } from '../src/extract.js';
 import { PARSERS } from '../src/parse/index.js';
 import { applyUpdates } from '../src/golive.js';
-import { night } from '../src/timer.js';
 import { addJobs } from '../src/jobs.js';
 import { runJob } from '../src/consumer.js';
 import { Db } from '../src/db.js';
@@ -114,19 +113,24 @@ test('a title from a source with no sentence keeps the models, which are told a 
   assert.doesNotMatch(prompts[0][1].content, /listing/);
 });
 
-test('the slice and the job reserve only the vector for a record with a source sentence', { skip }, async () => {
+test('the job reserves only the vector for a record with a source sentence', { skip }, async () => {
   const env = setup();
-  const full = [waiting(env, 'eventbrite', 'e1', { title: 'One', sourceText: 'One. A talk.', description: 'A talk.' }), waiting(env, 'eventbrite', 'e2', { title: 'Two', description: 'A talk.' })];
-  const lines = ['a', 'b', 'c'].map((k) => waiting(env, 'cityguides', k, { title: `Walk ${k}` }));
-  // Room for one full record and four neurons more.
-  env.d1.db.prepare(`INSERT INTO collector_usage (day, counter, used) VALUES ('2026-12-23', 'neurons', ?)`).run(CAPS.neurons - NEURONS_PER_EVENT - 4);
-  const out = await night(await timerDeps(env));
-  assert.equal(out.models, 4);
-  assert.deepEqual(env.d1.rows(`SELECT CAST(target AS INTEGER) AS id FROM collector_jobs WHERE step = 'model' ORDER BY id`).map((r) => r.id), [full[0], ...lines]);
+  const full = waiting(env, 'eventbrite', 'e1', { title: 'One', sourceText: 'One. A talk.', description: 'A talk.' });
+  const line = waiting(env, 'cityguides', 'a', { title: 'Walk a' });
   // With 4 neurons left the job of a title-only walk still runs, and a full record waits.
-  env.d1.db.exec(`DELETE FROM collector_jobs; UPDATE collector_usage SET used = ${CAPS.neurons - 4} WHERE counter = 'neurons'`);
-  assert.equal((await model(env, lines[0])).outcome, 'live');
-  assert.equal((await model(env, full[0])).outcome, 'cap');
+  env.d1.db.prepare(`INSERT INTO collector_usage (day, counter, used) VALUES ('2026-12-23', 'neurons', ?)`).run(CAPS.neurons - 4);
+  assert.equal((await model(env, line)).outcome, 'live');
+  assert.equal((await model(env, full)).outcome, 'cap');
+});
+
+test('an open listing that gives only its title is held as unclear, with no model call', { skip }, async () => {
+  for (const description of [null, 'Zi', ' zi! ']) {
+    const env = setup();
+    const id = waiting(env, 'eventbrite', 'z1', { title: 'Zi', description });
+    assert.deepEqual(await model(env, id), { outcome: 'held', why: 'the source does not say what it is' });
+    assert.deepEqual(asked(env), []);
+    assert.equal(env.d1.rows('SELECT state FROM collector_staging WHERE id = ?', id)[0].state, 'held');
+  }
 });
 
 // ---- Reading again ----

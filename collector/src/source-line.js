@@ -45,6 +45,12 @@ export const LINE_TEXTS = Object.freeze({
 const valueFor = (value, record) => (typeof value === 'function' ? value(record) : value) ?? null;
 const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
+const bare = (text) => String(text ?? '').toLowerCase().replace(/[\p{P}\p{S}\s]/gu, '');
+
+// Whether a record's only text is its title: no description, or one that repeats the title (case, punctuation and spaces
+// aside).
+export const onlyTitle = (record) => !bare(record.description) || bare(record.description) === bare(record.title);
+
 // The sentence that says what a source's listing is, or null when the register has none for it. record: an item or a
 // record, for a source that lists several kinds.
 export const sourceLine = (source, record) => valueFor(source?.about, record);

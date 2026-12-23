@@ -8,7 +8,7 @@ import { keepOrSkip, kindByRule, KIND_WORDS } from './kind.js';
 import { NEURONS_PER_EVENT, NEURONS_PER_LINE, PROMPT_VERSION, activityText, belowFloorOnly, checkTexts, contacts, embed, fixTexts, textProblems, vectorHex, writeTexts } from './model.js';
 import { ServiceFault, failTry, finishJob, sendLater } from './jobs.js';
 import { sceneOf } from './cards.js';
-import { lineTexts, withSourcePrice } from './source-line.js';
+import { lineTexts, onlyTitle, withSourcePrice } from './source-line.js';
 import { sourceFact, sourceFacts, statusFromSessions } from './repeats.js';
 import { localDate, publicIdFor, sha256Hex, utcText } from './util.js';
 
@@ -120,8 +120,11 @@ export async function modelJob(deps, job) {
   }
 
   // 6. The texts, within the neuron cap. A record with only a title takes its source's own sentence and the texts written
-  // by hand for it (source-line.js), so no model writes or checks it. The models write the texts of every other record.
+  // by hand for it (source-line.js), so no model writes or checks it. A title alone from an open listing site, with no
+  // such sentence, is held: the models invent what it is, and the check passes the invention. The models write the texts
+  // of every other record.
   let texts = lineTexts(record);
+  if (!texts && rankOf(record.source) === 0 && onlyTitle(record)) return endAs(deps, job, row, 'held', UNCLEAR);
   if (texts) record.sourceText = `${record.title}. ${texts.description}`;
   if (!usage.has('neurons', texts ? NEURONS_PER_LINE : NEURONS_PER_EVENT)) {
     await db.run(`UPDATE collector_jobs SET state = 'waiting' WHERE id = ?1`, job.id);

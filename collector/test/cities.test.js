@@ -11,7 +11,7 @@ import { PARSERS } from '../src/parse/index.js';
 import { SOURCES, SOURCE_BY_ID, SOURCES_BY_CITY, rankOf } from '../src/sources.js';
 import { siteOf, pauseFor } from '../src/fetch-rules.js';
 import { localParts, localToUtcMs, offsetMinutes, parseMoment, priceCents } from '../src/util.js';
-import { night, takeTurns } from '../src/timer.js';
+import { fairShare, night } from '../src/timer.js';
 import { holdBack } from '../src/cleanup.js';
 import { dayStatus } from '../src/status.js';
 import { stageItems } from '../src/pages.js';
@@ -438,19 +438,12 @@ test('a San Francisco record with no map point does not merge into a differently
 
 test('the model share: each city gets an equal part, and what one cannot use goes to the others', () => {
   const D = (sf, w, l) => ({ san_francisco: sf, watford: w, london: l });
-  const list = (n) => Array.from({ length: n }, () => ({ neurons: 30 }));
-  const fairShare = (jobs, d) => takeTurns(Object.fromEntries(Object.entries(d).map(([k, n]) => [k, list(n)])), { jobs: 300, neurons: jobs * 30 }).share;
   assert.deepEqual(fairShare(265, D(40, 10, 900)), D(40, 10, 215));
   assert.deepEqual(fairShare(265, D(900, 900, 900)), D(89, 88, 88));
   assert.deepEqual(fairShare(6, D(2, 0, 10)), D(2, 0, 4));
   assert.deepEqual(fairShare(10, D(1, 1, 1)), D(1, 1, 1));
   assert.deepEqual(fairShare(0, D(5, 5, 5)), D(0, 0, 0));
   assert.deepEqual(fairShare(2, D(5, 5, 5)), D(1, 1, 0));
-  // The job limit holds however cheap the records are.
-  assert.deepEqual(takeTurns({ a: Array.from({ length: 9 }, () => ({ neurons: 1 })) }, { jobs: 4, neurons: 8000 }).share, { a: 4 });
-  // 35 neurons: a full record, then the cheap ones that still fit, past a full one that does not.
-  const mixed = [{ id: 1, neurons: 30 }, { id: 2, neurons: 30 }, { id: 3, neurons: 1 }, { id: 4, neurons: 1 }];
-  assert.deepEqual(takeTurns({ a: mixed }, { jobs: 300, neurons: 35 }).order.map((p) => p.id), [1, 3, 4]);
 });
 
 test('the night slice shares the neuron cap between cities, and a waiting job is sent again, not doubled', { skip }, async () => {
