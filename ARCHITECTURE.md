@@ -756,7 +756,7 @@ A square picture carries the title, one line, the place, time, cost and length. 
 
 ### 9.2 Every card shows a photo when one can be read
 
-An event shows the photo from its public page. When that page has none, the card shows the artist or the venue, from Wikimedia Commons, with the author and licence. After that comes a stock photo that fits the activity, credited as stock. One of 30 scenes drawn for Whim appears only when no photo can be read, because a drawing says little about the event.
+An event shows the photo from its public page. When that page has none, the card shows the artist or the venue, from Wikimedia Commons, with the author and licence. After that comes a stock photo that fits the activity, credited as stock. A drawing appears only when there is no photo to show, because it says little about the event.
 
 - **Alternative:** generated images, which drift in style and cost money.
 - **Cost:** a stock photo does not show the real place, so its credit says it is stock. A flyer has to sit on a blurred copy of itself, which looks less clean than a photo.
@@ -774,12 +774,12 @@ The name ends in a hash of the words, the picture and the drawing code. A rebuil
 
 - **Cost:** a change to the drawing code renames every card.
 
-### 9.5 New events start with a drawing
+### 9.5 New events start with a stock photo
 
-The collector cannot add static files, so a new event goes live with a scene that suits its kind. A later job lays out the photo, its credit and the facts in a headless browser and stores a screenshot in Workers KV. The job tries the event's own photo first. When it cannot read that one, it takes a photo of the venue or a stock photo from a list that ships with the collector. A new title or place gets a new card.
+The collector cannot add static files, so a new event goes live with a ready-made card for its kind: a stock photo, or a drawing where no photo exists. A later job lays out the photo, its credit and the facts in a headless browser and stores a screenshot in Workers KV. The job tries the event's own photo first. When it cannot read that one, it takes a photo of the venue or a stock photo from a list that ships with the collector. A new title or place gets a new card.
 
 - **Alternative:** a photo search for each event, which adds requests and could put the wrong place on a card.
-- **Cost:** on a day with no browser time left, new events keep the drawing. The list of photos changes only on a deploy. These cards carry no date, so the message states it.
+- **Cost:** on a day with no browser time left, new events keep the ready-made card. The list of photos changes only on a deploy. These cards carry no date, so the message states it.
 
 ## 10. Learning
 

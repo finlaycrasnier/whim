@@ -6,12 +6,13 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCards, cardsSql, planCards, readPhotoManifests } from '../scripts/build-cards.mjs';
+import { buildCards, buildSceneCards, cardsSql, planCards, readPhotoManifests, SCENES_SUBDIR } from '../scripts/build-cards.mjs';
+import { SCENE_MAX_BYTES, renderScenePhoto } from '../scripts/cards/scene-photo.mjs';
 import { readRecordFiles } from '../scripts/build-load-sql.mjs';
 import { cardCost, cardSlots, cardTime, cardTitle, firstSentence, fileKey, hoursWhen, sessionWhen } from '../scripts/cards/card-text.mjs';
 import { layoutCard, photoFit, renderCard, scenePicture, MAX_BYTES } from '../scripts/cards/render.mjs';
@@ -213,7 +214,7 @@ describe('the build', () => {
     cpSync(FIXTURES, data, { recursive: true });
     const out = join(tmp, 'out');
     const sqlPath = join(tmp, 'cards.sql');
-    const first = await buildCards({ dataDir: data, photoDir, out, sqlPath, now: NOW, threads: 2 });
+    const first = await buildCards({ dataDir: data, photoDir, out, sqlPath, stockDir: join(tmp, 'no-stock'), now: NOW, threads: 2 });
     assert.deepEqual(first.errors, []);
     // sf9001: 2, sf9002: 1, sf9003: 1, sf9004: 2 (sat, sun), sf9005: 1, sf9006: 1.
     assert.equal(first.cards, 8);
@@ -254,7 +255,7 @@ describe('the build', () => {
     }
 
     // A second build draws nothing.
-    const second = await buildCards({ dataDir: data, photoDir, out, sqlPath, now: NOW, threads: 2 });
+    const second = await buildCards({ dataDir: data, photoDir, out, sqlPath, stockDir: join(tmp, 'no-stock'), now: NOW, threads: 2 });
     assert.equal(second.drawn, 0);
     assert.equal(second.removed, 0);
     assert.deepEqual(readdirSync(dir).sort(), files);
@@ -264,7 +265,7 @@ describe('the build', () => {
     const records = JSON.parse(readFileSync(recordsPath, 'utf8'));
     records.records.find((r) => r.id === 'sf9004').price.amount = 30;
     writeFileSync(recordsPath, JSON.stringify(records));
-    const third = await buildCards({ dataDir: data, photoDir, out, sqlPath, now: NOW, threads: 2 });
+    const third = await buildCards({ dataDir: data, photoDir, out, sqlPath, stockDir: join(tmp, 'no-stock'), now: NOW, threads: 2 });
     assert.equal(third.drawn, 2);
     assert.equal(third.removed, 2);
     const now = readdirSync(dir).sort();
@@ -333,6 +334,64 @@ describe('the deploy check', () => {
     assert.equal(ok.status, 1);
     rmSync(swapped.dir, { recursive: true, force: true });
     assert.equal(existsSync(swapped.dir), false);
+  });
+});
+
+describe('scene cards', () => {
+  // The mean colour of a part of a card.
+  const mean = async (jpeg, left, top, width, height) =>
+    (await sharp(await sharp(jpeg).extract({ left, top, width, height }).toBuffer()).stats()).channels.map((c) => Math.round(c.mean));
+  const near = (a, b, by = 6) => a.every((v, i) => Math.abs(v - b[i]) <= by);
+
+  test('a stock photo takes the drawing\'s place with its credit, and a card is drawn again only when its parts change', async () => {
+    const stock = join(tmp, 'stock');
+    const out = join(tmp, 'scenes-out');
+    mkdirSync(stock);
+    const card = (key) => join(out, SCENES_SUBDIR, `${key}.jpg`);
+    assert.equal(await buildSceneCards(out, join(tmp, 'no-stock')), 30);
+    const drawing = readFileSync(card('museum'));
+    const other = readFileSync(card('gig'));
+
+    const photo = join(stock, 'museum.jpg');
+    await sharp({ create: { width: 1600, height: 900, channels: 3, background: '#a03020' } }).jpeg().toFile(photo);
+    writeFileSync(join(stock, 'credits.json'), JSON.stringify({ museum: 'Stock photo: A Name, CC0' }));
+    // Every file made an hour ago, and every card half an hour ago, so nothing is due.
+    const age = (path, minutes) => utimesSync(path, new Date(Date.now() - minutes * 60000), new Date(Date.now() - minutes * 60000));
+    const settle = () => {
+      for (const p of [photo, join(stock, 'credits.json'), stock]) age(p, 60);
+      for (const f of readdirSync(join(out, SCENES_SUBDIR))) age(join(out, SCENES_SUBDIR, f), 30);
+    };
+    assert.equal(await buildSceneCards(out, stock), 30, 'the photo folder is new');
+    const made = readFileSync(card('museum'));
+    assert.notDeepEqual(made, drawing);
+    assert.deepEqual(readFileSync(card('gig')), other, 'a scene with no photo keeps its drawing');
+    const meta = await sharp(made).metadata();
+    assert.deepEqual([meta.width, meta.height, meta.format], [1080, 1080, 'jpeg']);
+    assert.ok(near(await mean(made, 100, 500, 880, 400), [160, 48, 32]), 'the photo fills the square, also below a card\'s picture');
+    assert.ok(near(await mean(made, 400, 52, 100, 6), [255, 255, 255]), 'the label is on top');
+    const plain = await renderScenePhoto(photo, '');
+    assert.ok(near(await mean(plain, 700, 1040, 360, 30), [160, 48, 32]));
+    assert.ok(!near(await mean(made, 700, 1040, 360, 30), [160, 48, 32]), 'the credit is at the bottom right');
+    assert.ok(near(await mean(made, 700, 426, 360, 44), [160, 48, 32]), 'and nowhere else');
+
+    settle();
+    assert.equal(await buildSceneCards(out, stock), 0);
+    age(photo, 10);
+    assert.equal(await buildSceneCards(out, stock), 1, 'a new photo');
+    settle();
+    age(join(stock, 'credits.json'), 10);
+    assert.equal(await buildSceneCards(out, stock), 30, 'new credits');
+    settle();
+    rmSync(photo);
+    await buildSceneCards(out, stock);
+    assert.deepEqual(readFileSync(card('museum')), drawing, 'without its photo the scene is drawn again');
+  });
+
+  test('a photo full of detail still gives a scene card under 200 KB', async () => {
+    const file = join(tmp, 'noise.jpg');
+    await sharp({ create: { width: 1080, height: 1080, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 40 } } }).jpeg({ quality: 95 }).toFile(file);
+    const jpeg = await renderScenePhoto(file, 'Stock photo: A Name, CC0');
+    assert.ok(jpeg.length <= SCENE_MAX_BYTES, `${jpeg.length} bytes`);
   });
 });
 

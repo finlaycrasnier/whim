@@ -175,9 +175,9 @@ A card shows the first of these that the collector can read:
 1. The event's own photo (`activities.photo`), credited to its site.
 2. A photo of the venue, credited with its author and licence.
 3. A stock photo for the kind of activity (its scene), credited as stock. The activity's public id picks one from the list, so events of one kind differ and each event keeps its photo.
-4. The scene card, a drawing.
+4. The scene card: the connector's own stock photo for the kind, or a drawing where no photo exists. A new event shows it until its card is drawn.
 
-`src/place-photos.json` lists the venue and stock photos with their credits, and `src/place-photos.js` looks them up. A venue's key is its city and its name as `placeKey` writes it. The lookup tries the whole name, then the part before the first comma, dash or bracket. The file is generated and ships inside the Worker, so a new list needs a deploy.
+`src/place-photos.json` lists the venue and stock photos with their credits, and `src/place-photos.js` looks them up. A venue's key is its city and its name as `placeKey` writes it. The lookup tries the whole name, then the part before the first comma, dash or bracket. A stock list belongs to a scene, or to a scene in one city (`london|tour`), and the city's list comes first. The file is generated and ships inside the Worker, so a new list needs a deploy.
 
 `collector_cards.photo` names the photo the card uses, and `activities.photo` holds only the event's own. When a job cannot use the event's own photo (refused, missing, over 1.5 MB or not an image), it writes the fallback to the card row and goes back to the queue, so one run reads one photo. A host that gives no answer gets four runs before the fallback takes over. When the fallback fails too, the job ends and the scene stays. An own photo that a merged record brings later replaces a fallback.
 

@@ -5,6 +5,7 @@ import { sqliteAvailable } from '../../worker/test/support/fake-d1.js';
 import { SCENE_KEYS } from '../../worker/scripts/cards/event-scene.mjs';
 import DATA from '../src/place-photos.json' with { type: 'json' };
 import { photoBook, placeKey } from '../src/place-photos.js';
+import { areaByKey } from '../src/areas.js';
 import { OWN_PHOTO_RUNS, PHOTO_MAX_BYTES, cardHtml } from '../src/cards.js';
 import { refuseBeforeFetch } from '../src/fetch-routine.js';
 import { addJobs } from '../src/jobs.js';
@@ -51,6 +52,13 @@ test('the venue comes before stock, and stock is spread over events but the same
   assert.equal(fallbackPhoto({ city: 'san_francisco', place: 'Elsewhere', scene: 'film', seed: 'x' }), null);
 });
 
+test('a city\'s own stock list comes first, and another city takes the general one', () => {
+  const { fallbackPhoto, creditOf } = photoBook({ places: {}, stock: { tour: [['general', 'Stock photo: G, CC0']], 'san_francisco|tour': [['bridge', 'Stock photo: S, CC0']], 'watford|tour': [] } });
+  const at = (city) => fallbackPhoto({ city, place: 'Old Town', scene: 'tour', seed: 'x' });
+  assert.deepEqual(['san_francisco', 'london', 'watford'].map(at), ['bridge', 'general', 'general']);
+  assert.equal(creditOf('bridge'), 'Stock photo: S, CC0');
+});
+
 test('a listed photo has its own credit, and any other names its site', () => {
   const { creditOf } = photoBook(LIST);
   assert.equal(creditOf(VENUE), 'Photo: A <b> & Co, CC BY-SA 2.0');
@@ -62,12 +70,15 @@ test('a listed photo has its own credit, and any other names its site', () => {
 test('the shipped list holds readable addresses, credits, keys the lookup finds and known scenes', () => {
   for (const [key, [url, credit]] of Object.entries(DATA.places)) {
     const [city, name] = key.split('|');
+    assert.ok(areaByKey(city), key);
     assert.equal(placeKey(city, name), key);
     assert.equal(refuseBeforeFetch(url), null, url);
     assert.match(credit, /^Photo: \S/, key);
   }
   for (const [scene, list] of Object.entries(DATA.stock)) {
-    assert.ok(SCENE_KEYS.includes(scene), scene);
+    const [name, city = null] = scene.split('|').reverse();
+    assert.ok(SCENE_KEYS.includes(name), scene);
+    assert.ok(city === null || areaByKey(city), scene);
     for (const [url, credit] of list) {
       assert.equal(refuseBeforeFetch(url), null, url);
       assert.match(credit, /^Stock photo: \S/, url);

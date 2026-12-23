@@ -81,4 +81,4 @@ The collected event records are not in this repo and the licence does not cover 
 - **Libraries that run in the Workers**: [`@cloudflare/workers-oauth-provider`](https://github.com/cloudflare/workers-oauth-provider) (MIT), [`@cloudflare/puppeteer`](https://github.com/cloudflare/puppeteer) (Apache 2.0) and [`jose`](https://github.com/panva/jose) (MIT).
 - **Libraries that draw the cards and run the tests**: `satori` and `@resvg/resvg-js` (MPL 2.0), `sharp` (Apache 2.0), `opentype.js`, `vitest` and `@cloudflare/vitest-plugin` (MIT).
 
-npm installs the libraries. This repo holds no copy of them. The mascots, scenes, icons and cards are Whim's own drawings.
+npm installs the libraries. This repo holds no copy of them. The mascots, scenes and icons are Whim's own drawings. The stock photos in `worker/scripts/cards/stock/` are CC0, and `credits.json` there names their authors.
