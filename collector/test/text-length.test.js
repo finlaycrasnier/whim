@@ -249,3 +249,15 @@ test('the fix pass says which parts are short, or missing, and leaves long enoug
   // A text with no parts (the model sent one string) gets the plain count.
   assert.deepEqual(fixNotes(texts, { rewrite: null, profile: null }), ['rewrite has 33 words, needs 40 to 80']);
 });
+
+// The Watford area covers St Albans too. Without the address the models put a St Albans venue in Watford.
+test('every model call that writes or checks a text carries the address of the event', { skip }, async () => {
+  const first = { ...GOOD, rewrite_parts: rewriteParts([8, 4, 8, 9, 5]) };
+  const { calls, staging, env } = await modelJobFor(scriptedAi({ first, fix: { rewrite_parts: rewriteParts([10, 10, 10, 10, 10]) } }));
+  assert.equal(staging.state, 'live');
+  const { address } = JSON.parse(env.d1.rows(`SELECT record FROM collector_staging WHERE state = 'live'`)[0].record).place;
+  assert.ok(address, 'the made-up event has an address');
+  const texts = calls.filter((c) => c.step !== 'embed');
+  assert.deepEqual(texts.map((c) => c.step), ['write', 'fix', 'check']);
+  for (const c of texts) assert.ok(c.user.includes(JSON.stringify(address)), `the ${c.step} call has the address`);
+});
