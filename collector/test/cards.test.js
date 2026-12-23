@@ -79,6 +79,24 @@ test('a card job draws the card, stores it under its hash and counts one KV writ
   assert.equal((await screenshotJob(deps, job)).outcome, 'skipped');
 });
 
+test('a second run of the same card job keeps the card the first run stored', { skip }, async () => {
+  const { env, deps, job } = await cardEnv();
+  const put = env.cards.put.bind(env.cards);
+  // The other delivery of the job stores the same page under the same key while this run draws.
+  env.cards.put = async (key, value) => {
+    await put(key, value);
+    env.d1.db.prepare(`UPDATE collector_cards SET kv_key = ?, bytes = ?, updated_at = '2026-12-13T01:00:00Z'`).run(key, value.length);
+  };
+  assert.equal((await screenshotJob(deps, job)).outcome, 'later');
+  deps.nowMs += 5000;
+  env.d1.db.exec(`UPDATE collector_jobs SET state = 'sent'`);
+  const r = await screenshotJob(deps, job);
+  assert.equal(r.outcome, 'done', JSON.stringify(r));
+  assert.deepEqual([...env.cards.map.get(r.key)], [...SHOT]);
+  assert.deepEqual(env.d1.rows('SELECT kv_key FROM collector_cards'), [{ kv_key: r.key }]);
+  assert.equal(env.d1.rows('SELECT state FROM collector_jobs')[0].state, 'done');
+});
+
 test('past the KV write cap of 100 the card waits for the next day, with no browser and no fetch', { skip }, async () => {
   const { env, deps, job, browserLog } = await cardEnv();
   assert.equal(CAPS.kv_writes, 100);

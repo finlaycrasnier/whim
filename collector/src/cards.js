@@ -160,7 +160,7 @@ export async function screenshotJob(deps, job) {
     `UPDATE collector_cards SET kv_key = ?2, bytes = ?3, updated_at = ?4 WHERE activity_id = ?1 AND kv_key IS NULL AND updated_at = ?5`,
     activityId, key, jpeg.length, utcText(nowMs), row.updated_at,
   ]]);
-  if (stored === 0) {
+  if (stored === 0 && (await db.first(`SELECT kv_key FROM collector_cards WHERE activity_id = ?1`, activityId))?.kv_key !== key) {
     await dropCards(deps, [{ kv_key: key }]);
     await db.run(`UPDATE collector_jobs SET state = 'waiting' WHERE id = ?1`, job.id);
     return { outcome: 'waiting', why: 'the card row changed while the card was drawn' };
