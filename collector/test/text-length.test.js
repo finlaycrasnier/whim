@@ -279,3 +279,50 @@ test('the models see the register address that goes live when the record has non
   assert.deepEqual(texts.map((c) => c.step), ['write', 'check']);
   for (const c of texts) assert.ok(c.user.includes(JSON.stringify(where)), `the ${c.step} call has the register address`);
 });
+
+// ---- Does it say what it is ----
+
+const GUESS = answer(50, 40);
+
+test('a record whose checked description still leaves a stranger guessing is held, with the reason', { skip }, async () => {
+  for (const clear of [false, 'false']) {
+    const { result, steps, staging, env } = await modelJobFor(scriptedAi({ first: GOOD, checked: { ...GUESS, clear } }), { source: 'eventbrite' });
+    assert.equal(result.outcome, 'held', JSON.stringify(result));
+    assert.deepEqual(steps, ['write', 'check'], 'no second check and no vector');
+    assert.deepEqual([staging.state, staging.reason], ['held', 'the source does not say what it is']);
+    assert.equal(env.d1.count('activities'), 0);
+  }
+});
+
+test('a clear description, and an answer that leaves clear out, go live', { skip }, async () => {
+  for (const extra of [{ clear: true }, {}]) {
+    const { result, env } = await modelJobFor(scriptedAi({ first: GOOD, checked: { ...GUESS, ...extra } }), { source: 'eventbrite' });
+    assert.equal(result.outcome, 'live', JSON.stringify(result));
+    assert.equal(readBy(env), 'collector:checked');
+  }
+});
+
+test('the answer whose texts are used decides: a second check can make a description clear, or find it unclear', { skip }, async () => {
+  const first = (clear) => ({ ...NEGATED, clear });
+  const cleared = await modelJobFor(scriptedAi({ first: GOOD, checked: [first(false), { ...GUESS, clear: true }] }), { source: 'eventbrite' });
+  assert.equal(cleared.result.outcome, 'live', JSON.stringify(cleared.result));
+  assert.equal(cleared.calls.filter((c) => c.step === 'check')[1].user.includes('"clear"'), false, 'the verdict is not one of the texts to check');
+  const unclear = await modelJobFor(scriptedAi({ first: GOOD, checked: [first(true), { ...GUESS, clear: false }] }), { source: 'eventbrite' });
+  assert.equal(unclear.result.outcome, 'held', JSON.stringify(unclear.result));
+});
+
+test('a venue\'s written texts wait for the same verdict, and go live when no check answers', { skip }, async () => {
+  const bad = { ...NEGATED, clear: false };
+  const held = await modelJobFor(scriptedAi({ first: GOOD, checked: [bad, bad] }));
+  assert.deepEqual([held.result.outcome, held.staging.reason], ['held', 'the source does not say what it is']);
+  const live = await modelJobFor(scriptedAi({ first: GOOD, checked: 'sorry' }));
+  assert.equal(live.result.outcome, 'live', JSON.stringify(live.result));
+  assert.equal(readBy(live.env), 'collector:written');
+});
+
+test('a venue whose page describes an event but not its kind tells the models what it lists', { skip }, async () => {
+  const edit = (env, id) => env.d1.db.prepare(`UPDATE collector_staging SET record = json_set(record, '$.description', 'Doors at 7pm.') WHERE id = ?`).run(id);
+  const { calls, steps } = await modelJobFor(scriptedAi({ first: GOOD }), { source: 'thehorn', edit });
+  assert.deepEqual(steps, ['write', 'check', 'embed']);
+  for (const c of calls.slice(0, 2)) assert.match(c.user, /"listing":"A music night at The Horn/);
+});

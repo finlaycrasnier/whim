@@ -3,7 +3,7 @@
 import { CAPS, utcDay } from './usage.js';
 import { AREA_LIST } from './areas.js';
 import { SOURCE_BY_ID } from './sources.js';
-import { OUTSIDE_AREA } from './golive.js';
+import { OUTSIDE_AREA, UNCLEAR } from './golive.js';
 
 const DAY_MS = 86400000;
 
@@ -14,8 +14,8 @@ export async function dayStatus(db, day) {
   const [usage, runs, staging, failed, sources, state] = await db.batch([
     ['SELECT counter, used FROM collector_usage WHERE day = ?1', day],
     [`SELECT source_id, result, item_count FROM collector_runs WHERE started_at >= ?1 AND started_at < ?2`, from, to],
-    [`SELECT source_id, state, reason = ?3 AS outside, count(*) AS n FROM collector_staging WHERE updated_at >= ?1 AND updated_at < ?2
-      GROUP BY source_id, state, outside`, from, to, OUTSIDE_AREA],
+    [`SELECT source_id, state, reason = ?3 AS outside, reason = ?4 AS unclear, count(*) AS n FROM collector_staging WHERE updated_at >= ?1 AND updated_at < ?2
+      GROUP BY source_id, state, outside, unclear`, from, to, OUTSIDE_AREA, UNCLEAR],
     [`SELECT count(*) AS n FROM collector_failed_jobs WHERE failed_at >= ?1 AND failed_at < ?2`, from, to],
     [`SELECT id, status, reason FROM collector_sources WHERE status IN ('held', 'blocked')`],
     ['SELECT every_days FROM collector_state WHERE id = 1'],
@@ -26,6 +26,8 @@ export async function dayStatus(db, day) {
   const records = {};
   for (const r of staging) records[r.state] = (records[r.state] ?? 0) + r.n;
   const outside = staging.filter((r) => r.outside).reduce((n, r) => n + r.n, 0);
+  // Held because nothing says what the event is: the records are at fault, not the collector (alerts.js).
+  const unclear = staging.filter((r) => r.state === 'held' && r.unclear).reduce((n, r) => n + r.n, 0);
   // The same counts for each city, by the city of the source.
   const cityOf = (sourceId) => SOURCE_BY_ID.get(sourceId)?.city ?? null;
   const cities = {};
@@ -52,6 +54,7 @@ export async function dayStatus(db, day) {
     items_seen: runs.reduce((n, r) => n + r.item_count, 0),
     records,
     outside_area: outside,
+    unclear,
     cities,
     failed_jobs: failed[0]?.n ?? 0,
     held: registered.filter((s) => s.status === 'held').map((s) => s.id),
@@ -68,7 +71,7 @@ export async function dayStatus(db, day) {
 export function statusLine(d) {
   const parts = [
     `${d.day}: ${d.sources_passed} of ${d.sources_read} sources read well, ${d.items_seen} items seen`,
-    `${d.records.live ?? 0} went live, ${d.records.merged ?? 0} merged, ${d.records.skipped ?? 0} skipped${d.outside_area ? ` (${d.outside_area} outside every area)` : ''}, ${d.records.held ?? 0} held`,
+    `${d.records.live ?? 0} went live, ${d.records.merged ?? 0} merged, ${d.records.skipped ?? 0} skipped${d.outside_area ? ` (${d.outside_area} outside every area)` : ''}, ${d.records.held ?? 0} held${d.unclear ? ` (${d.unclear} do not say what they are)` : ''}`,
     ...Object.values(d.cities ?? {}).map((c) => `${c.name}: ${c.sources_passed} of ${c.sources_read} sources, ${c.items_seen} items, ` +
       `${c.records.live ?? 0} live, ${c.records.merged ?? 0} merged, ${c.records.skipped ?? 0} skipped${c.outside_area ? ` (${c.outside_area} outside every area)` : ''}, ${c.records.held ?? 0} held`),
     `${Math.round(d.used.neurons ?? 0)} neurons, ${Math.round((d.used.browser_ms ?? 0) / 1000)} browser seconds, ${d.used.kv_writes ?? 0} KV writes`,

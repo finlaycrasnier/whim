@@ -5,9 +5,10 @@ import { baselineFor, findMerge, homeArea, locate, sentimentFor, slug } from './
 import { AREA_LIST, areaAt } from './areas.js';
 import { SOURCE_BY_ID, rankOf } from './sources.js';
 import { keepOrSkip, kindByRule, KIND_WORDS } from './kind.js';
-import { NEURONS_PER_EVENT, PROMPT_VERSION, activityText, belowFloorOnly, checkTexts, contacts, embed, fixTexts, textProblems, vectorHex, writeTexts } from './model.js';
+import { NEURONS_PER_EVENT, NEURONS_PER_LINE, PROMPT_VERSION, activityText, belowFloorOnly, checkTexts, contacts, embed, fixTexts, textProblems, vectorHex, writeTexts } from './model.js';
 import { ServiceFault, failTry, finishJob, sendLater } from './jobs.js';
 import { sceneOf } from './cards.js';
+import { lineTexts, onlyTitle, withSourcePrice } from './source-line.js';
 import { sourceFact, sourceFacts, statusFromSessions } from './repeats.js';
 import { localDate, publicIdFor, sha256Hex, utcText } from './util.js';
 
@@ -15,6 +16,8 @@ import { localDate, publicIdFor, sha256Hex, utcText } from './util.js';
 export const OUTSIDE_AREA = 'outside every area';
 // The reason of a record that reached its model job with no session left to attend.
 export const NO_FUTURE_SESSION = 'no future session';
+// The reason of a record whose checked description still leaves a stranger guessing. The status line counts these.
+export const UNCLEAR = 'the source does not say what it is';
 
 // The embedding versions the collector can make: the model, the size and the prompt version of the texts.
 export function parseVersion(version) {
@@ -23,18 +26,20 @@ export function parseVersion(version) {
   return { dims: m[1] ? Number(m[1]) : 1024, prompt: m[2] };
 }
 
-// The texts that go live, with the read_by mark, or null when none may. checked: the check model's answers, the latest
-// first. unchecked: the written texts may go live when no checked text keeps the rules. A text a little short goes live
-// at its floor, and a checked one comes before any unchecked one, because the second model has read it against the
-// source.
+// The texts that go live, with the read_by mark, and whether they are clear (checkTexts), or null when none may.
+// checked: the check model's answers, the latest first. unchecked: the written texts may go live when no checked text
+// keeps the rules. A text a little short goes live at its floor, and a checked one comes before any unchecked one,
+// because the second model has read it against the source. Written texts take the verdict of the latest check answer, and with no answer they count as clear.
 function liveTexts(written, checked, { unchecked }) {
-  const full = checked.find((t) => textProblems(t).length === 0);
-  if (full) return { ...full, readBy: 'checked' };
-  const short = checked.find((t) => textProblems(t, { floor: true }).length === 0);
-  if (short) return { ...short, readBy: 'checked-short' };
+  const as = (texts, readBy, clear) => ({ texts: { ...texts, readBy }, clear });
+  const full = checked.find((a) => textProblems(a.texts).length === 0);
+  if (full) return as(full.texts, 'checked', full.clear);
+  const short = checked.find((a) => textProblems(a.texts, { floor: true }).length === 0);
+  if (short) return as(short.texts, 'checked-short', short.clear);
   if (!unchecked) return null;
-  if (textProblems(written).length === 0) return { ...written, readBy: 'written' };
-  if (textProblems(written, { floor: true }).length === 0) return { ...written, readBy: 'written-short' };
+  const clear = checked[0]?.clear ?? true;
+  if (textProblems(written).length === 0) return as(written, 'written', clear);
+  if (textProblems(written, { floor: true }).length === 0) return as(written, 'written-short', clear);
   return null;
 }
 
@@ -57,7 +62,7 @@ export async function modelJob(deps, job) {
     await finishJob(db, job, 'skipped', row ? `staging row is ${row.state}` : 'no staging row', nowMs);
     return { outcome: 'skipped' };
   }
-  const record = JSON.parse(row.record);
+  const record = withSourcePrice(JSON.parse(row.record));
   const home = homeArea(record);
 
   // 1. A record of a stored activity: it stays ready, and the next timer's set update applies it (applyUpdates).
@@ -114,62 +119,73 @@ export async function modelJob(deps, job) {
     return endAs(deps, job, row, 'held', `the active embedding version ${version} is not one the collector makes`);
   }
 
-  // 6. The models, within the neuron cap.
-  if (!usage.has('neurons', NEURONS_PER_EVENT)) {
+  // 6. The texts, within the neuron cap. A record with only a title takes its source's own sentence and the texts written
+  // by hand for it (source-line.js), so no model writes or checks it. A title alone from an open listing site, with no
+  // such sentence, is held: the models invent what it is, and the check passes the invention. The models write the texts
+  // of every other record.
+  let texts = lineTexts(record);
+  if (!texts && rankOf(record.source) === 0 && onlyTitle(record)) return endAs(deps, job, row, 'held', UNCLEAR);
+  if (texts) record.sourceText = `${record.title}. ${texts.description}`;
+  if (!usage.has('neurons', texts ? NEURONS_PER_LINE : NEURONS_PER_EVENT)) {
     await db.run(`UPDATE collector_jobs SET state = 'waiting' WHERE id = ?1`, job.id);
     return { outcome: 'cap' };
   }
   let kind = kindByRule(record);
   const seen = { ...record, place: { ...where.place, address: where.place.address === area.name ? null : where.place.address } };
-  let texts;
   let neurons = 0;
-  try {
-    let wrote = await writeTexts(deps, seen, { decide: kind === null, area: area.words });
-    neurons += wrote.neurons;
-    if (wrote.error) throw new Error(wrote.error);
-    if (kind === null) {
-      if (!wrote.keep) return endAs(deps, job, row, 'skipped', `model: ${wrote.why ?? 'not an activity'}`);
-      kind = wrote.kind;
-      if (!kind) return endAs(deps, job, row, 'held', 'the model gave no kind');
-    }
-    let problems = textProblems(wrote.texts);
-    if (problems.length) {
-      // The fix pass: the model sees its own answer and the word count of each short part, and sends back only the
-      // parts it changes. It runs once, and only when the first answer broke a rule.
-      const fixed = await fixTexts(deps, seen, wrote, { area: area.words });
-      neurons += fixed.neurons;
-      wrote = { ...wrote, texts: fixed.texts, parts: fixed.parts };
-      problems = textProblems(wrote.texts);
-    }
-    texts = wrote.texts;
-    // The check model reads every record, and is also told what the written texts still break.
-    const checked = await checkTexts(deps, { ...seen, kind }, texts, problems);
-    neurons += checked.neurons;
-    const answers = checked.error ? [] : [checked.texts];
-    const broken = answers.length ? textProblems(checked.texts) : [];
-    let fault = null;
-    if (broken.length) {
-      // One more check, on the checked texts, with what they break. Its failure leaves the first answer in place.
-      try {
-        const again = await checkTexts(deps, { ...seen, kind }, checked.texts, broken);
-        neurons += again.neurons;
-        if (!again.error) answers.unshift(again.texts);
-      } catch (err) {
-        fault = err;
+  if (texts === null) {
+    try {
+      let wrote = await writeTexts(deps, seen, { decide: kind === null, area: area.words });
+      neurons += wrote.neurons;
+      if (wrote.error) throw new Error(wrote.error);
+      if (kind === null) {
+        if (!wrote.keep) return endAs(deps, job, row, 'skipped', `model: ${wrote.why ?? 'not an activity'}`);
+        kind = wrote.kind;
+        if (!kind) return endAs(deps, job, row, 'held', 'the model gave no kind');
       }
+      let problems = textProblems(wrote.texts);
+      if (problems.length) {
+        // The fix pass: the model sees its own answer and the word count of each short part, and sends back only the
+        // parts it changes. It runs once, and only when the first answer broke a rule.
+        const fixed = await fixTexts(deps, seen, wrote, { area: area.words });
+        neurons += fixed.neurons;
+        wrote = { ...wrote, texts: fixed.texts, parts: fixed.parts };
+        problems = textProblems(wrote.texts);
+      }
+      texts = wrote.texts;
+      // The check model reads every record, and is also told what the written texts still break.
+      const checked = await checkTexts(deps, { ...seen, kind }, texts, problems);
+      neurons += checked.neurons;
+      const answers = checked.error ? [] : [checked];
+      const broken = answers.length ? textProblems(checked.texts) : [];
+      let fault = null;
+      if (broken.length) {
+        // One more check, on the checked texts, with what they break. Its failure leaves the first answer in place.
+        try {
+          const again = await checkTexts(deps, { ...seen, kind }, checked.texts, broken);
+          neurons += again.neurons;
+          if (!again.error) answers.unshift(again);
+        } catch (err) {
+          fault = err;
+        }
+      }
+      // An open listing site's texts (rank 0) never go live unchecked.
+      const live = liveTexts(texts, answers, { unchecked: rankOf(record.source) >= 1 });
+      if (live) {
+        // The description still does not say what it is: the source does not say, and another try would not either.
+        if (!live.clear) return { ...(await endAs(deps, job, row, 'held', UNCLEAR)), neurons };
+        texts = live.texts;
+      }
+      // The second check could not run: the job waits for the service, and uses up no try.
+      else if (fault instanceof ServiceFault) throw fault;
+      // Far too short and nothing else wrong: another try would write the same short texts, so the record is held.
+      else if ([texts, ...answers.map((a) => a.texts)].every(belowFloorOnly)) {
+        return { ...(await endAs(deps, job, row, 'held', `texts too short after the fix pass: ${textProblems(texts, { floor: true }).join('; ')}`.slice(0, 280))), neurons };
+      } else throw new Error(`texts break the rules: ${textProblems(answers[0]?.texts ?? texts).slice(0, 3).join('; ')}`);
+    } catch (err) {
+      const how = await failTry(deps, job, err);
+      return { outcome: how, neurons };
     }
-    // An open listing site's texts (rank 0) never go live unchecked.
-    const live = liveTexts(texts, answers, { unchecked: rankOf(record.source) >= 1 });
-    if (live) texts = live;
-    // The second check could not run: the job waits for the service, and uses up no try.
-    else if (fault instanceof ServiceFault) throw fault;
-    // Far too short and nothing else wrong: another try would write the same short texts, so the record is held.
-    else if ([texts, ...answers].every(belowFloorOnly)) {
-      return { ...(await endAs(deps, job, row, 'held', `texts too short after the fix pass: ${textProblems(texts, { floor: true }).join('; ')}`.slice(0, 280))), neurons };
-    } else throw new Error(`texts break the rules: ${textProblems(answers[0] ?? texts).slice(0, 3).join('; ')}`);
-  } catch (err) {
-    const how = await failTry(deps, job, err);
-    return { outcome: how, neurons };
   }
 
   // 7. The vector.

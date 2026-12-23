@@ -261,7 +261,7 @@ describe('a pick without a usable card keeps the placeholder', { skip }, () => {
     const now = await recommend(env, { reason: 'daily' });
     assert.deepEqual(withoutId(now), withoutId(before));
     assert.equal(now.structuredContent.image_url, placeholderUrl);
-    assert.match(now.content[0].text, /\nActivity: Harbour Museum\n/);
+    assert.match(now.content[0].text, /\nActivity: Harbour Museum\. Old ships and maps\.\n/);
     assert.equal(now.content[1].data, CARD_PNGS.placeholder.base64);
     assert.deepEqual(env.ASSETS.calls, []);
     assert.equal(env.LOG.entries().some((e) => e.kind === 'card_error'), false);
@@ -336,9 +336,31 @@ describe('a collected activity takes its card in the lookup order', { skip }, ()
     const r = await recommend(env, { reason: 'daily' });
     assert.equal(r.structuredContent.image_url, `${ORIGIN}/cards/c/sfc0123456789-89abcdef.jpg`);
     assert.deepEqual(r.content[1], { type: 'image', data: Buffer.from(KV_JPEG).toString('base64'), mimeType: 'image/jpeg' });
-    assert.match(r.content[0].text, /^Photo: https:\/\/whim\.finlaycrasnier\.com\/cards\/c\/sfc0123456789-89abcdef\.jpg\nActivity: Harbour Museum\n/);
+    assert.match(r.content[0].text, /^Photo: https:\/\/whim\.finlaycrasnier\.com\/cards\/c\/sfc0123456789-89abcdef\.jpg\nActivity: Harbour Museum\. Old ships and maps\.\nWhen: /);
     assert.deepEqual(env.ASSETS.calls, []);
     assert.equal(env.LOG.entries().some((e) => e.kind === 'card_error'), false);
+  });
+
+  test('a pick known only by its name says what it is, where and what it costs, in the lines an old copy of the rules repeats', async () => {
+    const env = collectedEnv({ kvKey: null });
+    const about = 'A free guided walking tour in San Francisco, led by local volunteers from San Francisco City Guides.';
+    const walk = addActivity(env.DB, { ...TP01, public_id: 'tp09', hours_kind: null, title: 'Invented Alley Stories', description: about, place_name: 'Example Square', address: '1 Example St', price_amount: 0, price_text: 'Free, donations welcome' });
+    const [startsAt, endsAt] = ['2026-12-05T21:00:00Z', '2026-12-05T23:00:00Z'];
+    const session = { id: addSession(env.DB, walk.id, { starts_at: startsAt, ends_at: endsAt }), startsAt, endsAt, startOn: null };
+    const r = await recommend(env, {}, { matchActivity: pickStub('tp09', session) });
+    const lines = r.content[0].text.split('\n');
+    assert.deepEqual(lines.slice(1, 6), [
+      `Activity: Invented Alley Stories. ${about}`,
+      'When: Sat 2026-12-05, 13:00-15:00',
+      'Where: Example Square',
+      'Cost: Free, donations welcome',
+      'Ask: whether they want to go',
+    ]);
+    assert.ok(lines.includes(`About: ${about}`));
+    assert.ok(lines.includes('Place: Example Square, 1 Example St'));
+    const { idea, hook, where, details } = r.structuredContent;
+    assert.deepEqual({ idea, hook, where }, { idea: 'Invented Alley Stories', hook: about, where: 'Example Square' });
+    assert.equal(details.about, about);
   });
 
   test('then the scene card when the collector card is not drawn yet', async () => {

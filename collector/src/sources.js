@@ -26,8 +26,13 @@
 //               such an item drops is cancelled (golive.js applyUpdates)
 //   placeRules  tribe only: for a feed whose events carry no venue, rules that read the place from the title or the
 //               description (see placeFromRules in parse/feeds.js). An event no rule places is left out.
-//   about       a sentence that says what the source's events are, used as an item's description when the feed gives
-//               none (parse/common.js tidyItems), so the model does not guess from the title
+//   about       a true sentence that says what the source's events are, or a function of the item for a source that
+//               lists several kinds (null for a kind it cannot name). It is the description of an event whose page
+//               gives none, word for word, so no model guesses from the title (source-line.js)
+//   texts       with about: the key of the hand-written rewrite and profile of such an event (source-line.js
+//               LINE_TEXTS), or a function of the item
+//   aboutBefore an older about, which records staged with it still hold
+//   price       { cents, text, why }: what every event of the source costs, used when the page gives no price
 // The parser flags of jsonld (listingJsonLd, listingItems, ignoreEndDate, localZ, defaultPlace), links
 // (itemPattern, skipPattern, stripQuery, urlDate), ical (localZ) and tmlist (maxPages) are described in those
 // parsers. ape, roxie and seetickets read one page that lists every event, and take the venue from defaultPlace.
@@ -45,10 +50,18 @@ const ZEN_CENTER_PLACE_RULES = [
 // The San Francisco venues whose sites run one WordPress ticketing plugin (parse/tmevent.js): a list page of event
 // links, then an event page for each. Every venue's robots.txt asks for a 10 second pause (fetch-rules.js sets it).
 // The Independent's home page lists all its events; the others list some on each page and link the next.
-const ticketingVenue = ({ id, name, host, place, kind = 'live_shows' }) => ({
+const ticketingVenue = ({ id, name, host, place, kind = 'live_shows', ...rest }) => ({
   id, city: 'san_francisco', name: `${name} (venue site)`, parser: 'tmlist', itemParser: 'tmevent', every: 7, recurring: true, kind, maxPages: 8,
-  start: () => [{ url: `https://${host}/` }], defaultPlace: { name, address: place, lat: null, lon: null },
+  start: () => [{ url: `https://${host}/` }], defaultPlace: { name, address: place, lat: null, lon: null }, ...rest,
 });
+// The Castro shows films, music and comedy. Its cards' category words (parse/ape.js) say which one an event is. Any
+// other category names no kind.
+const castroKind = (item) => {
+  const words = String(item.category ?? '').split(', ');
+  return words.includes('film') ? 'film' : words.includes('live music') ? 'music' : words.includes('comedy') ? 'comedy' : null;
+};
+const CASTRO = "at the Castro Theatre, a historic theatre in San Francisco's Castro district.";
+const CASTRO_ABOUT = { film: `A film screening ${CASTRO}`, music: `A concert ${CASTRO}`, comedy: `A comedy show ${CASTRO}` };
 const numbered = (base, count) => Array.from({ length: count }, (_, i) => ({ url: `${base}?page=${i + 1}` }));
 
 // Eventbrite's listing pages for one area: the area's place pages, then each event's own page (JSON-LD). Anyone can
@@ -68,7 +81,12 @@ export const SOURCES = Object.freeze([
   { id: 'fortmason', city: 'san_francisco', name: 'Fort Mason Center events feed', json: true, parser: 'tribe', every: 7, recurring: true, kind: null, start: tribe('https://fortmason.org'), defaultPlace: { name: 'Fort Mason Center for Arts & Culture', address: '2 Marina Blvd, San Francisco, CA 94123', lat: null, lon: null } },
   { id: 'gggp', city: 'san_francisco', name: 'Gardens of Golden Gate Park events feed', json: true, parser: 'tribe', every: 7, recurring: true, kind: null, start: tribe('https://gggp.org') },
   { id: 'sfzc', city: 'san_francisco', name: 'San Francisco Zen Center events feed', json: true, parser: 'tribe', every: 7, recurring: true, kind: 'wellbeing', start: tribe('https://www.sfzc.org'), placeRules: ZEN_CENTER_PLACE_RULES },
-  { id: 'cityguides', city: 'san_francisco', name: 'San Francisco City Guides tours feed', json: true, parser: 'tribe', every: 7, recurring: true, kind: 'outdoors', start: tribe('https://www.sfcityguides.org'), about: 'A guided walking tour led by San Francisco City Guides volunteers.' },
+  {
+    id: 'cityguides', city: 'san_francisco', name: 'San Francisco City Guides tours feed', json: true, parser: 'tribe', every: 7, recurring: true, kind: 'outdoors', start: tribe('https://www.sfcityguides.org'),
+    about: 'A free guided walking tour in San Francisco, led by local volunteers from San Francisco City Guides.', texts: 'walk',
+    aboutBefore: 'A guided walking tour led by San Francisco City Guides volunteers.',
+    price: { cents: 0, text: 'Free, donations welcome', why: 'City Guides tours are free and take donations; the feed gives no price' },
+  },
   {
     id: 'giants', city: 'san_francisco', name: 'Giants home games (MLB schedule data)', json: true, parser: 'mlb', every: 7, recurring: true, kind: 'exercise_and_sport',
     start: (nowMs, area) => [{ url: `https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=137&startDate=${day(nowMs, 0, area)}&endDate=${day(nowMs, 120, area)}&hydrate=venue` }],
@@ -84,19 +102,19 @@ export const SOURCES = Object.freeze([
   { id: 'sfpl', city: 'san_francisco', name: 'San Francisco Public Library events', parser: 'sfpl', every: 7, recurring: true, kind: null, start: () => [{ url: 'https://sfpl.org/events?page=0' }], maxPages: 40 },
   { id: 'dnalounge', city: 'san_francisco', name: 'DNA Lounge (calendar feed)', parser: 'ical', every: 1, recurring: true, kind: 'live_shows', start: () => [{ url: 'https://cdn.dnalounge.com/calendar/dnalounge.ics' }], home: 'https://www.dnalounge.com/calendar/' },
   { id: 'cafedunord', city: 'san_francisco', name: 'Cafe du Nord', parser: 'links', itemParser: 'jsonld', every: 7, recurring: true, kind: 'live_shows', itemPattern: '^https://cafedunord\\.com/shows/\\d{4}-\\d{2}-\\d{2}-[a-z0-9-]+$', start: () => [{ url: 'https://cafedunord.com/shows' }] },
-  { id: '1015folsom', city: 'san_francisco', name: '1015 Folsom', parser: 'links', itemParser: 'jsonld', every: 7, recurring: true, kind: 'live_shows', itemPattern: '^https://1015\\.com/events/[a-z0-9-]+-[0-9a-f]{8}-[0-9a-f]{3}/$', start: () => [{ url: 'https://1015.com/calendar' }] },
+  { id: '1015folsom', city: 'san_francisco', name: '1015 Folsom', parser: 'links', itemParser: 'jsonld', every: 7, recurring: true, kind: 'live_shows', itemPattern: '^https://1015\\.com/events/[a-z0-9-]+-[0-9a-f]{8}-[0-9a-f]{3}/$', start: () => [{ url: 'https://1015.com/calendar' }], about: "A club night at 1015 Folsom, a nightclub in San Francisco's SoMa.", texts: 'club' },
   // Venue sites. The five on the ticketing plugin share one parser; the Castro and Bill Graham Civic (Another Planet
   // Entertainment) list every coming show on their home page; the Roxie lists its screenings on one calendar page.
   ticketingVenue({ id: 'independent', name: 'The Independent', host: 'www.theindependentsf.com', place: '628 Divisadero St, San Francisco, CA 94117' }),
-  ticketingVenue({ id: 'augusthall', name: 'August Hall', host: 'www.augusthallsf.com', place: '420 Mason St, San Francisco, CA 94102' }),
-  ticketingVenue({ id: 'brickandmortar', name: 'Brick and Mortar Music Hall', host: 'www.brickandmortarmusic.com', place: '1710 Mission St, San Francisco, CA 94103' }),
-  ticketingVenue({ id: 'neckofthewoods', name: 'Neck of the Woods', host: 'www.neckofthewoodssf.com', place: '406 Clement St, San Francisco, CA 94118' }),
+  ticketingVenue({ id: 'augusthall', name: 'August Hall', host: 'www.augusthallsf.com', place: '420 Mason St, San Francisco, CA 94102', about: 'A concert at August Hall, a music venue near Union Square in San Francisco.', texts: 'music' }),
+  ticketingVenue({ id: 'brickandmortar', name: 'Brick and Mortar Music Hall', host: 'www.brickandmortarmusic.com', place: '1710 Mission St, San Francisco, CA 94103', about: "A live music show at Brick and Mortar Music Hall, a small venue in San Francisco's Mission District.", texts: 'music' }),
+  ticketingVenue({ id: 'neckofthewoods', name: 'Neck of the Woods', host: 'www.neckofthewoodssf.com', place: '406 Clement St, San Francisco, CA 94118', about: "A night at Neck of the Woods, a bar and live music venue in San Francisco's Richmond District.", texts: 'bar' }),
   ticketingVenue({ id: 'bimbos', name: "Bimbo's 365 Club", host: 'bimbos365club.com', place: '1025 Columbus Ave, San Francisco, CA 94133' }),
-  { id: 'castro', city: 'san_francisco', name: 'The Castro Theatre (venue site)', parser: 'ape', every: 7, recurring: true, kind: null, start: () => [{ url: 'https://thecastro.com/' }], defaultPlace: { name: 'The Castro Theatre', address: '429 Castro St, San Francisco, CA 94114', lat: null, lon: null } },
-  { id: 'billgrahamcivic', city: 'san_francisco', name: 'Bill Graham Civic Auditorium (venue site)', parser: 'ape', every: 7, recurring: true, kind: 'live_shows', start: () => [{ url: 'https://billgrahamcivic.com/' }], defaultPlace: { name: 'Bill Graham Civic Auditorium', address: '99 Grove St, San Francisco, CA 94102', lat: null, lon: null } },
-  { id: 'roxie', city: 'san_francisco', name: 'Roxie Theater (calendar page)', parser: 'roxie', every: 7, kind: 'film', start: () => [{ url: 'https://roxie.com/calendar/' }], defaultPlace: { name: 'Roxie Theater', address: '3117 16th St, San Francisco, CA 94103', lat: null, lon: null } },
-  { id: 'gamh', city: 'san_francisco', name: 'Great American Music Hall (calendar page)', parser: 'seetickets', every: 7, recurring: true, kind: 'live_shows', start: () => [{ url: 'https://gamh.com/calendar/' }], defaultPlace: { name: 'Great American Music Hall', address: "859 O'Farrell St, San Francisco, CA 94109", lat: null, lon: null } },
-  { id: 'biscuitsandblues', city: 'san_francisco', name: 'Biscuits and Blues', parser: 'links', itemParser: 'jsonld', every: 7, recurring: true, kind: 'live_shows', itemPattern: '^https://www\\.biscuitsandblues\\.com/find-a-show/\\d{8}[a-z0-9]+$', urlDate: '/(\\d{4})(\\d{2})(\\d{2})[a-z0-9]+$', start: () => [{ url: 'https://www.biscuitsandblues.com/find-a-show' }] },
+  { id: 'castro', city: 'san_francisco', name: 'The Castro Theatre (venue site)', parser: 'ape', every: 7, recurring: true, kind: null, start: () => [{ url: 'https://thecastro.com/' }], defaultPlace: { name: 'The Castro Theatre', address: '429 Castro St, San Francisco, CA 94114', lat: null, lon: null }, about: (item) => CASTRO_ABOUT[castroKind(item)] ?? null, texts: castroKind },
+  { id: 'billgrahamcivic', city: 'san_francisco', name: 'Bill Graham Civic Auditorium (venue site)', parser: 'ape', every: 7, recurring: true, kind: 'live_shows', start: () => [{ url: 'https://billgrahamcivic.com/' }], defaultPlace: { name: 'Bill Graham Civic Auditorium', address: '99 Grove St, San Francisco, CA 94102', lat: null, lon: null }, about: "A show at Bill Graham Civic Auditorium, a large venue in San Francisco's Civic Center.", texts: 'show' },
+  { id: 'roxie', city: 'san_francisco', name: 'Roxie Theater (calendar page)', parser: 'roxie', every: 7, kind: 'film', start: () => [{ url: 'https://roxie.com/calendar/' }], defaultPlace: { name: 'Roxie Theater', address: '3117 16th St, San Francisco, CA 94103', lat: null, lon: null }, about: "A film screening at the Roxie Theater, an independent cinema in San Francisco's Mission District.", texts: 'film' },
+  { id: 'gamh', city: 'san_francisco', name: 'Great American Music Hall (calendar page)', parser: 'seetickets', every: 7, recurring: true, kind: 'live_shows', start: () => [{ url: 'https://gamh.com/calendar/' }], defaultPlace: { name: 'Great American Music Hall', address: "859 O'Farrell St, San Francisco, CA 94109", lat: null, lon: null }, about: 'A concert at the Great American Music Hall, a historic music venue in San Francisco.', texts: 'music' },
+  { id: 'biscuitsandblues', city: 'san_francisco', name: 'Biscuits and Blues', parser: 'links', itemParser: 'jsonld', every: 7, recurring: true, kind: 'live_shows', itemPattern: '^https://www\\.biscuitsandblues\\.com/find-a-show/\\d{8}[a-z0-9]+$', urlDate: '/(\\d{4})(\\d{2})(\\d{2})[a-z0-9]+$', start: () => [{ url: 'https://www.biscuitsandblues.com/find-a-show' }], about: 'A live blues show at Biscuits and Blues, a music club near Union Square in San Francisco.', texts: 'blues' },
 
   // ---- London ----
   // Each UK source below was read once through fetch.py on 15 December 2026 (robots.txt allowed it), and its parser
@@ -122,6 +140,7 @@ export const SOURCES = Object.freeze([
     id: 'thehorn', city: 'watford', name: 'The Horn, St Albans', parser: 'links', itemParser: 'jsonld', every: 1, kind: 'live_shows', recurring: true, stripQuery: true,
     itemPattern: '^https://www\\.thehorn\\.co\\.uk/full-listings/[a-z0-9-]+$', start: () => [{ url: 'https://www.thehorn.co.uk/full-listings' }],
     defaultPlace: { name: 'The Horn', address: 'Victoria Street, St Albans, AL1 3TE', lat: 51.75042, lon: -0.32892 },
+    about: 'A music night at The Horn, a pub and live music venue in St Albans.', texts: 'music',
   },
   {
     id: 'radlett', city: 'watford', name: 'The Radlett Centre', parser: 'links', itemParser: 'jsonld', every: 1, kind: null, ignoreEndDate: true,
