@@ -128,7 +128,7 @@ test('feeds with right times do not change: San Francisco, and London in winter 
 
 test('City Guides: an event with no description takes the source\'s sentence, and one with its own keeps it', () => {
   const [bare, own] = feed('cityguides', { description: '' }, { id: 2, description: '<p>A walk past invented murals.</p>' });
-  assert.equal(bare.description, 'A guided walking tour led by San Francisco City Guides volunteers.');
+  assert.equal(bare.description, 'A free guided walking tour in San Francisco, led by local volunteers from San Francisco City Guides.');
   assert.equal(own.description, 'A walk past invented murals.');
   assert.equal(feed('presidio', { description: '' })[0].description, null, 'a source with no sentence adds nothing');
   const { record } = extract(bare, { source: SOURCE_BY_ID.get('cityguides'), pageUrl: 'https://example.org/', body: '', nowMs: NOW });

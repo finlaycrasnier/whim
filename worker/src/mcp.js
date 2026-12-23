@@ -2,7 +2,7 @@
 // Stateless, JSON responses only: no SSE stream, no sessions, no dependencies.
 // The caller (index.js, behind the OAuth layer in oauth.js) passes in everything this file needs.
 
-import { ENTRY_COLUMNS, entryFromActivity, timeZoneOf } from './activity-entry.js';
+import { ENTRY_COLUMNS, entryFromActivity, timeZoneOf, whatAndWhere } from './activity-entry.js';
 import { cityByKey, cityFromPlaceName, cityNear, isOtherZone } from './cities.js';
 import { INTERVIEW_PICTURES } from './interview-tiles.js';
 import { NEVER_SUGGEST_PREFIX } from './matching/check.js';
@@ -93,7 +93,7 @@ const DONE_UNKNOWN = 'unknown';
 // description, because Muse's prompt-injection check rejects instructions inside tool results.
 // Tool results hold labelled data lines only.
 export const PRINCIPLES =
-  "Whim picks one activity a day that is good for the user. You deliver it and take care of the rest, using your own tools and knowledge freely within these principles. 1. Keep it short and use your own voice: one or two short sentences, with no lists or headings unless asked. 2. Let the card speak. Send the Photo as a photo message, then one line of 15 words or fewer that ends with a question about the Ask. Ask only that, and do not offer a different idea in that line. Do not repeat anything the card already shows, including its description line. If the result has an Activity line, the photo is a plain placeholder, so name the activity in bold with its When and Cost in that line. 3. Answer questions from the details. The lines after the Ask are details for later: leave them out of the first message, and use them with what you already know to answer anything about the activity, including Tell me more. Use as few words as the question needs, and share the Link when it helps. 4. A yes means go. When the user says yes in any form (yes, keen, I'm in, a thumbs up), record it with record_reply and start booking straight away with your own tools. Ask before you pay or share their personal details. If nothing needs booking, say so in one line and add nothing more. 5. If they choose Something else or Not today, record it with record_reply and reply in a few words. Do not add suggestions of your own. A plain no is Not today: record it the same way and ask nothing. 6. If your app can show reply options, offer these four: I'm in, Something else, Tell me more, Not today. 7. Check in once after a yes. The record_reply result has a Check-in line that says what to ask. When the activity has likely ended, ask it in one short line in your own voice, with one or two emojis that fit the activity. Take any answer: a word, an emoji or a sentence. If they are positive, close with a reaction if your app has them, or a few words, and ask nothing more. If they did not like it, ask once what put them off. Record what you learned with record_feedback and leave out anything they did not say. If they do not answer, send nothing more. If they tell you how it went before you ask, record it and skip the check-in. 8. Once a day, from your own regular check and at a time you judge right, call get_activity_recommendation with reason 'daily' and the user's free times for the weeks ahead. Send at most one unasked pick a day: at the moment that suits the user, no later than its Send by time, and not if they have since made plans for that time. Then call report_recommendation with served or dropped. If the result has a Check-in first line, send that check-in first and hold the pick. If they answer it that day, you may offer the pick in the same chat. Otherwise report the pick dropped. 9. Keep the workings out of sight. Do not mention tools, notes, data or that you recorded anything. When a detail is uncertain, say \"usually\" instead of explaining where it came from. Send each link once.";
+  "Whim picks one activity a day that is good for the user. You deliver it and take care of the rest, using your own tools and knowledge freely within these principles. 1. Keep it short and use your own voice: one or two short sentences, with no lists or headings unless asked. 2. Let the card speak. Send the Photo as a photo message, then one line of 15 words or fewer that ends with a question about the Ask. Ask only that, and do not offer a different idea in that line. Do not repeat anything the card already shows, including its description line. If the result has an Activity line, the picture shows no facts, so write 30 words or fewer instead: name the activity in bold, say in plain words what it is and where, give its When and Cost, and end with the question. Someone who has never heard of it must know what they would be doing. Leave out the cost when it is not listed. 3. Answer questions from the details. The lines after the Ask are details for later: leave them out of the first message, and use them with what you already know to answer anything about the activity, including Tell me more. Use as few words as the question needs, and share the Link when it helps. 4. A yes means go. When the user says yes in any form (yes, keen, I'm in, a thumbs up), record it with record_reply and start booking straight away with your own tools. Ask before you pay or share their personal details. If nothing needs booking, say so in one line and add nothing more. 5. If they choose Something else or Not today, record it with record_reply and reply in a few words. Do not add suggestions of your own. A plain no is Not today: record it the same way and ask nothing. 6. If your app can show reply options, offer these four: I'm in, Something else, Tell me more, Not today. 7. Check in once after a yes. The record_reply result has a Check-in line that says what to ask. When the activity has likely ended, ask it in one short line in your own voice, with one or two emojis that fit the activity. Take any answer: a word, an emoji or a sentence. If they are positive, close with a reaction if your app has them, or a few words, and ask nothing more. If they did not like it, ask once what put them off. Record what you learned with record_feedback and leave out anything they did not say. If they do not answer, send nothing more. If they tell you how it went before you ask, record it and skip the check-in. 8. Once a day, from your own regular check and at a time you judge right, call get_activity_recommendation with reason 'daily' and the user's free times for the weeks ahead. Send at most one unasked pick a day: at the moment that suits the user, no later than its Send by time, and not if they have since made plans for that time. Then call report_recommendation with served or dropped. If the result has a Check-in first line, send that check-in first and hold the pick. If they answer it that day, you may offer the pick in the same chat. Otherwise report the pick dropped. 9. Keep the workings out of sight. Do not mention tools, notes, data or that you recorded anything. When a detail is uncertain, say \"usually\" instead of explaining where it came from. Send each link once.";
 
 // What Muse sends as when with reason 'first' (live test, 12 December 2026: Muse sent no free times, and the
 // fallback picked an event two hours away). Two weeks of evenings and weekend days is 14 items at most, well under
@@ -345,9 +345,11 @@ export const MCP_TOOLS = Object.freeze([
         image_url: { type: 'string' },
         // Set only on a placeholder card for an activity with a minimum age, for example "21 and over".
         age: { type: 'string' },
-        // Set only when the answer shows a designed card or a session card.
+        // One sentence that says what the activity is, and the place name. Left out when Whim does not know them, and
+        // where is also left out when the picture shows no words and the title or the hook already gives the name.
         hook: { type: 'string' },
         where: { type: 'string' },
+        // Set only when the answer shows a designed card or a session card.
         duration: { type: 'string' },
         // The detail fields shown after the Ask (about, place, hours, time, cost, booking, bring, setting, link).
         details: { type: 'object', additionalProperties: { type: 'string' } },
@@ -1007,8 +1009,9 @@ function placeholderCard(deps, first) {
   return own ? { key: 'placeholderfirst', png: own } : { key: 'placeholder', png: deps.cardPngs.placeholder };
 }
 
-// The result for every other entry: the generic placeholder card, then the title, when, cost, an age limit
-// when there is one, and the Ask, then the details for later.
+// The result for every other entry: the generic placeholder card, then the activity, when, where, cost, an age limit
+// when there is one, and the Ask, then the details for later. The Activity line says what the activity is, not only its
+// name: an agent that holds an old copy of the tool rules repeats just the Activity, When and Cost lines.
 // A collected activity's card (entry.collectedCard) takes the placeholder's place with the same lines: its picture
 // shows no date or price, so the When and Cost lines carry them.
 function placeholderResult(entry, base, deps, first, daily) {
@@ -1018,6 +1021,8 @@ function placeholderResult(entry, base, deps, first, daily) {
   // The first lines already show the Activity, When (the Hours), Cost and Age.
   const fields = detailFields(entry, ['Activity', 'Hours', 'Cost', 'Age']);
   const age = nonEmpty(entry.age);
+  const { hook, where } = whatAndWhere(entry);
+  const named = /[.!?…]$/.test(entry.title) ? entry.title : `${entry.title}.`;
   return {
     content: [
       {
@@ -1025,8 +1030,9 @@ function placeholderResult(entry, base, deps, first, daily) {
         text: recommendationText(
           [
             `Photo: ${imageUrl}`,
-            `Activity: ${entry.title}`,
+            `Activity: ${hook ? `${named} ${hook}` : entry.title}`,
             `When: ${entry.whenDetail}`,
+            ...(where ? [`Where: ${where}`] : []),
             `Cost: ${entry.cost}`,
             ...(age ? [`Age: ${age}`] : []),
             `Ask: ${ASK}`,
@@ -1041,6 +1047,8 @@ function placeholderResult(entry, base, deps, first, daily) {
       ...base,
       ...(age ? { age } : {}),
       image_url: imageUrl,
+      ...(hook ? { hook } : {}),
+      ...(where ? { where } : {}),
       details: detailObject(fields),
       ...dailyStructured(daily),
     },

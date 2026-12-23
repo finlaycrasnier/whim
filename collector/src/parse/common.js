@@ -24,6 +24,7 @@
 //   approval     true when the host must approve each guest
 //   quotes       { title, time, price, place, age, genre }
 import { decodeEntities, isDay, squash, textOf, utcText } from '../util.js';
+import { sourceLine } from '../source-line.js';
 
 export function emptyItem() {
   return {
@@ -240,7 +241,7 @@ export function tidyItems(items, source) {
       }
       if (NOT_ACTIVITY.test(item.title) || isNotice(item.title)) continue;
     }
-    if (!item.description && source?.about) item.description = source.about;
+    if (!item.description) item.description = sourceLine(source, item);
     out.push(item);
   }
   return out;

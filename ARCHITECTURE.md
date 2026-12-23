@@ -419,13 +419,15 @@ A daily timer writes one job per page, and a queue hands them out one at a time,
 
 Plain code handles facts, locations and merging. One small open model writes each activity's texts and a second, from a different family, checks them. A third turns the text into a vector. Cloudflare counts model work in units called neurons.
 
+Some sources give a title and nothing else, and a model asked to describe a title invents the rest. For those sources Whim holds one true sentence that says what they list, such as "A free guided walking tour in San Francisco", and uses it word for word with hand-written matching texts. No model writes them. For every other event the second model also says whether a stranger would know what it is, and an event that fails is held back.
+
 ```
-neurons per event = 14.0 to write + 14.1 to check + 0.2 for the vector = 28.3, planned as 30
+neurons per event = 14.5 to write + 15.0 to check + 0.2 for the vector = 29.7, planned as 30
 events per day    = 8,000 ÷ 30 = about 265
 ```
 
-- **Where the numbers come from:** 10,000 free neurons a day is a platform limit, and the collector stops at 8,000. The cost per event was worked out from Cloudflare's price list and typical text lengths on 14 December 2026. The plan expected about 45 new events a day. About 3,500 were waiting on 22 December, which is 13 days of work.
-- **Cost:** a larger model wrote the first texts, and nobody has tested whether the smaller ones match as well.
+- **Where the numbers come from:** 10,000 free neurons a day is a platform limit, and the collector stops at 8,000. The cost per event was worked out from Cloudflare's price list and typical text lengths in December 2026. An event known only by its title needs just the vector. The plan expected about 45 new events a day. About 3,500 were waiting on 22 December, which is 13 days of work.
+- **Cost:** a larger model wrote the first texts, and nobody has tested whether the smaller ones match as well. Events known only by their titles share one set of matching texts per kind, so only the title tells them apart.
 
 ### 5.13 The best source owns the record
 

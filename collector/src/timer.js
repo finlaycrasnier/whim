@@ -13,7 +13,8 @@ import { APPLY_QUERIES, applyUpdates } from './golive.js';
 import { JOB_LIFE_MS, MERGE_QUERIES, MODEL_QUEUE_SQL, joinRepeats, mergeRepeats, retireUnusable, sourceFacts } from './repeats.js';
 import { dayStatus, writeStatus } from './status.js';
 import { CAPS, BROWSER_READ_RESERVE_MS, OPS_PER_MESSAGE, utcDay } from './usage.js';
-import { NEURONS_PER_EVENT } from './model.js';
+import { NEURONS_PER_EVENT, NEURONS_PER_LINE } from './model.js';
+import { lineTexts } from './source-line.js';
 import { utcText } from './util.js';
 import { AREA_LIST } from './areas.js';
 import { nightAlerts } from './alerts.js';
@@ -55,25 +56,29 @@ export async function resendStale(deps, steps, extraDelayS = 0, limit = RESEND_M
 
 const PAGE_STEPS = ['list', 'browser', 'item'];
 
-// Shares the night's model jobs between the cities: each gets an equal share, and the share a city cannot use (it has
-// fewer records waiting) goes to the others, in rounds, within the same night. A pick left over after equal shares
-// goes to the cities in list order. demand: { city: records waiting }. Returns { city: jobs }.
-export function fairShare(total, demand) {
-  const keys = Object.keys(demand);
-  const out = Object.fromEntries(keys.map((k) => [k, 0]));
-  let left = Math.max(0, Math.floor(total));
-  let open = keys.filter((k) => demand[k] > 0);
-  while (left > 0 && open.length > 0) {
-    const each = Math.floor(left / open.length);
-    for (const k of open) {
-      if (left === 0) break;
-      const give = Math.min(Math.max(each, 1), demand[k] - out[k], left);
-      out[k] += give;
-      left -= give;
-    }
-    open = open.filter((k) => out[k] < demand[k]);
+// Shares the night's model jobs between the cities. The cities take turns, one record each, in list order. A city with
+// no record left gives its turns to the others, so each gets an equal share and none goes unused. It ends when the jobs
+// run out or no waiting record fits the neurons left; a cheap record still fits when a full one does not.
+// queues: { city: [picks, each with its neurons] }. Returns { order: the picks as they go out, share: { city: jobs } }.
+export function takeTurns(queues, { jobs, neurons }) {
+  const share = Object.fromEntries(Object.keys(queues).map((k) => [k, 0]));
+  const next = { ...share };
+  const order = [];
+  let left = neurons;
+  let open = Object.keys(queues);
+  while (open.length > 0 && order.length < jobs) {
+    open = open.filter((k) => {
+      while (queues[k][next[k]]?.neurons > left) next[k] += 1;
+      const pick = queues[k][next[k]];
+      if (!pick || order.length >= jobs) return false;
+      next[k] += 1;
+      left -= pick.neurons;
+      share[k] += 1;
+      order.push(pick);
+      return true;
+    });
   }
-  return out;
+  return { order, share };
 }
 
 // The queries of one model slice: the read, the new jobs, then sendJobs' own.
@@ -81,29 +86,30 @@ const SLICE_QUERIES = 2 + SEND_QUERIES;
 // The most model jobs one timer run sends.
 const MODELS_MAX = 300;
 
-// The model jobs that the day's neuron cap and queue cap leave room for.
+// The model jobs that the queue cap leaves room for, and the neurons left under the day's cap. No room (jobs 0) when
+// the neurons left do not cover one full record.
 function modelRoom(usage) {
-  const byNeurons = Math.floor(usage.left('neurons') / NEURONS_PER_EVENT);
+  const neurons = usage.left('neurons');
   const byQueue = Math.floor(usage.left('queue_ops') / OPS_PER_MESSAGE / 2);
-  return Math.max(0, Math.min(byNeurons, byQueue, MODELS_MAX));
+  return { jobs: neurons < NEURONS_PER_EVENT ? 0 : Math.max(0, Math.min(byQueue, MODELS_MAX)), neurons };
 }
 
-// Sends model jobs for ready records, shared between the cities by fairShare, so a big London day cannot starve San
+// Sends model jobs for ready records, shared between the cities by takeTurns, so a big London day cannot starve San
 // Francisco. MODEL_QUEUE_SQL (repeats.js) says which records may go and in what order within a city. A record goes to
 // its source's city. Records whose model job waits (a cap stopped it) or whose message expired are picked like new
 // ones, and their job is sent again; a record whose job is on its way is left out, and that job's neurons count as
-// used. The jobs go out in turns, one city after another, so a cap reached late in the day stops each city's last
-// jobs, not one city's. It costs SLICE_QUERIES queries however many sources and cities have records.
+// used. A record that needs no write or check call reserves only its vector's neurons. The jobs go out in turns, one
+// city after another, so a cap reached late in the day stops each city's last jobs, not one city's. It costs
+// SLICE_QUERIES queries however many sources and cities have records.
 async function modelSlice(deps, room) {
   const { db, nowMs } = deps;
-  const rows = room > 0
-    ? await db.all(MODEL_QUEUE_SQL, sourceFacts(nowMs), utcText(nowMs), utcText(nowMs - JOB_LIFE_MS), utcText(nowMs + DAY_MS), room)
+  const rows = room.jobs > 0
+    ? await db.all(MODEL_QUEUE_SQL, sourceFacts(nowMs), utcText(nowMs), utcText(nowMs - JOB_LIFE_MS), utcText(nowMs + DAY_MS), room.jobs)
     : [];
-  const picked = Object.fromEntries(AREA_LIST.map((a) => [a.key, rows.filter((r) => r.city === a.key)]));
-  const share = fairShare(room - (rows[0]?.in_flight ?? 0), Object.fromEntries(Object.entries(picked).map(([k, list]) => [k, list.length])));
-  const queues = Object.entries(picked).map(([city, list]) => list.slice(0, share[city]));
-  const order = [];
-  for (let i = 0; queues.some((q) => i < q.length); i += 1) for (const q of queues) if (i < q.length) order.push(q[i]);
+  const inFlight = rows[0]?.in_flight ?? 0;
+  const picks = rows.map((r) => ({ ...r, neurons: lineTexts({ source: r.source_id, category: r.category, description: r.said }) ? NEURONS_PER_LINE : NEURONS_PER_EVENT }));
+  const queues = Object.fromEntries(AREA_LIST.map((a) => [a.key, picks.filter((r) => r.city === a.key)]));
+  const { order, share } = takeTurns(queues, { jobs: room.jobs - inFlight, neurons: room.neurons - inFlight * NEURONS_PER_EVENT });
   const added = await addJobs(db, { nowMs }, order.filter((r) => r.job_id === null).map((r) => ({ step: 'model', target: r.target, sourceId: r.source_id })));
   const idOf = new Map(added.map((j) => [j.target, j.id]));
   const jobs = order.map((r) => ({ id: r.job_id ?? idOf.get(r.target), step: 'model', target: r.target })).filter((j) => j.id !== undefined);
@@ -165,7 +171,7 @@ export async function morning(deps) {
   // A second model slice with the neurons the night left, so the records of runs that closed since then (above, or
   // after 00:30) do not wait for the next night. It uses the same day's caps, and leaves out the records whose job is
   // on its way.
-  if (usage.stopped() || modelRoom(usage) === 0) out.slice = 'no neurons, queue room or D1 rows left today';
+  if (usage.stopped() || modelRoom(usage).jobs === 0) out.slice = 'no neurons, queue room or D1 rows left today';
   else if (db.queriesLeft() < PREPARE_QUERIES + SLICE_QUERIES) out.slice = 'no D1 queries left';
   else {
     await prepareQueue(deps, CATCH_UP.morning[typeof out.discovery === 'object' ? 'discovery' : 'quiet'], out);

@@ -126,6 +126,8 @@ test('more than 20 model jobs ended failed or held is a fault, 20 is not', () =>
   const a = alertFor({ data: data({ records: { failed: 9, held: 12 } }) });
   assert.deepEqual(a.faults.map((f) => f.code), ['model_jobs']);
   assert.match(a.body, /21 records ended held or failed yesterday \(9 failed, 12 held/);
+  // Records whose page does not say what they are do not count: the check did its work.
+  assert.deepEqual(alertFor({ data: data({ records: { failed: 9, held: 60 }, unclear: 55 }) }).faults, []);
 });
 
 test('a source newly held or blocked is a fault, and one already known is not', () => {

@@ -17,7 +17,7 @@ Run the queries from `worker/` with `npx wrangler d1 execute whim --remote --com
 
 1. `SELECT source_id, result, max(started_at) FROM collector_runs GROUP BY 1, 2`: when each source last read well. Event sites change, so expect some to have stopped after a few months.
 2. `SELECT * FROM collector_failed_jobs ORDER BY id DESC LIMIT 20`: the latest failures.
-3. `SELECT read_by, count(*) FROM activity_vectors GROUP BY 1`: events added after 22 December 2026 should mostly say `collector:checked` or `collector:checked-short`. If new ones all say `collector:written`, the text check is returning nothing.
+3. `SELECT read_by, count(*) FROM activity_vectors GROUP BY 1`: events added after 22 December 2026 should mostly say `collector:checked`, `collector:checked-short` or `collector:source-line` (a title-only event that uses its source's own sentence). If new ones all say `collector:written`, the text check is returning nothing.
 4. Ask for a pick in Muse. An agent can keep an old copy of Whim's tools, so refresh the connection after you change a tool.
 
 ### State on 22 December 2026

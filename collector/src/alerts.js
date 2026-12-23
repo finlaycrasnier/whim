@@ -170,12 +170,14 @@ export function buildAlert({ data, discovery, cities = [], today, known = [], lo
   if (data.failed_jobs > 0) {
     faults.push({ code: 'failed_jobs', short: `${plural(data.failed_jobs, 'collector job')} failed`, text: `${plural(data.failed_jobs, 'collector job')} failed three times yesterday and stopped (table collector_failed_jobs).` });
   }
-  const modelProblems = (data.records?.failed ?? 0) + (data.records?.held ?? 0);
+  // A record held because its page does not say what the event is (status.js: unclear) is the text check at work.
+  const heldRecords = (data.records?.held ?? 0) - (data.unclear ?? 0);
+  const modelProblems = (data.records?.failed ?? 0) + heldRecords;
   if (modelProblems > MODEL_PROBLEM_LIMIT) {
     faults.push({
       code: 'model_jobs',
       short: `${modelProblems} records ended held or failed`,
-      text: `${modelProblems} records ended held or failed yesterday (${data.records?.failed ?? 0} failed, ${data.records?.held ?? 0} held; more than ${MODEL_PROBLEM_LIMIT} is a fault).`,
+      text: `${modelProblems} records ended held or failed yesterday (${data.records?.failed ?? 0} failed, ${heldRecords} held; more than ${MODEL_PROBLEM_LIMIT} is a fault).`,
     });
   }
   const seen = new Set(known);

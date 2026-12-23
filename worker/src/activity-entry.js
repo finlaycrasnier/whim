@@ -16,6 +16,46 @@ export const ENTRY_COLUMNS = Object.freeze([
 // "Check-in:" line).
 export const text = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
 
+const ABBREVIATIONS = new Set(['mr', 'mrs', 'ms', 'dr', 'st', 'jr', 'sr', 'vs', 'no', 'ave', 'blvd', 'mt', 'ft', 'inc', 'co', 'approx', 'e.g', 'i.e', 'a.m', 'p.m']);
+
+// The first sentence of a text. An abbreviation such as "Mr." or an initial does not end a sentence. The session cards
+// use it too (scripts/cards/card-text.mjs).
+export function sentenceOf(value) {
+  const s = text(value);
+  const re = /([.!?])\s+(?=["“'‘(]?[A-Z0-9])/g;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    const before = s.slice(0, m.index);
+    const word = (/([A-Za-z.]+)$/.exec(before)?.[1] ?? '').toLowerCase();
+    if (m[1] === '.' && (ABBREVIATIONS.has(word) || /^[a-z]$/.test(word))) continue;
+    return s.slice(0, m.index + 1);
+  }
+  return s;
+}
+
+// The longest sentence the Activity line of an answer holds. A longer one is cut on a word.
+export const SENTENCE_MAX_CHARS = 180;
+const cutOnWord = (s, max) => (s.length <= max ? s : `${s.slice(0, max - 3).replace(/\s+\S*$/, '').replace(/[\s,;:–—-]+$/, '')}...`);
+
+// A name as plain words, to tell when two texts name the same thing: "The Horn" and "Horn", "Café X" and "Cafe X".
+const words = (s) => ` ${s.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^the /i, '')} `;
+const plain = (s) => words(s).toLowerCase();
+
+// What the activity is, for the first lines of an answer whose picture shows no words: the first sentence of its
+// description, and its place name. hook: '' with no description; a first sentence that only repeats the title gives
+// way to the next one. where: '' when the place has no name, the title is that name, or the hook already gives it.
+export function whatAndWhere(entry) {
+  const title = text(entry.title);
+  const about = text(entry.description);
+  let sentence = sentenceOf(about);
+  if (plain(sentence) === plain(title)) sentence = sentenceOf(about.slice(sentence.length));
+  const hook = cutOnWord(sentence, SENTENCE_MAX_CHARS);
+  const place = text(entry.place?.name);
+  // With its capitals: "a walled garden" does not name the place "Garden".
+  const known = place === '' || plain(place) === plain(title) || words(hook).includes(words(place));
+  return { hook, where: known ? '' : place };
+}
+
 // The link as one line, or '' unless it parses as a URL with the scheme http: or https:. An activity with no such
 // link counts as having no link (matching removes it under needed_facts).
 export function webLink(v) {

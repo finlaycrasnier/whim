@@ -2,7 +2,8 @@
 // the quote behind each fact (design, "Extract or generate"). The quote check is validate.py's: a fact whose quote is
 // not on the page is dropped, so a parser cannot invent a fact. Values from a JSON feed are copied from their field,
 // and their quote is the value itself.
-import { REQUIRED_DEFAULT } from './sources.js';
+import { REQUIRED_DEFAULT, SOURCE_BY_ID } from './sources.js';
+import { sourceLine, withSourcePrice } from './source-line.js';
 import { localDate, squash } from './util.js';
 import { areaOf } from './areas.js';
 import { contacts } from './model.js';
@@ -86,7 +87,7 @@ export function extract(item, { source, pageUrl, body, nowMs }) {
     evidence: { checked: today, facts, ...(Object.keys(empty).length ? { empty } : {}) },
     fetchedOn: today,
   };
-  return { record };
+  return { record: withSourcePrice(record) };
 }
 
 // The fingerprint of what the record states. An item whose fingerprint has not changed stops before any step that
@@ -106,8 +107,12 @@ function sessionFacts(record) {
   return [run.from, run.to, last.status, whole ? null : Math.floor(Date.parse(record.fetchedOn) / 86400000 / RENEW_DAYS)];
 }
 
+//
+// The source's own sentence (sources.js: about) is Whim's text, not the page's, so it counts as no description. An item
+// is then the same before and after its source gets a sentence, or a better one, and is not staged and written again.
 export function fingerprint(record) {
-  const facts = [record.title, record.link, record.place.name, record.place.address, sessionFacts(record), record.price, record.minAge, record.description];
+  const said = record.description === sourceLine(SOURCE_BY_ID.get(record.source), record) ? null : record.description;
+  const facts = [record.title, record.link, record.place.name, record.place.address, sessionFacts(record), record.price, record.minAge, said];
   const text = JSON.stringify(facts);
   return hash53(text, 1).toString(16).padStart(14, '0') + hash53(text, 2).toString(16).padStart(14, '0');
 }

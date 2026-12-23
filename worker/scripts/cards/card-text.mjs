@@ -7,7 +7,7 @@
 //   a session with a day only     its start_on, such as 2026-12-12
 //   opening hours                 the weekday: mon, tue, wed, thu, fri, sat or sun
 //   no sessions and no hours      any
-import { text } from '../../src/activity-entry.js';
+import { sentenceOf, text } from '../../src/activity-entry.js';
 import { CURRENCY_SIGNS, cityByKey } from '../../src/cities.js';
 import { WEEKDAY_KEYS } from '../../src/session-card.js';
 import { cleanText } from './fonts.mjs';
@@ -148,21 +148,8 @@ export function cardTitle(row) {
   return head.length >= 8 ? head : title;
 }
 
-const ABBREVIATIONS = new Set(['mr', 'mrs', 'ms', 'dr', 'st', 'jr', 'sr', 'vs', 'no', 'ave', 'blvd', 'mt', 'ft', 'inc', 'co', 'approx', 'e.g', 'i.e', 'a.m', 'p.m']);
-
-// The first sentence of the description. An abbreviation such as "Mr." or an initial does not end a sentence.
-export function firstSentence(value) {
-  const s = cleanText(value);
-  const re = /([.!?])\s+(?=["“'‘(]?[A-Z0-9])/g;
-  let m;
-  while ((m = re.exec(s)) !== null) {
-    const before = s.slice(0, m.index);
-    const word = (/([A-Za-z.]+)$/.exec(before)?.[1] ?? '').toLowerCase();
-    if (m[1] === '.' && (ABBREVIATIONS.has(word) || /^[a-z]$/.test(word))) continue;
-    return s.slice(0, m.index + 1);
-  }
-  return s;
-}
+// The first sentence of the description.
+export const firstSentence = (value) => sentenceOf(cleanText(value));
 
 // The place name, else the first part of the address, else '' (left off the card).
 export function cardWhere(row) {
