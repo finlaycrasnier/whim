@@ -6,7 +6,7 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -355,8 +355,11 @@ describe('scene cards', () => {
     const photo = join(stock, 'museum.jpg');
     await sharp({ create: { width: 1600, height: 900, channels: 3, background: '#a03020' } }).jpeg().toFile(photo);
     writeFileSync(join(stock, 'credits.json'), JSON.stringify({ museum: 'Stock photo: A Name, CC0' }));
-    // Every file made an hour ago, and every card half an hour ago, so nothing is due.
-    const age = (path, minutes) => utimesSync(path, new Date(Date.now() - minutes * 60000), new Date(Date.now() - minutes * 60000));
+    // Times are minutes before a moment two hours after both now and the scene drawings, whose file a fresh checkout
+    // has just written. Every file made an hour before it, and every card half an hour before it, so nothing is due.
+    const scenesFile = fileURLToPath(new URL('../../planning/design/scenes/scenes.js', import.meta.url));
+    const base = Math.max(Date.now(), statSync(scenesFile).mtimeMs) + 120 * 60000;
+    const age = (path, minutes) => utimesSync(path, new Date(base - minutes * 60000), new Date(base - minutes * 60000));
     const settle = () => {
       for (const p of [photo, join(stock, 'credits.json'), stock]) age(p, 60);
       for (const f of readdirSync(join(out, SCENES_SUBDIR))) age(join(out, SCENES_SUBDIR, f), 30);
@@ -383,6 +386,7 @@ describe('scene cards', () => {
     assert.equal(await buildSceneCards(out, stock), 30, 'new credits');
     settle();
     rmSync(photo);
+    age(stock, 10);
     await buildSceneCards(out, stock);
     assert.deepEqual(readFileSync(card('museum')), drawing, 'without its photo the scene is drawn again');
   });
