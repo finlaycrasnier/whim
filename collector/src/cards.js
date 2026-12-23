@@ -94,7 +94,13 @@ ${facts.place ? `<div class="where"><b>WHERE</b>${escapeHtml(facts.place)}</div>
 function photoFor(row, { fallbackPhoto }) {
   const fallback = fallbackPhoto({ city: row.city, place: row.place_name, scene: row.scene, seed: row.public_id });
   const own = row.photo === null || row.photo === row.own ? row.own : null;
-  return own && own !== fallback ? { photo: own, spare: fallback } : { photo: fallback, spare: null };
+  return own && own !== fallback ? { photo: fullSize(own), spare: fallback } : { photo: fallback, spare: null };
+}
+
+// A small WordPress thumbnail (name-80x80.jpg) is read as its original on the same site, the address without the size.
+export function fullSize(url) {
+  const m = /^(.*)-(\d+)x(\d+)(\.[a-z0-9]+)$/i.exec(url);
+  return m && Math.min(Number(m[2]), Number(m[3])) < 400 ? `${m[1]}${m[4]}` : url;
 }
 
 // A screenshot job: target is the activity id. Returns { outcome }.

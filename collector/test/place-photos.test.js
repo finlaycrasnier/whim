@@ -208,6 +208,40 @@ for (const [name, page] of [
   });
 }
 
+test('a small thumbnail of an own photo is read as its original on the same site', { skip }, async () => {
+  const env = drawEnv({ [OWN]: JPEG });
+  stored(env, { own: 'https://img.example.org/own-80x80.jpg' });
+  await oneNight(env);
+  assert.deepEqual(asked(env), [OWN]);
+  assert.match(cardOf(env).kv_key, /^card\//);
+  assert.ok(env.html[0].includes('>Photo: img.example.org</div>'));
+});
+
+test('a large thumbnail is read as it is', { skip }, async () => {
+  const large = 'https://img.example.org/own-1024x768.jpg';
+  const env = drawEnv({ [large]: JPEG });
+  stored(env, { own: large });
+  await oneNight(env);
+  assert.deepEqual(asked(env), [large]);
+  assert.match(cardOf(env).kv_key, /^card\//);
+});
+
+for (const [name, page] of [
+  ['cannot be read', { status: 404, body: 'not found' }],
+  ['is too large', { body: Object.assign(new Uint8Array(PHOTO_MAX_BYTES + 1), JPEG.body) }],
+]) {
+  test(`a thumbnail whose original ${name} gives way to the venue's photo`, { skip }, async () => {
+    const thumb = 'https://img.example.org/own-80x80.jpg';
+    const env = drawEnv({ [OWN]: page, [thumb]: JPEG, [VENUE]: JPEG });
+    stored(env, { own: thumb });
+    await oneNight(env);
+    assert.deepEqual(asked(env), [OWN, VENUE]);
+    assert.equal(cardOf(env).photo, VENUE);
+    assert.match(cardOf(env).kv_key, /^card\//);
+    assert.equal(env.d1.rows('SELECT photo FROM activities')[0].photo, thumb, 'the activity keeps its own address');
+  });
+}
+
 test('the fallback goes back to the queue also when the run was itself sent after a wait', { skip }, async () => {
   const env = drawEnv({ [VENUE]: JPEG });
   stored(env, { own: OWN });

@@ -756,7 +756,7 @@ A square picture carries the title, one line, the place, time, cost and length. 
 
 ### 9.2 Every card shows a photo when one can be read
 
-An event shows the photo from its public page. When that page has none, the card shows the artist or the venue. That photo comes from Wikimedia Commons, with its author and licence, or from the venue's own site, with its address. After that comes a stock photo that fits the activity, credited as stock. A drawing appears only when there is no photo to show, because it says little about the event.
+An event shows the photo from its public page. When that page has none, the card shows the venue. A hand-loaded activity can also show its artist, from photo lists made on the Mac that stay out of git. The collector skips the artist, because a search by name can put the wrong person on a card. A venue photo comes from Wikimedia Commons, with its author and licence, or from the venue's own site, with its address. After that comes a stock photo that fits the activity, credited as stock. A drawing appears only when there is no photo to show, because it says little about the event.
 
 - **Alternative:** generated images, which drift in style and cost money.
 - **Cost:** a stock photo does not show the real place, so its credit says it is stock. A flyer has to sit on a blurred copy of itself, which looks less clean than a photo.
