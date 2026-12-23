@@ -239,13 +239,18 @@ export async function night(deps) {
   out.models = slice.sent;
   out.modelShare = slice.share;
 
-  // Card jobs: within the browser time left after the reserve for site reads, and the KV writes left.
+  // Card jobs: within the browser time left after the reserve for site reads, and the KV writes left. A card with no
+  // drawn picture gets one job. A job that ended before the row last changed does not count: the title, place or owner
+  // changed since and cleared the card (golive.js). The ended jobs are read once, not once a card. A row with no photo
+  // is taken too, because the job looks for one of the venue or a stock one.
   const byBrowser = Math.floor((usage.left('browser_ms') - BROWSER_READ_RESERVE_MS) / BROWSER_MS_PER_CARD);
   const cards = Math.max(0, Math.min(byBrowser, Math.floor(usage.left('kv_writes')) - 2, 60));
   const want = cards
     ? await db.all(
-      `SELECT CAST(c.activity_id AS TEXT) AS target FROM collector_cards c WHERE c.kv_key IS NULL AND c.photo IS NOT NULL
-       AND NOT EXISTS (SELECT 1 FROM collector_jobs j WHERE j.step = 'screenshot' AND j.target = CAST(c.activity_id AS TEXT) AND j.state IN ('done', 'skipped', 'failed'))
+      `WITH ended AS MATERIALIZED (SELECT CAST(target AS INTEGER) AS id, max(finished_at) AS at FROM collector_jobs
+         WHERE step = 'screenshot' AND state IN ('done', 'skipped', 'failed') GROUP BY target)
+       SELECT CAST(c.activity_id AS TEXT) AS target FROM collector_cards c LEFT JOIN ended e ON e.id = c.activity_id
+       WHERE c.kv_key IS NULL AND (e.at IS NULL OR e.at < c.updated_at)
        ORDER BY c.updated_at LIMIT ?1`,
       cards,
     )

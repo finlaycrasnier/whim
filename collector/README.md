@@ -12,7 +12,7 @@ It runs on Cloudflare's free Workers plan only. Nothing in it can bill: the code
 2. **The queue consumer** runs one job per message, so each run stays inside the free plan's 10 ms of CPU. A page job reads one page under the fetch rules, parses it with plain code, checks each fact's quote against the page, and stages new or changed items. A big page is read in parts of 25 items, with the page kept in `collector_pages` for the later parts. When a run's last job ends, the run check compares the run with the source's last good one. A run that passes makes its staged records ready. A run that fails holds the source. A run whose last jobs cannot finish closes when it is a day old (see Runs).
 3. **The 00:30 UTC timer**, just after the free allowances reset, closes every run that is a day old, sends again the page jobs left waiting, merges copies of repeating events, prepares the queue and applies changes to records already live, then sends model jobs for ready records within the neuron and queue caps, shared fairly between the cities (see The queue of ready records), and card jobs within the browser and KV write caps. It writes the status line about the day that ended, and sends the alert email when the day held a fault (see Alerts).
 4. **A model job** takes one ready record: future sessions and a place, the keep-or-skip rules, the merge check against stored activities, the map location and the area it falls in, then the texts (written by GLM-4.7-Flash and checked by Gemma 4, or the source's own sentence when the record has only a title), the vector (Qwen3-Embedding 0.6B, the active version), the sentiment mark, and one batch that makes the record live with its sessions, vector and scene card.
-5. **A card job** reads the record's photo under the fetch rules, lays out the title, one line and place over it, and has Browser Rendering take a 1080 by 1080 JPEG. The card goes to the `CARDS` key-value store and the connector shows it.
+5. **A card job** reads one photo under the fetch rules, lays out its credit, the title, one line and the place with it, and has Browser Rendering take a 1080 by 1080 JPEG. The card goes to the `CARDS` key-value store and the connector shows it (see Card photos).
 
 Every write is keyed, so a message that arrives twice changes nothing. Each job costs one queue message, and a job that has to wait costs at most one more (see Sending). A job that fails three times is listed in `collector_failed_jobs`. A job that starts 12 times without finishing (for example, stopped by the platform for its CPU time) also ends as failed.
 
@@ -167,6 +167,21 @@ When an owning item is the only item linked to its activity, its record is the w
 An item that does not own an activity adds new sessions only when it is not from Eventbrite. When it may not set statuses either, it adds no start within 15 minutes of a stored one: another site's 19:45 for the venue's 20:00 would keep the activity live after the venue cancels.
 
 A title with a web address, an email address or a phone number never goes live (the check that written descriptions use).
+
+## Card photos
+
+A card shows the first of these that the collector can read:
+
+1. The event's own photo (`activities.photo`), credited to its site. A small WordPress thumbnail (`name-80x80.jpg`, either side under 400 pixels) is read as its original, the address without the size.
+2. A photo of the venue, credited with its author and licence.
+3. A stock photo for the kind of activity (its scene), credited as stock. The activity's public id picks one from the list, so events of one kind differ and each event keeps its photo.
+4. The scene card: the connector's own stock photo for the kind, or a drawing where no photo exists. A new event shows it until its card is drawn.
+
+`src/place-photos.json` lists the venue and stock photos with their credits, and `src/place-photos.js` looks them up. A venue's key is its city and its name as `placeKey` writes it. The lookup tries the whole name, then the part before the first comma, dash or bracket. A stock list belongs to a scene, or to a scene in one city (`london|tour`), and the city's list comes first. The file is generated and ships inside the Worker, so a new list needs a deploy.
+
+`collector_cards.photo` names the photo the card uses, and `activities.photo` holds only the event's own. When a job cannot use the event's own photo (refused, missing, over 1.5 MB or not an image), it writes the fallback to the card row and goes back to the queue, so one run reads one photo. A host that gives no answer gets four runs before the fallback takes over. When the fallback fails too, the job ends and the scene stays. An own photo that a merged record brings later replaces a fallback.
+
+A changed title, place or owner clears the drawn card. The 00:30 timer then sends a new card job, because it ignores jobs that ended before the row last changed. Rows with no photo get a job too, so older events also receive a venue or stock photo.
 
 ## Fetch rules
 

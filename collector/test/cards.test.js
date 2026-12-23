@@ -29,8 +29,8 @@ function fakeBrowser(log) {
 
 async function cardEnv({ photo = PHOTO } = {}) {
   const env = makeEnv({ pages: { [PHOTO]: { body: PHOTO_BYTES, headers: { 'content-type': 'image/jpeg' } } } });
-  env.d1.db.exec(`INSERT INTO activities (id, public_id, city, title, description, place_name, currency)
-    VALUES (5, 'sfc0a1b2c3d4e', 'san_francisco', 'Example Goth Night', 'A dance night. It runs weekly.', 'Example Lounge', 'USD')`);
+  env.d1.db.prepare(`INSERT INTO activities (id, public_id, city, title, description, place_name, currency, photo)
+    VALUES (5, 'sfc0a1b2c3d4e', 'san_francisco', 'Example Goth Night', 'A dance night. It runs weekly.', 'Example Lounge', 'USD', ?)`).run(photo);
   env.d1.db.prepare(`INSERT INTO collector_cards (activity_id, scene, photo, updated_at) VALUES (5, 'dj', ?, '2026-12-13T00:00:00Z')`).run(photo);
   const browserLog = [];
   env.launch = fakeBrowser(browserLog);

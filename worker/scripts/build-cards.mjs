@@ -38,6 +38,8 @@ export const CARDS_SUBDIR = join('cards', 'a');
 // The 30 scene cards (no event text), at /cards/s/<scene>.jpg. The collector's new activities show one until their
 // own card is drawn (planning/collector-plan.md, section 4).
 export const SCENES_SUBDIR = join('cards', 's');
+// Stock photos (all CC0) that take the place of a scene's drawing: <scene>.jpg, with its credit in credits.json.
+export const DEFAULT_STOCK_DIR = join(HERE, 'cards', 'stock');
 const SCENES_FILE = fileURLToPath(new URL('../../planning/design/scenes/scenes.js', import.meta.url));
 const MAX_STATEMENT_BYTES = 100_000;
 // Workers static assets on the free plan: 20,000 files per version, 25 MiB per file.
@@ -209,17 +211,25 @@ const HEADERS = `# Written by scripts/build-cards.mjs. Each card file name carri
   X-Content-Type-Options: nosniff
 `;
 
-// Draws each scene card that is missing or older than the scene drawings. Returns the number drawn.
-export async function buildSceneCards(out) {
+const mtime = (path) => (existsSync(path) ? statSync(path).mtimeMs : 0);
+
+// Draws each scene card from its stock photo, or from the scene's drawing when it has none. A card is drawn again when
+// it is missing, or older than the drawings, its photo, the credits or the photo folder itself (a file came or went).
+// Returns the number drawn.
+export async function buildSceneCards(out, stockDir = DEFAULT_STOCK_DIR) {
   const dir = join(out, SCENES_SUBDIR);
   mkdirSync(dir, { recursive: true });
-  const drawnAfter = statSync(SCENES_FILE).mtimeMs;
+  const creditsFile = join(stockDir, 'credits.json');
+  const drawnAfter = Math.max(mtime(SCENES_FILE), mtime(creditsFile), mtime(stockDir));
+  const credits = existsSync(creditsFile) ? JSON.parse(readFileSync(creditsFile, 'utf8')) : {};
   const { renderSceneCard } = await import('./cards/render.mjs');
+  const { renderScenePhoto } = await import('./cards/scene-photo.mjs');
   let drawn = 0;
   for (const key of Object.keys(SCENE)) {
     const path = join(dir, `${key}.jpg`);
-    if (existsSync(path) && statSync(path).mtimeMs >= drawnAfter) continue;
-    writeFileSync(path, await renderSceneCard(key));
+    const photo = join(stockDir, `${key}.jpg`);
+    if (existsSync(path) && mtime(path) >= Math.max(drawnAfter, mtime(photo))) continue;
+    writeFileSync(path, existsSync(photo) ? await renderScenePhoto(photo, credits[key] ?? 'Stock photo') : await renderSceneCard(key));
     drawn += 1;
   }
   return drawn;
@@ -231,6 +241,7 @@ export async function buildCards({
   photoDir = DEFAULT_PHOTO_DIR,
   out = DEFAULT_OUT,
   sqlPath = DEFAULT_SQL,
+  stockDir = DEFAULT_STOCK_DIR,
   now = new Date(),
   threads = Math.max(1, availableParallelism() - 1),
   only = null,
@@ -284,7 +295,7 @@ export async function buildCards({
     }
   }
   writeFileSync(join(out, '_headers'), HEADERS);
-  const scenesDrawn = await buildSceneCards(out);
+  const scenesDrawn = await buildSceneCards(out, stockDir);
   if (scenesDrawn) log(`Drew ${scenesDrawn} scene cards.`);
   const { sql, rows, bytes } = cardsSql(done);
   // A build of some activities only (--only) is for a look at the cards. Its load file would delete every other
