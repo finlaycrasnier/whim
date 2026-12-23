@@ -107,7 +107,7 @@ export async function retireUnusable(deps, rows) {
 // its budget allows), and records whose job is on its way (sent after ?3). Records of a recurring source with one title
 // and place give one pick, in the same order, so a daily event with later dates does not wait behind the others; the rest join
 // its activity on the next pass. While one of them has a job on its way, none is picked. in_flight: the model jobs on
-// their way, whose neurons are not counted yet. category and said (the start of the description) tell the slice which
+// their way, whose neurons are not counted yet. title, category and said (the start of the description) tell the slice which
 // records need no write or check call (source-line.js).
 export const MODEL_QUEUE_SQL = `
   WITH q AS MATERIALIZED (
@@ -126,7 +126,7 @@ export const MODEL_QUEUE_SQL = `
   picks AS (
     SELECT *, row_number() OVER (PARTITION BY city ORDER BY late, coming, updated_at, id) AS place FROM firsts WHERE twin = 1 AND flying = 0)
   SELECT CAST(picks.id AS TEXT) AS target, picks.source_id, city, job_id,
-    json_extract(s.record, '$.category') AS category, substr(json_extract(s.record, '$.description'), 1, 200) AS said,
+    json_extract(s.record, '$.title') AS title, json_extract(s.record, '$.category') AS category, substr(json_extract(s.record, '$.description'), 1, 200) AS said,
     (SELECT count(*) FROM collector_jobs WHERE state = 'sent' AND step = 'model' AND sent_at >= ?3) AS in_flight
   FROM picks JOIN collector_staging s ON s.id = picks.id WHERE place <= ?5 ORDER BY city, place`;
 

@@ -107,7 +107,7 @@ async function modelSlice(deps, room) {
     ? await db.all(MODEL_QUEUE_SQL, sourceFacts(nowMs), utcText(nowMs), utcText(nowMs - JOB_LIFE_MS), utcText(nowMs + DAY_MS), room.jobs)
     : [];
   const inFlight = rows[0]?.in_flight ?? 0;
-  const picks = rows.map((r) => ({ ...r, neurons: lineTexts({ source: r.source_id, category: r.category, description: r.said }) ? NEURONS_PER_LINE : NEURONS_PER_EVENT }));
+  const picks = rows.map((r) => ({ ...r, neurons: lineTexts({ source: r.source_id, title: r.title, category: r.category, description: r.said }) ? NEURONS_PER_LINE : NEURONS_PER_EVENT }));
   const queues = Object.fromEntries(AREA_LIST.map((a) => [a.key, picks.filter((r) => r.city === a.key)]));
   const { order, share } = takeTurns(queues, { jobs: room.jobs - inFlight, neurons: room.neurons - inFlight * NEURONS_PER_EVENT });
   const added = await addJobs(db, { nowMs }, order.filter((r) => r.job_id === null).map((r) => ({ step: 'model', target: r.target, sourceId: r.source_id })));
