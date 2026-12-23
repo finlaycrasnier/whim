@@ -20,6 +20,7 @@ function fakeBrowser(log) {
       return {
         async setViewport(v) { log.push(['viewport', v.width, v.height]); },
         async setContent(html) { log.push(['content', html.length]); },
+        async evaluate(what) { log.push(['wait', what]); },
         async screenshot(o) { log.push(['shot', o.type]); return SHOT; },
       };
     },
@@ -67,7 +68,7 @@ test('a card job draws the card, stores it under its hash and counts one KV writ
   r = await screenshotJob(deps, job);
   assert.equal(r.outcome, 'done', JSON.stringify(r));
   assert.match(r.key, /^card\/sfc0a1b2c3d4e-[0-9a-f]{8}$/);
-  assert.deepEqual(browserLog.map((x) => x[0]), ['viewport', 'content', 'shot']);
+  assert.deepEqual(browserLog.map((x) => x[0]), ['viewport', 'content', 'wait', 'shot']);
   assert.deepEqual(browserLog[0], ['viewport', 1080, 1080]);
   assert.deepEqual([...env.cards.map.get(r.key)], [...SHOT]);
   assert.equal(deps.usage.total('kv_writes'), 1);

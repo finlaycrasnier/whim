@@ -17,6 +17,7 @@ collecting/cache/
 planning/data/*-collected-*
 planning/data/*-evidence.json
 planning/data/*-photos.json
+planning/data/photo-focus.json
 planning/data/*-source-text.json
 planning/data/activity-texts.json
 planning/evaluations/rewrite-2026-12-12/results.json

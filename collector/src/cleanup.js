@@ -1,5 +1,6 @@
 // The daily clean-up (collector plan, sections 5 and 6), all set statements in D1, so the Worker's CPU does no work
 // per row:
+// - the card of an activity whose shown date has passed is cleared, so it is drawn again (redraw.js);
 // - passed sessions are marked past (nothing is deleted; the schema forbids it);
 // - the KV card and card row of an activity with no coming session, or of a copy merged into another activity, are
 //   deleted, within the KV delete cap;
@@ -11,6 +12,7 @@ import { SEEN_DAYS } from './pages.js';
 import { localDate, utcText } from './util.js';
 import { AREA_LIST } from './areas.js';
 import { JOB_LIFE_MS } from './repeats.js';
+import { clearEnded } from './redraw.js';
 
 const DAY_MS = 86400000;
 export const JOB_KEEP_DAYS = 7;
@@ -96,6 +98,7 @@ export async function dropOldCards(deps) {
 export async function cleanup(deps) {
   const { db, nowMs } = deps;
   const now = utcText(nowMs);
+  const redraw = await clearEnded(deps);
   const [past, , jobs, failed, staged, pages] = await db.batchCount([
     [
       `UPDATE sessions SET is_past = 1 WHERE is_past = 0 AND coalesce(ends_at, starts_at, start_on || 'T23:59:59Z') < ?1`,
@@ -113,5 +116,5 @@ export async function cleanup(deps) {
   ]);
   const cards = await dropOldCards(deps);
   const hold = await holdBack(deps);
-  return { past, jobs, failed, staged, pages, cards, ...hold };
+  return { past, jobs, failed, staged, pages, redraw, cards, ...hold };
 }

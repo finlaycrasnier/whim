@@ -4,6 +4,7 @@
 //   places: { "<city key>|<place name, as placeKey writes it>": [url, credit] }
 //   stock:  { "<scene key>": [[url, credit], ...] }, and "<city key>|<scene key>" for one city, which comes first: a
 //           walking tour in London must not show the Golden Gate Bridge.
+import { creditName } from '../../worker/scripts/cards/credit.mjs';
 import DATA from './place-photos.json' with { type: 'json' };
 
 // "Slim's" and "Slims" are one name, and so are "Café Du Nord" and "Cafe du Nord".
@@ -37,11 +38,13 @@ export function photoBook({ places, stock }) {
       const list = [stock[`${city}|${scene}`], stock[scene]].find((l) => l?.length) ?? [];
       return list.length ? list[hash(String(seed)) % list.length][0] : null;
     },
-    // The credit line of a photo: the listed one, else the site it comes from.
-    creditOf(url) {
+    // The credit line of a photo: the listed one, else the site it comes from. link: the event's own page, which names
+    // the site when the photo sits on a rented image server.
+    creditOf(url, link) {
       const listed = credits.get(url);
       if (listed) return listed;
-      return URL.canParse(url) ? `Photo: ${new URL(url).hostname.replace(/^www\./, '')}` : '';
+      const name = URL.canParse(url) ? creditName(new URL(url).hostname, link) : '';
+      return name ? `Photo: ${name}` : '';
     },
   };
 }

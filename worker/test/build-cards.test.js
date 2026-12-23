@@ -15,7 +15,10 @@ import { buildCards, buildSceneCards, cardsSql, planCards, readPhotoManifests, S
 import { SCENE_MAX_BYTES, renderScenePhoto } from '../scripts/cards/scene-photo.mjs';
 import { readRecordFiles } from '../scripts/build-load-sql.mjs';
 import { cardCost, cardSlots, cardTime, cardTitle, firstSentence, fileKey, hoursWhen, sessionWhen } from '../scripts/cards/card-text.mjs';
-import { layoutCard, photoFit, renderCard, scenePicture, MAX_BYTES } from '../scripts/cards/render.mjs';
+import { creditName } from '../scripts/cards/credit.mjs';
+import { cropWindow } from '../scripts/cards/crop.mjs';
+import { tidyTitle } from '../scripts/cards/title.mjs';
+import { layoutCard, renderCard, scenePicture, MAX_BYTES } from '../scripts/cards/render.mjs';
 import { eventScene } from '../scripts/cards/scenes.mjs';
 import { checkCards } from '../scripts/deploy.mjs';
 import { readSessionCard } from '../src/records.js';
@@ -166,11 +169,57 @@ describe('pictures and drawing', () => {
     assert.equal(show('Two Gallants', 'The Independent', 'Two Gallants plays at The Independent.'), 'gig');
   });
 
-  test('a flyer, a portrait or a small image is shown whole, and a photo fills the box', () => {
-    assert.equal(photoFit({ kind: 'photo', width: 940, height: 716 }), 'cover');
-    assert.equal(photoFit({ kind: 'flyer', width: 2400, height: 1800 }), 'whole');
-    assert.equal(photoFit({ kind: 'photo', width: 1000, height: 1500 }), 'whole');
-    assert.equal(photoFit({ kind: 'photo', width: 480, height: 320 }), 'whole');
+  describe('the cut of a photo', () => {
+    const shape = 1080 / 470;
+    const label = [0, 0, 0.55, 0.28];
+    const cut = (image) => cropWindow({ shape, label, ...image });
+
+    test('a photo of any shape fills the picture', () => {
+      for (const [width, height] of [[940, 947], [1000, 1500], [480, 320], [3000, 600]]) {
+        const c = cut({ kind: 'photo', width, height });
+        assert.ok(Math.abs((c.width * width) / (c.height * height) - shape) < 0.01, `${width} by ${height}`);
+        assert.ok(c.left >= 0 && c.top >= 0 && c.left + c.width <= 1.0001 && c.top + c.height <= 1.0001);
+      }
+    });
+
+    test('a face low in a tall photo stays in the cut, and clear of the label', () => {
+      const face = [0.1, 0.7, 0.3, 0.82];
+      const c = cut({ kind: 'photo', width: 1000, height: 1500, focus: { faces: [face], text: [], eye: [] } });
+      assert.ok(c.top <= face[1] && c.top + c.height >= face[3]);
+      assert.ok(face[1] >= c.top + label[3] * c.height);
+    });
+
+    test('a cut slices no line of words in a flyer when it can avoid it', () => {
+      const words = (...rows) => ({ faces: [], eye: [], text: rows.map(([top, bottom]) => [0.1, top, 0.9, bottom]) });
+      const c = cut({ kind: 'flyer', width: 1000, height: 1400, focus: words([0.6, 0.7]) });
+      const inside = c.top <= 0.6 && c.top + c.height >= 0.7;
+      const outside = c.top >= 0.7 || c.top + c.height <= 0.6;
+      assert.ok(inside || outside, 'no line of words is sliced');
+      const sliced = cut({ kind: 'flyer', width: 1000, height: 1400, focus: words([0.02, 0.98]) });
+      assert.equal(sliced.width, 1, 'a flyer that is all words still fills the picture');
+    });
+  });
+
+  test('a photo credit names a person or a site, never an image server', () => {
+    const page = 'https://www.oldtownhall.co.uk/whats-on/panto';
+    assert.equal(creditName('img.evbuc.com', page), 'Eventbrite');
+    assert.equal(creditName('supercool-oldtownhall.transforms.svdcdn.com', page), 'oldtownhall.co.uk');
+    assert.equal(creditName('images.nationaltheatre.org.uk', page), 'nationaltheatre.org.uk');
+    assert.equal(creditName('d31fr2pwly4c4s.cloudfront.net', undefined), '');
+    assert.equal(creditName('Photo: Andreas Praefcke, CC BY 3.0', page), 'Andreas Praefcke, CC BY 3.0');
+    assert.equal(creditName('stock image, Marco, CC BY 2.0', page), 'stock image, Marco, CC BY 2.0');
+    assert.equal(creditName('tate.org.uk', page), 'tate.org.uk');
+  });
+
+  test('a title in capitals is set in title case, without a typed-in time or venue code', () => {
+    assert.equal(tidyTitle('FREE BASKETBALL SESSION :SATURDAY: INTERMEDIATE : 12.00-1.00pm @RMS'), 'Free Basketball Session: Saturday: Intermediate');
+    assert.equal(tidyTitle('THE NYE HOUSE PARTY - THROW IT BACK'), 'The NYE House Party - Throw It Back');
+    assert.equal(tidyTitle('NEW YEAR’S EVE CELEBRATIONS AT THE CLADDAGH RING'), 'New Year’s Eve Celebrations at the Claddagh Ring');
+    // An artist's own spelling, a mixed title and a title with a time of day in words stay as they are.
+    assert.equal(tidyTitle('Tuesday Studio: Life Drawing • 7.00-9.00pm, Covent Garden'), 'Tuesday Studio: Life Drawing, Covent Garden');
+    assert.equal(tidyTitle('The Friday Roller Disco - 7:00 PM to 11:00 P.M.'), 'The Friday Roller Disco');
+    assert.equal(tidyTitle('INSOMNIA - THE BIGGEST PARTY WITH FEMALE DJ’s'), 'Insomnia - The Biggest Party with Female DJ’s');
+    for (const same of ['innerspeak:r', 'LILITH', 'NAZA', 'FUTURAMA: Bite Our Shiny Metal Show!', 'Max Olesker: Making the Cut', '10:30 Mass and Coffee']) assert.equal(tidyTitle(same), same);
   });
 
   test('a card is a 1080 by 1080 JPEG under 150 KB', async () => {

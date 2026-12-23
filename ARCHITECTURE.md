@@ -759,7 +759,7 @@ A square picture carries the title, one line, the place, time, cost and length. 
 An event shows the photo from its public page. When that page has none, the card shows the venue. A hand-loaded activity can also show its artist, from photo lists made on the Mac that stay out of git. The collector skips the artist, because a search by name can put the wrong person on a card. A venue photo comes from Wikimedia Commons, with its author and licence, or from the venue's own site, with its address. After that comes a stock photo that fits the activity, credited as stock. A drawing appears only when there is no photo to show, because it says little about the event.
 
 - **Alternative:** generated images, which drift in style and cost money.
-- **Cost:** a stock photo does not show the real place, so its credit says it is stock. A flyer has to sit on a blurred copy of itself, which looks less clean than a photo.
+- **Cost:** a stock photo does not show the real place, so its credit says it is stock. A flyer is cropped to fill the space, so some of its small print is cut.
 
 ### 9.3 Cards are drawn in advance
 
@@ -776,10 +776,10 @@ The name ends in a hash of the words, the picture and the drawing code. A rebuil
 
 ### 9.5 New events start with a stock photo
 
-The collector cannot add static files, so a new event goes live with a ready-made card for its kind: a stock photo, or a drawing where no photo exists. A later job lays out the photo, its credit and the facts in a headless browser and stores a screenshot in Workers KV. The job tries the event's own photo first. When it cannot read that one, it takes a photo of the venue or a stock photo from a list that ships with the collector. A new title or place gets a new card.
+The collector cannot add static files, so a new event goes live with a ready-made card for its kind: a stock photo, or a drawing where no photo exists. A later job lays out the photo, its credit and the facts in a headless browser and stores a screenshot in Workers KV. The job tries the event's own photo first. When it cannot read that one, it takes a photo of the venue or a stock photo from a list that ships with the collector. The card shows the same facts in the same layout as a hand-loaded one. When a fact on it changes or its date passes, the collector draws it again.
 
-- **Alternative:** a photo search for each event, which adds requests and could put the wrong place on a card.
-- **Cost:** on a day with no browser time left, new events keep the ready-made card. The list of photos changes only on a deploy. These cards carry no date, so the message states it.
+- **Alternative:** one card for each date, as hand-loaded events have, which needs more browser time than the free plan gives. A photo search for each event adds requests and could put the wrong place on a card.
+- **Cost:** on a day with no browser time left, new events keep the ready-made card. The list of photos changes only on a deploy. An event has one card for all its dates, so a card can say "Several dates" and the message gives the date. A changed card shows the ready-made one until the next night.
 
 ## 10. Learning
 

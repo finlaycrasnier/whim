@@ -72,7 +72,7 @@ test('clean-up: marks passed sessions, drops old cards and old jobs, keeps the r
   db.exec(`INSERT INTO sessions (activity_id, starts_at) VALUES (1, '2026-12-19T04:00:00Z'), (2, '2026-12-27T04:00:00Z')`);
   db.exec(`INSERT INTO sessions (activity_id, start_on) VALUES (2, '2026-12-19')`);
   db.exec(`INSERT INTO collector_cards (activity_id, scene, kv_key, updated_at) VALUES
-    (1, 'gig', 'card/sfc1-0000aaaa', '2026-12-01T00:00:00Z'), (2, 'dj', 'card/sfc2-0000bbbb', '2026-12-01T00:00:00Z')`);
+    (1, 'gig', 'card/sfc1-0000aaaa', '2026-12-01T00:00:00Z'), (2, 'dj', 'card/sfc2-0000bbbb', '2026-12-20T00:00:00Z')`);
   await env.cards.put('card/sfc1-0000aaaa', 'x');
   await env.cards.put('card/sfc2-0000bbbb', 'y');
   db.exec(`INSERT INTO collector_jobs (source_id, step, target, state, created_at) VALUES

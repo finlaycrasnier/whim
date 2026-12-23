@@ -264,14 +264,14 @@ test('a moved event loses its old time and takes the new link, title and place, 
   ready(env, 'eventbrite', 'copy-101', { activity: 101, state: 'merged' });
   ready(env, 'alamo', 'own-103', { activity: 103, owner: 1, ...facts, sessions: Array.from({ length: 60 }, (_, k) => live(at(100 + k))[0]) });
   env.cards.map.set('card/sf100', 'old card');
-  env.cards.map.set('card/sf101', 'kept card');
+  env.cards.map.set('card/sf101', 'one date');
   await applyUpdates(await timerDeps(env));
-  assert.deepEqual([env.cards.map.has('card/sf100'), env.cards.map.has('card/sf101')], [false, true], 'the old card leaves KV');
+  assert.deepEqual([env.cards.map.has('card/sf100'), env.cards.map.has('card/sf101')], [false, false], 'the old cards leave KV');
   assert.deepEqual(sessions(env, 100), [[at(-48), 'live'], [at(72), 'cancelled'], [at(80), 'live']]);
   const a = activity(env, 100);
   assert.deepEqual([a.status, a.title, a.place_name, a.address, a.link, a.latitude], ['live', 'New Title', 'New Hall', '9 New St, San Francisco', 'https://example.com/new', 37.7]);
   assert.equal(env.d1.rows('SELECT kv_key FROM collector_cards WHERE activity_id = 100')[0].kv_key, null, 'the card is drawn again');
-  assert.equal(env.d1.rows('SELECT kv_key FROM collector_cards WHERE activity_id = 101')[0].kv_key, 'card/sf101');
+  assert.equal(env.d1.rows('SELECT kv_key FROM collector_cards WHERE activity_id = 101')[0].kv_key, null, 'one date became several');
   assert.deepEqual(sessions(env, 102), [[at(-48), 'live'], [at(72), 'cancelled'], [at(80), 'live']]);
   assert.equal(activity(env, 102).title, 'New Title');
   for (const id of [101, 103]) assert.equal(sessions(env, id).find((s) => s[0] === at(72))[1], 'live', `activity ${id}`);
