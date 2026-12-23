@@ -48,7 +48,7 @@ window.fitted = Promise.all([document.fonts.load('500 44px R'), document.fonts.l
     const ok = (s) => fits(s, weight, size, 960);
     if (ok(text)) return { lines: [text], whole: true };
     const words = text.split(' ');
-    let n = words.length - 1;
+    let n = Math.max(1, words.length - 1);
     while (n > 1 && !ok(words.slice(0, n).join(' '))) n--;
     let first = words.slice(0, n).join(' ');
     let rest = words.slice(n).join(' ');
