@@ -24,7 +24,7 @@ Run the queries from `worker/` with `npx wrangler d1 execute whim --remote --com
 
 - Live activities: about 3,500 in San Francisco, 1,800 in London and 420 in Watford. The collector found about 200 of them. The rest were loaded by hand and nothing replaces them when their dates pass.
 - About 3,500 collected events wait for the model steps. The free AI allowance sets the pace.
-- Not proven yet: the San Francisco Zen Center feed (`sfzc`) after its fix, and a full night with the repaired text check.
+- Proven live on 22 and 23 December: the San Francisco Zen Center feed (`sfzc`) and the text check. In the run after the last fix, all 60 new events had checked texts.
 - Only Muse has been tested.
 
 ### Rules that are easy to break
@@ -39,7 +39,7 @@ Run the queries from `worker/` with `npx wrangler d1 execute whim --remote --com
 
 ### Run the 10:00 collection early
 
-Any timer other than `30 0 * * *` runs the 10:00 routine. Copy `collector/wrangler.jsonc` to a temporary file, set a cron a few minutes ahead, and run `npx wrangler triggers deploy -c <file>`. Then run `npx wrangler triggers deploy` with the normal file to restore both timers, and delete the copy.
+Any timer other than `30 0 * * *` runs the 10:00 routine. Copy `collector/wrangler.jsonc` to a temporary file, set a cron a few minutes ahead, and run `npx wrangler triggers deploy -c <file>`. Then run `npx wrangler triggers deploy` with the normal file to restore both timers, and delete the copy. An early run counts as the day's reading, even when no source is due yet. If `collector_runs` shows no new run after it, set `last_discovery_on` in `collector_state` back to its old date, or the 10:00 timer reads nothing that day.
 
 ## Writing
 

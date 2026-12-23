@@ -64,7 +64,7 @@ function scriptedAi({ first, fix = null, checked = null }) {
 
 // Reads the first staged record of the foopee fixtures through to "ready", then runs its model job once. source: the
 // record is taken as this source's (foopee has rank 1, eventbrite rank 0).
-async function modelJobFor(ai, { source = null } = {}) {
+async function modelJobFor(ai, { source = null, edit = null } = {}) {
   const env = makeEnv({
     pages: { [FOOPEE]: { body: fixture('foopee-index.html') }, [`${FOOPEE}by-date.0.html`]: { body: fixture('foopee-week.html') } },
     ai,
@@ -78,6 +78,7 @@ async function modelJobFor(ai, { source = null } = {}) {
   const db = new Db(env.d1);
   const [row] = env.d1.rows(`SELECT id FROM collector_staging WHERE state = 'ready' ORDER BY id LIMIT 1`);
   if (source) env.d1.db.prepare(`UPDATE collector_staging SET record = json_set(record, '$.source', ?) WHERE id = ?`).run(source, row.id);
+  if (edit) edit(env, row.id);
   const [job] = await addJobs(db, { sourceId: 'foopee', nowMs: env.nowMs }, [{ step: 'model', target: String(row.id) }]);
   env.d1.db.exec(`UPDATE collector_jobs SET state = 'sent' WHERE id = ${job.id}`);
   const result = await runJob({ ...env, db }, job.id);
@@ -248,4 +249,33 @@ test('the fix pass says which parts are short, or missing, and leaves long enoug
   ]);
   // A text with no parts (the model sent one string) gets the plain count.
   assert.deepEqual(fixNotes(texts, { rewrite: null, profile: null }), ['rewrite has 33 words, needs 40 to 80']);
+});
+
+// The Watford area covers St Albans too. Without the address the models put a St Albans venue in Watford.
+test('every model call that writes or checks a text carries the address of the event', { skip }, async () => {
+  const first = { ...GOOD, rewrite_parts: rewriteParts([8, 4, 8, 9, 5]) };
+  const address = '12 Example Street, San Francisco';
+  const edit = (env, id) => env.d1.db.prepare(`UPDATE collector_staging SET record = json_set(record, '$.place.address', ?) WHERE id = ?`).run(address, id);
+  const { calls, staging } = await modelJobFor(scriptedAi({ first, fix: { rewrite_parts: rewriteParts([10, 10, 10, 10, 10]) } }), { edit });
+  assert.equal(staging.state, 'live');
+  const texts = calls.filter((c) => c.step !== 'embed');
+  assert.deepEqual(texts.map((c) => c.step), ['write', 'fix', 'check']);
+  for (const c of texts) assert.ok(c.user.includes(JSON.stringify(address)), `the ${c.step} call has the address`);
+});
+
+// A record with no address of its own goes live with its venue's address from the register, so the models see that one.
+test('the models see the register address that goes live when the record has none', { skip }, async () => {
+  const where = '1 Register Street, St Albans';
+  const edit = (env, id) => {
+    const { place } = JSON.parse(env.d1.rows('SELECT record FROM collector_staging WHERE id = ?', id)[0].record);
+    env.d1.db.prepare(`UPDATE collector_staging SET record = json_set(record, '$.place.address', NULL, '$.place.lat', NULL, '$.place.lon', NULL) WHERE id = ?`).run(id);
+    env.d1.db.prepare(`INSERT INTO activities (public_id, city, title, place_name, address, latitude, longitude, currency)
+      VALUES ('sfreg1', 'san_francisco', 'Earlier show', ?, ?, 37.77, -122.42, 'USD')`).run(place.name, where);
+  };
+  const { calls, staging, env } = await modelJobFor(scriptedAi({ first: GOOD }), { edit });
+  assert.equal(staging.state, 'live');
+  assert.equal(env.d1.rows(`SELECT address FROM activities WHERE public_id != 'sfreg1'`)[0].address, where);
+  const texts = calls.filter((c) => c.step !== 'embed');
+  assert.deepEqual(texts.map((c) => c.step), ['write', 'check']);
+  for (const c of texts) assert.ok(c.user.includes(JSON.stringify(where)), `the ${c.step} call has the register address`);
 });

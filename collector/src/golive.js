@@ -120,10 +120,11 @@ export async function modelJob(deps, job) {
     return { outcome: 'cap' };
   }
   let kind = kindByRule(record);
+  const seen = { ...record, place: { ...where.place, address: where.place.address === area.name ? null : where.place.address } };
   let texts;
   let neurons = 0;
   try {
-    let wrote = await writeTexts(deps, record, { decide: kind === null, area: area.words });
+    let wrote = await writeTexts(deps, seen, { decide: kind === null, area: area.words });
     neurons += wrote.neurons;
     if (wrote.error) throw new Error(wrote.error);
     if (kind === null) {
@@ -135,14 +136,14 @@ export async function modelJob(deps, job) {
     if (problems.length) {
       // The fix pass: the model sees its own answer and the word count of each short part, and sends back only the
       // parts it changes. It runs once, and only when the first answer broke a rule.
-      const fixed = await fixTexts(deps, record, wrote, { area: area.words });
+      const fixed = await fixTexts(deps, seen, wrote, { area: area.words });
       neurons += fixed.neurons;
       wrote = { ...wrote, texts: fixed.texts, parts: fixed.parts };
       problems = textProblems(wrote.texts);
     }
     texts = wrote.texts;
     // The check model reads every record, and is also told what the written texts still break.
-    const checked = await checkTexts(deps, { ...record, kind }, texts, problems);
+    const checked = await checkTexts(deps, { ...seen, kind }, texts, problems);
     neurons += checked.neurons;
     const answers = checked.error ? [] : [checked.texts];
     const broken = answers.length ? textProblems(checked.texts) : [];
@@ -150,7 +151,7 @@ export async function modelJob(deps, job) {
     if (broken.length) {
       // One more check, on the checked texts, with what they break. Its failure leaves the first answer in place.
       try {
-        const again = await checkTexts(deps, { ...record, kind }, checked.texts, broken);
+        const again = await checkTexts(deps, { ...seen, kind }, checked.texts, broken);
         neurons += again.neurons;
         if (!again.error) answers.unshift(again.texts);
       } catch (err) {

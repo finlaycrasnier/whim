@@ -43,7 +43,7 @@ const tokensOf = (text) => Math.ceil(String(text).length / 4);
 // The prompts name the record's area in words (areas.js): San Francisco, the Watford area, London.
 const writeSystem = (area) => `You write three short texts about one activity in ${area}, from its source text (a web page).
 
-1. description: 2 to 4 plain sentences that tell a stranger what it is and what they will do there. Every statement comes from the source text. No hype words.
+1. description: 2 to 4 plain sentences that tell a stranger what it is and what they will do there. Every statement comes from the source text. When you name the town, use the town in the address. No hype words.
 
 2. rewrite_parts: five parts that together make one paragraph of 40 to 80 words. Each part is one sentence of 8 to 12 words:
    do: what you do there, concretely.
@@ -138,6 +138,8 @@ function input(record) {
     kind: record.kind ? KIND_WORDS[record.kind] : null,
     genre: record.genre,
     place: record.place.name,
+    // The area in the prompt covers several towns, so the models need the address to name the right one.
+    address: record.place.address,
     source: record.sourceText,
   });
 }
