@@ -4,7 +4,7 @@
 // and their quote is the value itself.
 import { REQUIRED_DEFAULT, SOURCE_BY_ID } from './sources.js';
 import { sourceLine, withSourcePrice } from './source-line.js';
-import { localDate, squash } from './util.js';
+import { localDate, localParts, squash } from './util.js';
 import { areaOf } from './areas.js';
 import { contacts } from './model.js';
 
@@ -37,10 +37,41 @@ const saneSessions = (sessions) => sessions
   .filter((s) => (s.start ? realMoment(s.start) : realDay(s.day)))
   .map((s) => (s.end && !(realMoment(s.end) && s.end >= (s.start ?? '')) ? { ...s, end: null } : s));
 
+// The reason of an item whose dates read as a run filled in day by day (register: falseDailyRuns).
+export const FALSE_DAILY_RUN = 'one date a day with no end, on days or at hours the place is shut';
+const FALSE_RUN_MIN = 5;
+const NIGHT_HOURS = 6;
+
+// True when the sessions of a source flagged falseDailyRuns are not real dates: at least 5 of them, all timed, at most
+// one a day, none with an end, and either 5 or more days in a row that take in a Saturday and a Sunday, or every start between
+// midnight and 6am. All in the source city's time.
+export function falseDailyRun(source, sessions) {
+  if (source?.falseDailyRuns !== true || sessions.length < FALSE_RUN_MIN || sessions.some((s) => !s.start || s.end)) return false;
+  const zone = areaOf(source).timeZone;
+  const days = sessions.map((s) => localDate(Date.parse(s.start), zone));
+  if (new Set(days).size !== days.length) return false;
+  if (sessions.every((s) => localParts(Date.parse(s.start), zone).hour < NIGHT_HOURS)) return true;
+  const numbers = days.map((d) => Date.parse(`${d}T00:00:00Z`) / 86400000).sort((a, b) => a - b);
+  let length = 0;
+  const weekend = new Set();
+  return numbers.some((n, i) => {
+    if (i === 0 || n !== numbers[i - 1] + 1) {
+      length = 0;
+      weekend.clear();
+    }
+    length += 1;
+    // Day 0, 1 January 1970, was a Thursday, so 2 is a Saturday and 3 a Sunday.
+    const weekday = n % 7;
+    if (weekday === 2 || weekday === 3) weekend.add(weekday);
+    return length >= FALSE_RUN_MIN && weekend.size === 2;
+  });
+}
+
 // Returns { record } or { dropped: why }. pageUrl is the page the item was read from.
 export function extract(item, { source, pageUrl, body, nowMs }) {
   if (!item.key || !item.title) return { dropped: 'no identity or no title' };
   if (item.online) return { dropped: 'online' };
+  if (falseDailyRun(source, saneSessions(item.sessions))) return { dropped: FALSE_DAILY_RUN };
   // The source city's date: the day the page was read where the source is.
   const today = localDate(nowMs, areaOf(source).timeZone);
   const own = squash(`${item.quotes?.row ?? ''} ${item.description ?? ''}`);

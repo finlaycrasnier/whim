@@ -6,7 +6,7 @@ import { browserRead } from './browser.js';
 import { siteStore } from './site-store.js';
 import { PARSERS } from './parse/index.js';
 import { SOURCE_BY_ID } from './sources.js';
-import { extract, fingerprint, hasRequired, nextStart } from './extract.js';
+import { FALSE_DAILY_RUN, extract, fingerprint, hasRequired, nextStart } from './extract.js';
 import { addJobs, failTry, finishJob, sendJobs, sendLater } from './jobs.js';
 import { closeRunIfDone, countItems } from './runs.js';
 import { NO_FUTURE_SESSION, OUTSIDE_AREA } from './golive.js';
@@ -145,10 +145,24 @@ export async function stageItems(deps, source, job, pageUrl, body, items) {
   const { db, nowMs } = deps;
   const records = [];
   const dropped = [];
+  const falseRuns = [];
   for (const item of joinByKey(items)) {
     const got = extract(item, { source, pageUrl, body, nowMs });
     if (got.record) records.push(got.record);
     else dropped.push(got.dropped);
+    if (got.dropped === FALSE_DAILY_RUN) falseRuns.push(String(item.key).slice(0, 500));
+  }
+  // Such an item is kept as a skipped staging row, and a record staged from it before stops here. Skipped for this
+  // reason it stays skipped (SKIPS_THAT_END), so the last few days of the run, too few to tell apart, do not bring it
+  // back. A row already skipped, live or merged is left as it is.
+  if (falseRuns.length) {
+    await db.run(
+      `INSERT INTO collector_staging (source_id, item_key, run_id, record, state, reason, created_at, updated_at)
+       SELECT ?1, value, ?3, '{}', 'skipped', ?4, ?5, ?5 FROM json_each(?2) WHERE true
+       ON CONFLICT (source_id, item_key) DO UPDATE SET state = 'skipped', reason = excluded.reason, updated_at = excluded.updated_at
+       WHERE collector_staging.state IN ('staged', 'ready', 'held', 'failed')`,
+      source.id, JSON.stringify([...new Set(falseRuns)]), job.run_id ?? null, FALSE_DAILY_RUN, utcText(nowMs),
+    );
   }
   // Two keys can end alike once cut to their length: the first counts.
   const unique = records.filter((r, i) => records.findIndex((x) => x.key === r.key) === i);

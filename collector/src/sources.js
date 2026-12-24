@@ -26,6 +26,8 @@
 //               such an item drops is cancelled (golive.js applyUpdates)
 //   placeRules  tribe only: for a feed whose events carry no venue, rules that read the place from the title or the
 //               description (see placeFromRules in parse/feeds.js). An event no rule places is left out.
+//   falseDailyRuns  the site writes one timed event, with no end, for each calendar day of a run, on days and at hours
+//               the place is shut. An item of that shape is left out (extract.js falseDailyRun)
 //   about       a true sentence that says what the source's events are, or a function of the item for a source that
 //               lists several kinds (null for a kind it cannot name). It is the description of an event whose page
 //               gives none, word for word, so no model guesses from the title (source-line.js)
@@ -155,7 +157,7 @@ export const SOURCES = Object.freeze([
     defaultPlace: { name: 'The Radlett Centre', address: '1 Aldenham Avenue, Radlett, WD7 8HL', lat: 51.68012, lon: -0.32035 },
   },
   {
-    id: 'harrowarts', city: 'watford', name: 'Harrow Arts Centre', parser: 'links', itemParser: 'jsonld', every: 7, kind: null,
+    id: 'harrowarts', city: 'watford', name: 'Harrow Arts Centre', parser: 'links', itemParser: 'jsonld', every: 7, kind: null, falseDailyRuns: true,
     itemPattern: '^https://harrowarts\\.com/events/[a-z0-9-]+$', start: () => [{ url: 'https://harrowarts.com/whats-on' }],
     defaultPlace: { name: 'Harrow Arts Centre', address: '171 Uxbridge Road, Hatch End, HA5 4EA', lat: 51.60842, lon: -0.36369 },
   },
