@@ -31,6 +31,9 @@
 //               gives none, word for word, so no model guesses from the title (source-line.js)
 //   texts       with about: the key of the hand-written rewrite and profile of such an event (source-line.js
 //               LINE_TEXTS), or a function of the item
+//   aboutAlways with about: the source's own text never describes the event (a film's tagline, say), so the sentence
+//               is the description whatever the page says (source-line.js lineTexts). The page's text is still kept on
+//               the record.
 //   aboutBefore an older about, which records staged with it still hold
 //   price       { cents, text, why }: what every event of the source costs, used when the page gives no price
 // The parser flags of jsonld (listingJsonLd, listingItems, ignoreEndDate, localZ, defaultPlace), links
@@ -91,7 +94,11 @@ export const SOURCES = Object.freeze([
     id: 'giants', city: 'san_francisco', name: 'Giants home games (MLB schedule data)', json: true, parser: 'mlb', every: 7, recurring: true, kind: 'exercise_and_sport',
     start: (nowMs, area) => [{ url: `https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=137&startDate=${day(nowMs, 0, area)}&endDate=${day(nowMs, 120, area)}&hydrate=venue` }],
   },
-  { id: 'alamo', city: 'san_francisco', name: 'Alamo Drafthouse New Mission (schedule data)', json: true, parser: 'alamo', every: 1, kind: 'film', start: () => [{ url: 'https://drafthouse.com/s/mother/v2/schedule/market/sf' }] },
+  {
+    id: 'alamo', city: 'san_francisco', name: 'Alamo Drafthouse New Mission (schedule data)', json: true, parser: 'alamo', every: 1, kind: 'film', start: () => [{ url: 'https://drafthouse.com/s/mother/v2/schedule/market/sf' }],
+    // The feed gives a film's tagline and rating, and a model reads the tagline as what happens.
+    about: "A film screening at Alamo Drafthouse New Mission, a cinema in San Francisco's Mission District.", aboutAlways: true, texts: 'film',
+  },
   { id: 'sketchfest', city: 'san_francisco', name: 'SF Sketchfest (sched.com calendar feed)', parser: 'ical', every: 7, recurring: true, kind: 'live_shows', start: () => [{ url: 'https://sfsketchfest2027.sched.com/all.ics' }], home: 'https://sfsketchfest.com/' },
   eventbrite({ id: 'eventbrite', city: 'san_francisco', name: 'Eventbrite San Francisco', host: 'www.eventbrite.com', places: ['ca--san-francisco'], pages: 20 }),
   {

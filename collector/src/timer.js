@@ -113,7 +113,7 @@ async function modelSlice(deps, room) {
 
 // The most D1 rows the steps before a model slice may write on repeats and on records with nothing to attend, by
 // timer and by whether pages are read that day (the 10:00 discovery). A discovery day already writes about 27,000 of
-// the 30,000 rows a day, another day about 10,000. So a long queue (the first night of these steps) clears over a few
+// the 45,000 rows a day, another day about 10,000. So a long queue (the first night of these steps) clears over a few
 // nights: at most 1,900 rows more on a discovery day and 13,300 on another day. After that, a day needs far less.
 export const CATCH_UP = Object.freeze({
   night: { discovery: { merge: 400, join: 800, retire: 300 }, quiet: { merge: 3000, join: 6000, retire: 2400 } },

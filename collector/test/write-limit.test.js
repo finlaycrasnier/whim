@@ -32,8 +32,8 @@ async function withWaitingJobs(now) {
 
 const statusEntries = (env) => [...env.log.map.values()].map((v) => JSON.parse(v)).filter((e) => e.kind === 'collector_run');
 
-test('the collector keeps its own daily cap of 30,000 rows written', () => {
-  assert.equal(CAPS.d1_rows_written, 30000);
+test('the collector keeps its own daily cap of 45,000 rows written', () => {
+  assert.equal(CAPS.d1_rows_written, 45000);
 });
 
 test('the 10:00 timer stops at its first write, sends nothing, and its status says why', { skip }, async () => {

@@ -56,12 +56,13 @@ export const onlyTitle = (record) => !bare(record.description) || bare(record.de
 export const sourceLine = (source, record) => valueFor(source?.about, record);
 
 // The texts of a record whose only text is its title, or null when its own description says more, or its source has no
-// sentence. A record staged before its source had a sentence, or with an older one, counts too.
+// sentence. A record staged before its source had a sentence, or with an older one, counts too. A source whose text
+// never describes the event (sources.js: aboutAlways) gets its sentence whatever its record says.
 export function lineTexts(record) {
   const source = SOURCE_BY_ID.get(record.source);
   const line = sourceLine(source, record);
   const said = record.description;
-  if (!line || (said && !same(said, line) && !same(said, record.title) && said !== source.aboutBefore)) return null;
+  if (!line || (!source.aboutAlways && said && !same(said, line) && !same(said, record.title) && said !== source.aboutBefore)) return null;
   return { description: line, ...LINE_TEXTS[valueFor(source.texts, record)], readBy: 'source-line' };
 }
 

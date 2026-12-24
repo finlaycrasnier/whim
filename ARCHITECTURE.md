@@ -895,7 +895,7 @@ Both share one account's daily allowances. The collector counts what it uses and
 |---|---|---|
 | Model units (neurons) | 8,000 | 10,000 |
 | Database rows read | 1,000,000 | 5,000,000 |
-| Database rows written | 30,000 | 100,000 |
+| Database rows written | 45,000 | 100,000 |
 | Queue operations | 6,000 | 10,000 |
 | Browser time | 8 minutes | 10 minutes |
 | KV writes | 100 | 1,000 |

@@ -5,7 +5,7 @@
 //   counter          cap          free limit
 //   neurons          8,000        10,000 a day (Workers AI)
 //   browser_ms       8 minutes    10 minutes a day (Browser Rendering)
-//   d1_rows_written  30,000       100,000 a day, shared with the connector
+//   d1_rows_written  45,000       100,000 a day, shared with the connector
 //   d1_rows_read     1,000,000    5,000,000 a day, shared with the connector
 //   queue_ops        6,000        10,000 a day (three a message)
 //   kv_writes        100          1,000 a day, shared with the connector (its sign-in tokens and log); about 45
@@ -16,7 +16,7 @@
 export const CAPS = Object.freeze({
   neurons: 8000,
   browser_ms: 8 * 60 * 1000,
-  d1_rows_written: 30000,
+  d1_rows_written: 45000,
   d1_rows_read: 1000000,
   queue_ops: 6000,
   kv_writes: 100,
@@ -69,7 +69,10 @@ export class Usage {
   }
 
   // Writes what this invocation added, as one keyed statement that adds to the day's totals. The D1 rows the
-  // invocation used come from the Db wrapper, counted here before the write.
+  // invocation used come from the Db wrapper, counted here before the write. The rows this statement writes itself are
+  // added to what it stores: one for each counter, and one more (the key's index entry) for a counter with no row yet
+  // today. A counter has a row exactly when something was used of it, so no extra read or write is needed. Two
+  // invocations that both start a counter's row count one row too many, which errs towards the cap.
   async flush(db) {
     this.add('d1_rows_written', db.rowsWritten);
     this.add('d1_rows_read', db.rowsRead);
@@ -77,6 +80,9 @@ export class Usage {
     db.rowsRead = 0;
     const rows = Object.entries(this.added).filter(([, v]) => v > 0).map(([counter, used]) => ({ counter, used }));
     if (rows.length === 0) return;
+    let own = rows.find((r) => r.counter === 'd1_rows_written');
+    if (!own) rows.push((own = { counter: 'd1_rows_written', used: 0 }));
+    own.used += rows.reduce((n, r) => n + (this.used[r.counter] > 0 ? 1 : 2), 0);
     await db.run(
       `INSERT INTO collector_usage (day, counter, used)
        SELECT ?1, json_extract(value, '$.counter'), json_extract(value, '$.used') FROM json_each(?2)
@@ -85,6 +91,9 @@ export class Usage {
       this.day,
       JSON.stringify(rows),
     );
+    // What the wrapper counted for the statement above is in the stored figures already.
+    db.rowsWritten = 0;
+    db.rowsRead = 0;
     for (const { counter, used } of rows) {
       this.used[counter] += used;
       this.added[counter] = 0;
