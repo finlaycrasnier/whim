@@ -207,8 +207,8 @@ export async function night(deps) {
       data.alert = alert.result;
       if (alert.faults.length) data.faults = alert.faults;
       await db.run(
-        'UPDATE collector_state SET last_status_on = ?1, every_days = ?2, alert_fault_on = ?3, alert_summary_on = ?4, alert_memory = ?5 WHERE id = 1',
-        yesterday, every, alert.faultOn, alert.summaryOn, alert.memory,
+        'UPDATE collector_state SET last_status_on = ?1, every_days = ?2, alert_fault_on = ?3, alert_memory = ?4 WHERE id = 1',
+        yesterday, every, alert.faultOn, alert.memory,
       );
     } else {
       await db.run('UPDATE collector_state SET last_status_on = ?1, every_days = ?2 WHERE id = 1', yesterday, every);

@@ -10,7 +10,7 @@ It runs on Cloudflare's free Workers plan only. Nothing in it can bill: the code
 
 1. **The 10:00 UTC timer** (2 am in San Francisco, 10 am in the UK in winter) starts a run for each source that is due, writes one job row per start page in D1 and sends one queue message per job. Starting the sources costs 7 D1 queries however many are due, because the sources, runs and pages go in as set statements (`json_each`); the free plan allows 50 queries an invocation. The due sources start in turns: the cities take turns, and in each turn a source never started goes first, then the one that has waited longest. When the queue cap leaves room for only some jobs, each city sends some of its pages. Before that it closes every run that is a day old (see Runs). After it, it sends again the page jobs a cap or a second wait stopped or whose message expired, and runs the clean-up. Last, when the night left neurons and the run has D1 queries left, it prepares the queue and sends model jobs as the 00:30 timer does (see The queue of ready records).
 2. **The queue consumer** runs one job per message, so each run stays inside the free plan's 10 ms of CPU. A page job reads one page under the fetch rules, parses it with plain code, checks each fact's quote against the page, and stages new or changed items. A big page is read in parts of 25 items, with the page kept in `collector_pages` for the later parts. When a run's last job ends, the run check compares the run with the source's last good one. A run that passes makes its staged records ready. A run that fails holds the source. A run whose last jobs cannot finish closes when it is a day old (see Runs).
-3. **The 00:30 UTC timer**, just after the free allowances reset, closes every run that is a day old, sends again the page jobs left waiting, merges copies of repeating events, prepares the queue and applies changes to records already live, then sends model jobs for ready records within the neuron and queue caps, shared fairly between the cities (see The queue of ready records), and card jobs within the browser and KV write caps. It writes the status line about the day that ended, and sends the alert email when the day held a fault (see Alerts).
+3. **The 00:30 UTC timer**, just after the free allowances reset, closes every run that is a day old, sends again the page jobs left waiting, merges copies of repeating events, prepares the queue and applies changes to records already live, then sends model jobs for ready records within the neuron and queue caps, shared fairly between the cities (see The queue of ready records), and card jobs within the browser and KV write caps. It writes the status line about the day that ended, and sends the alert email when something new is seriously broken (see Alerts).
 4. **A model job** takes one ready record: future sessions and a place, the keep-or-skip rules, the merge check against stored activities, the map location and the area it falls in, then the texts (written by GLM-4.7-Flash and checked by Gemma 4, or the source's own sentence when the record has only a title), the vector (Qwen3-Embedding 0.6B, the active version), the sentiment mark, and one batch that makes the record live with its sessions, vector and scene card.
 5. **A card job** reads one photo under the fetch rules, lays out its credit, the title, one line, the place, when, cost, time and age limit with it, and has Browser Rendering take a 1080 by 1080 JPEG. The card goes to the `CARDS` key-value store and the connector shows it (see Card photos).
 
@@ -274,20 +274,19 @@ Each night the collector writes one entry to the connector's `LOG` store, which 
 
 ## Alerts
 
-The 00:30 UTC run sends the owner one plain-text email when the day that ended held a fault, so nobody has to read the log. It uses Cloudflare's free `send_email` Worker binding (`ALERT` in `wrangler.jsonc`) with Email Routing, which is on for `finlaycrasnier.com`. The code is `src/alerts.js`.
+The 00:30 UTC run sends the owner a plain-text email only when something is seriously broken. It uses Cloudflare's free `send_email` Worker binding (`ALERT` in `wrangler.jsonc`) with Email Routing, which is on for `finlaycrasnier.com`. The code is `src/alerts.js`.
 
-**What triggers an email** (one email a UTC day at most, with the worst fault in the subject and every fault in the body, then the status line):
+**What triggers an email:**
 
-- A cap was reached (`caps_hit` in the status data), named in plain words with its number. The neuron cap is the one exception: the model jobs use the whole allowance every day while records wait, so reaching it is the planned throttle. It stays in the status line ("caps reached: neurons") and sends no email.
-- A discovery day passed with no source that passed. On an every-second-day cadence, a quiet day is normal. A day with a discovery due and none started is a fault too.
 - A city (taken from `AREA_LIST`) had no source that passed in its last 3 runs (the last 3 days it read a source), or has had none pass more than 2 days after it was first seen. A city that never ran at all counts the same way. The day a city is first seen is the earlier of its first run in the last 21 days and the day the alerts first saw it (stored in `collector_state.alert_memory`).
-- `collector_failed_jobs` holds a job that failed yesterday, or more than 20 records ended `failed` or `held` yesterday. Records held because the source does not say what the event is do not count, because the check did its work.
-- A source became held or blocked since the last email decision. The set of held and blocked sources is stored in `alert_memory`. The first run after setup reports every source that is held or blocked then.
-- Yesterday's connector log holds a `db_error` entry. The log keys carry no kind, so the check lists the day by key prefix (one KV list call) and reads at most 20 entries, spread over the day. On a busy day a single error can be missed.
+- No discovery has started for 3 days or more (`DISCOVERY_GAP_DAYS`). A quiet day of the every-second-day cadence does not count.
+- The sample of yesterday's connector log holds 3 or more `db_error` entries (`DB_ERROR_MIN`). The log keys carry no kind, so the check lists the day by key prefix (one KV list call) and reads at most 20 entries, spread over the day. On a busy day it can miss errors.
 
-**The Monday email.** On Mondays, when the week (the 6 days before and the Monday itself) held no fault email, the run sends "all fine" with one line for each city: sources that passed in the last 7 days, new records staged, activities live. It shows that the alerts still work.
+Each fault is emailed once. `alert_memory` keeps the codes already sent, and a fault that stays sends nothing more. When a fault clears, the collector forgets its code, so it emails again if it comes back. A new fault during an old one sends an email that lists the new one only. At most one email goes out in a UTC day, with the first new fault in the subject, then the status line. There is no weekly "all fine" email.
 
-**Cost of one status run** with the sender set: 1 D1 query (2 on a Monday with no fault), no D1 write of its own (the three alert columns go in the update the status run already makes), 1 KV list and at most 20 KV reads, and 1 KV write only when a send fails. With the secret unset, none of it runs.
+Caps reached, one day with no source that passed, failed jobs, held or failed records and held or blocked sources send no email. The status line and its log entry show them (see Status line).
+
+**Cost of one status run** with the sender set: 1 D1 query, no D1 write of its own (the two alert columns go in the update the status run already makes), 1 KV list and at most 20 KV reads, and 1 KV write only when a send fails. With the secret unset, none of it runs.
 
 **Set up** (each step needs the owner):
 
@@ -296,9 +295,9 @@ The 00:30 UTC run sends the owner one plain-text email when the day that ended h
 3. Set the secret from this folder: `npx wrangler secret put ALERT_TO` (the recipient address, typed at the prompt).
 4. Deploy: `npx wrangler deploy`. The sender is the var `ALERT_FROM` in `wrangler.jsonc`.
 
-**A failed send** never fails a run. It writes one `collector_alert` entry to the log (the recipient's address is cut out of the message), and the day stays open: the faults come again in the next email.
+**A failed send** never fails a run. It writes one `collector_alert` entry to the log (the recipient's address is cut out of the message), and marks no fault as sent, so the next night tries again.
 
-**Test it.** `npm test` covers the faults, the message and the send path with a stand-in binding. To see a message from the dry run, put `ALERT_TO=owner@example.com` in `.dev.vars` and run the steps in "Local dry run" with `wrangler.dry.jsonc`, then `curl "http://localhost:8811/__scheduled?cron=30+0+*+*+*"`. Locally the binding does not deliver mail. Wrangler saves the message to a file and prints its path. The run sends an email only if the day it reports has a fault, or it is a Monday. A real delivery check needs `--remote`, which runs the whole 00:30 job against the live database.
+**Test it.** `npm test` covers the faults, the message and the send path with a stand-in binding. To see a message from the dry run, put `ALERT_TO=owner@example.com` in `.dev.vars` and run the steps in "Local dry run" with `wrangler.dry.jsonc`, then `curl "http://localhost:8811/__scheduled?cron=30+0+*+*+*"`. Locally the binding does not deliver mail. Wrangler saves the message to a file and prints its path. The run sends an email only if it finds a fault it has not sent before. A real delivery check needs `--remote`, which runs the whole 00:30 job against the live database.
 
 ## Run the tests
 
