@@ -109,8 +109,10 @@ test('a run with some items left out passes its check and stages the rest', { sk
   const results = await drain(env);
   assert.equal(results.filter((r) => r.dropped?.includes(FALSE_DAILY_RUN)).length, 2);
   assert.deepEqual(env.d1.rows('SELECT result, item_count, filled_count FROM collector_runs').map((r) => ({ ...r })), [{ result: 'passed', item_count: 3, filled_count: 3 }]);
-  assert.deepEqual(env.d1.rows('SELECT item_key FROM collector_staging ORDER BY item_key').map((r) => r.item_key.slice(PAGE.length)),
-    ['example-play', 'example-talk', 'example-weekday-show']);
+  const keys = (skipped) => env.d1.rows(`SELECT item_key FROM collector_staging WHERE (state = 'skipped') = ?1 ORDER BY item_key`, skipped ? 1 : 0)
+    .map((r) => r.item_key.slice(PAGE.length));
+  assert.deepEqual(keys(false), ['example-play', 'example-talk', 'example-weekday-show']);
+  assert.deepEqual(keys(true), ['example-gallery', 'example-wall']);
 });
 
 // Stages one page as a run would.
@@ -150,6 +152,26 @@ test('the next read skips a waiting record, and the last days of the run do not 
   assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
 });
 
+test('a run seen for the first time is kept as skipped, and its last days never go live', { skip }, async () => {
+  const env = makeEnv({ now: '2026-12-01T10:00:00Z' });
+  const updated = () => env.d1.rows('SELECT updated_at FROM collector_staging').map((r) => r.updated_at);
+  assert.deepEqual((await stage(env, 'example-gallery', EVERY_DAY)).dropped, [FALSE_DAILY_RUN]);
+  assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
+  const first = updated();
+  // A repeat read writes nothing.
+  env.nowMs += 7 * 86400000;
+  await stage(env, 'example-gallery', EVERY_DAY);
+  assert.deepEqual(updated(), first);
+  // The last three days alone pass the check, and the row stays skipped.
+  const got = await stage(env, 'example-gallery', EVERY_DAY.slice(-3));
+  assert.deepEqual(got.dropped, []);
+  assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
+  ready(env);
+  await applyUpdates(await timerDeps(env));
+  assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
+  assert.equal(env.d1.count('activities'), 0);
+});
+
 test('a live activity ended by hand stays ended', { skip }, async () => {
   const env = makeEnv({ now: '2026-12-01T10:00:00Z' });
   const db = env.d1.db;
@@ -165,7 +187,7 @@ test('a live activity ended by hand stays ended', { skip }, async () => {
     assert.equal(status(), 'ended');
   };
   await stage(env, 'example-gallery', EVERY_DAY);
-  assert.equal(env.d1.count('collector_staging'), 0);
+  assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
   await after();
   // The last days of the run are too few to tell apart. They update the stored record, which stays ended.
   await stage(env, 'example-gallery', EVERY_DAY.slice(-3));
