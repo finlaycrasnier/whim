@@ -144,7 +144,7 @@ export const BROKE = [
   ['I gave each batch of collecting a target, and about 940 items got dropped to hit it.', 'There are no targets now, so a run takes everything on the list.', '5.5'],
   ['Eight basketball games had the right opponent and the wrong date.', 'A correction updates the same record, so the wrong game can’t stay live next to the right one.', '4.8'],
   ['A note in Muse’s memory switched Whim off for two days and left no trace.', 'Whim now stores the pause itself.', '2.9'],
-  ['The collector hit its own read cap and stopped for two days without anyone noticing.', 'It emails me after a bad day, and sends an “all fine” on Mondays so I know it’s still running.', '5.14'],
+  ['The collector hit its own read cap and stopped for two days without anyone noticing.', 'It emails me once when something serious breaks, like a whole city going quiet. Smaller faults stay in the log.', '5.14'],
   ['San Francisco’s sources always went first, so the London and Watford ones never ran.', 'All the sources that are due start together, and the cities take turns.', '11.5a'],
   ['Two full reloads used the day’s 100,000 database writes, so every write failed until midnight UTC.', 'A load only writes what changed, and if writes do run out you still get a pick when you ask.', '11.7'],
 ];
