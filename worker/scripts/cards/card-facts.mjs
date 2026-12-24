@@ -72,7 +72,7 @@ export function sessionWhen(session, activity) {
 }
 
 // The When for one weekday of opening hours, such as "Sat · open till 6pm". A short single span (a weekly jazz
-// night) shows its times. A day with no times listed says "any time".
+// night) shows its times. A day with no times listed, or open from 00:00 to 23:59, says "any time".
 export function hoursWhen(weekday, spans) {
   const name = WEEKDAY_NAMES[weekday];
   const timed = spans.filter((s) => s.opens !== null);
@@ -83,7 +83,7 @@ export function hoursWhen(weekday, spans) {
     if (closes <= opens) closes += 1440;
     return { opens, closes };
   });
-  if (ends.some((s) => s.closes - s.opens >= 1440)) return `${name} · open 24 hours`;
+  if (ends.some((s) => s.closes - s.opens >= 1439)) return `${name} · any time`;
   if (ends.length === 1 && ends[0].closes - ends[0].opens <= 4 * 60) return `${name} · ${clockRange(ends[0].opens, ends[0].closes)}`;
   const last = Math.max(...ends.map((s) => s.closes));
   return `${name} · open till ${clock(last)}`;

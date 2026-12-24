@@ -84,12 +84,14 @@ describe('card words', () => {
     assert.equal(sessionWhen({ starts_at: '2026-12-19T19:00:00Z', ends_at: null, start_on: null }, { city: 'watford', fixed_start: 1 }), 'Sat 19 Dec · 7pm');
   });
 
-  test('opening hours show the closing time, a short span its times, and a day with no times any time', () => {
+  test('opening hours show the closing time, a short span its times, and a day open throughout any time', () => {
     assert.equal(hoursWhen('sat', [{ opens: '10:00', closes: '18:00' }]), 'Sat · open till 6pm');
     assert.equal(hoursWhen('fri', [{ opens: '15:00', closes: '00:00' }]), 'Fri · open till 12am');
     assert.equal(hoursWhen('sat', [{ opens: '19:30', closes: '21:30' }]), 'Sat · 7:30–9:30pm');
     assert.equal(hoursWhen('tue', [{ opens: '11:00', closes: '13:00' }, { opens: '13:30', closes: '17:00' }]), 'Tue · open till 5pm');
-    assert.equal(hoursWhen('mon', [{ opens: '00:00', closes: '00:00' }]), 'Mon · open 24 hours');
+    assert.equal(hoursWhen('mon', [{ opens: '00:00', closes: '00:00' }]), 'Mon · any time');
+    assert.equal(hoursWhen('mon', [{ opens: '00:00', closes: '23:59' }]), 'Mon · any time');
+    assert.equal(hoursWhen('mon', [{ opens: '00:30', closes: '23:59' }]), 'Mon · open till 11:59pm');
     assert.equal(hoursWhen('sun', [{ opens: null, closes: null }]), 'Sun · any time');
   });
 
