@@ -86,13 +86,16 @@ describe('card words', () => {
 
   test('opening hours show the closing time, a short span its times, and a day open throughout any time', () => {
     assert.equal(hoursWhen('sat', [{ opens: '10:00', closes: '18:00' }]), 'Sat · open till 6pm');
-    assert.equal(hoursWhen('fri', [{ opens: '15:00', closes: '00:00' }]), 'Fri · open till 12am');
+    assert.equal(hoursWhen('fri', [{ opens: '15:00', closes: '00:00' }]), 'Fri · open till midnight');
     assert.equal(hoursWhen('sat', [{ opens: '19:30', closes: '21:30' }]), 'Sat · 7:30–9:30pm');
     assert.equal(hoursWhen('tue', [{ opens: '11:00', closes: '13:00' }, { opens: '13:30', closes: '17:00' }]), 'Tue · open till 5pm');
     assert.equal(hoursWhen('mon', [{ opens: '00:00', closes: '00:00' }]), 'Mon · any time');
     assert.equal(hoursWhen('mon', [{ opens: '00:00', closes: '23:59' }]), 'Mon · any time');
-    assert.equal(hoursWhen('mon', [{ opens: '00:30', closes: '23:59' }]), 'Mon · open till 11:59pm');
+    assert.equal(hoursWhen('mon', [{ opens: '00:30', closes: '23:59' }]), 'Mon · open till midnight');
     assert.equal(hoursWhen('sun', [{ opens: null, closes: null }]), 'Sun · any time');
+    assert.equal(hoursWhen('thu', [{ opens: '20:00', closes: '00:00' }]), 'Thu · 8pm–midnight');
+    assert.equal(hoursWhen('thu', [{ opens: '21:30', closes: '23:59' }]), 'Thu · 9:30pm–midnight');
+    assert.equal(hoursWhen('fri', [{ opens: '15:00', closes: '01:00' }]), 'Fri · open till 1am');
   });
 
   test('cost, time, title and the one line are short forms of the record', () => {
