@@ -82,6 +82,18 @@ test('a session with an end, or a source without the flag, is left alone', () =>
   assert.ok(!falseDailyRun(SOURCE_BY_ID.get('headstone'), sessions));
 });
 
+test('an exhibition written as one span with a last day passes', () => {
+  for (const [startDate, endDate] of [['2027-01-04T10:00:00', '2027-01-20T17:00:00'], ['2027-01-04', '2027-01-20']]) {
+    const body = `<html><head><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ExhibitionEvent',
+      name: 'Example Exhibition', url: `${PAGE}example-exhibition`, startDate, endDate, location: { '@type': 'Place', name: 'Harrow Arts Centre' } })}</script></head><body><h1>Example Exhibition</h1></body></html>`;
+    const { items } = PARSERS.jsonld(body, { url: `${PAGE}example-exhibition`, nowMs: NOW, source: HARROW, context: null, step: 'item' });
+    assert.equal(items.length, 1);
+    assert.ok(items[0].sessions.length >= 5);
+    const got = extract(items[0], { source: HARROW, pageUrl: `${PAGE}example-exhibition`, body, nowMs: NOW });
+    assert.ok(got.record, got.dropped);
+  }
+});
+
 const WEEKDAY_RUN = at(weekdays(days('2027-01-04', 26)), '10:00:00');
 
 test('a run with some items left out passes its check and stages the rest', { skip }, async () => {

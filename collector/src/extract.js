@@ -42,15 +42,15 @@ export const FALSE_DAILY_RUN = 'one date a day with no end, on days or at hours 
 const FALSE_RUN_MIN = 5;
 const NIGHT_HOURS = 6;
 
-// True when the sessions of a source flagged falseDailyRuns are not real dates: at least 5 of them, at most one a day,
-// none with an end, and either 5 or more days in a row that take in a Saturday and a Sunday, or every start between
+// True when the sessions of a source flagged falseDailyRuns are not real dates: at least 5 of them, all timed, at most
+// one a day, none with an end, and either 5 or more days in a row that take in a Saturday and a Sunday, or every start between
 // midnight and 6am. All in the source city's time.
 export function falseDailyRun(source, sessions) {
-  if (source?.falseDailyRuns !== true || sessions.length < FALSE_RUN_MIN || sessions.some((s) => s.end)) return false;
+  if (source?.falseDailyRuns !== true || sessions.length < FALSE_RUN_MIN || sessions.some((s) => !s.start || s.end)) return false;
   const zone = areaOf(source).timeZone;
-  const days = sessions.map((s) => (s.start ? localDate(Date.parse(s.start), zone) : s.day));
+  const days = sessions.map((s) => localDate(Date.parse(s.start), zone));
   if (new Set(days).size !== days.length) return false;
-  if (sessions.every((s) => s.start && localParts(Date.parse(s.start), zone).hour < NIGHT_HOURS)) return true;
+  if (sessions.every((s) => localParts(Date.parse(s.start), zone).hour < NIGHT_HOURS)) return true;
   const numbers = days.map((d) => Date.parse(`${d}T00:00:00Z`) / 86400000).sort((a, b) => a - b);
   let length = 0;
   const weekend = new Set();
