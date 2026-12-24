@@ -440,9 +440,9 @@ Two listings count as the same event when all three hold: they start within 15 m
 
 ### 5.14 Whim emails the owner when collecting breaks
 
-The collector once stopped at its own read cap for two days, and nobody noticed. It now sends one email after a day with a fault, and a short "all fine" each Monday so that silence is informative.
+The collector once stopped at its own read cap for two days, and nobody noticed. It now emails the owner only for serious faults: no source of a city reads well, no discovery starts for 3 days, or the connector logs 3 or more database errors in the sample of a day. Each fault is emailed once, and again only if it clears and comes back. The owner no longer works on Whim day to day and wants no routine email, so there is no weekly "all fine".
 
-- **Cost:** the check reads a sample of the log and can miss a single error on a busy day.
+- **Cost:** smaller faults, such as a cap reached, a failed job or a blocked source, show only in the log. Silence does not prove that the alerts still work. The check reads a sample of the log and can miss database errors on a busy day.
 
 ## 6. Embedding and taste
 

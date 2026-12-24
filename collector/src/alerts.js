@@ -1,13 +1,15 @@
 // The alert email to the owner. The 00:30 UTC run already reads the day that ended (status.js); this file turns that
-// data, and a little more, into a short plain-text email when something is wrong, and one "all fine" email on Mondays
-// when the week held no fault email. Cloudflare's free send_email Worker binding sends it (Email Routing is on for
-// the zone). The recipient is the secret ALERT_TO, the sender the var ALERT_FROM; with either or the binding missing
-// the collector sends nothing and works as before. A failed send never fails a run.
+// data, and a little more, into a short plain-text email when something is seriously broken. Three faults count: a
+// city whose sources do not read, no discovery for days, and repeated database errors in the connector. Each fault is
+// emailed once, and again only if it clears and comes back. Smaller faults stay in the status line and the log.
+// Cloudflare's free send_email Worker binding sends it (Email Routing is on for the zone). The recipient is the secret
+// ALERT_TO, the sender the var ALERT_FROM; with either or the binding missing the collector sends nothing and works as
+// before. A failed send never fails a run.
 //
-// Cost of one status run, with the binding set: 1 D1 query (2 on a clean Monday), 1 KV list and at most 20 KV reads
-// (LOG_SAMPLE_MAX), no D1 write of its own (the three alert columns go in the update the status run already makes),
-// and 1 KV write only when a send fails.
-import { CAPS, utcDay } from './usage.js';
+// Cost of one status run, with the binding set: 1 D1 query, 1 KV list and at most 20 KV reads (LOG_SAMPLE_MAX), no D1
+// write of its own (the two alert columns go in the update the status run already makes), and 1 KV write only when a
+// send fails.
+import { utcDay } from './usage.js';
 import { AREA_LIST } from './areas.js';
 import { SOURCES, SOURCE_BY_ID, SOURCES_BY_CITY } from './sources.js';
 
@@ -18,10 +20,11 @@ export const HISTORY_DAYS = 21;
 export const CITY_RUNS = 3;
 // A city with no pass more than this many days after it was first seen is a fault.
 export const NEW_CITY_DAYS = 2;
-// More model jobs than this ended failed or held in a day is a fault.
-export const MODEL_PROBLEM_LIMIT = 20;
-// Caps the collector reaches in normal work, which raise no alert.
-export const EXPECTED_CAPS = Object.freeze(['neurons']);
+// This many days up to data.day with no discovery started is a fault. A discovery runs every day or every second day
+// (timer.js cadence), so a quiet day never reaches it.
+export const DISCOVERY_GAP_DAYS = 3;
+// This many db_error entries in the sample of a day's connector log is a fault.
+export const DB_ERROR_MIN = 3;
 // KV reads a status run may spend on yesterday's connector log.
 export const LOG_SAMPLE_MAX = 20;
 // The most keys one KV list call returns.
@@ -89,16 +92,6 @@ export function mailer(env, EmailMessage) {
 
 // ---- What counts as a fault (pure) ---------------------------------------------------------------------------------
 
-const CAP_WORDS = {
-  neurons: 'AI model use',
-  browser_ms: 'browser time',
-  d1_rows_written: 'database writes',
-  d1_rows_read: 'database reads',
-  queue_ops: 'queue messages',
-  kv_writes: 'log and card writes',
-  kv_deletes: 'card deletes',
-  requests: 'page requests',
-};
 const num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
 const list = (items) => items.join(', ');
@@ -128,16 +121,17 @@ export function cityFault(area, days, firstSeen, today) {
 }
 
 // The status data of a day, plus what the run knows besides, turned into the faults and the email. Pure.
-//   data        the status data (status.js dayStatus): day, caps_hit, used, sources_read, sources_passed, failed_jobs,
-//               records, held, blocked, line
-//   discovery   { scheduled, ran }: whether a discovery was due that day and whether the 10:00 run started one
-//   cities      [{ area, days, firstSeen }] for each city, from cityHistory
-//   today       the UTC day of this run (the day after data.day)
-//   known       the sources held or blocked when the last email decision was made
-//   logErrors   { errors, checked, total } for the connector log of that day, or null when it was not read
-export function buildAlert({ data, discovery, cities = [], today, known = [], logErrors = null }) {
+//   data           the status data (status.js dayStatus); only day and line are read here
+//   lastDiscovery  the day the 10:00 run last started a discovery, or null when none ever ran (the city checks cover
+//                  that)
+//   cities         [{ area, days, firstSeen }] for each city, from citiesOf
+//   today          the UTC day of this run (the day after data.day)
+//   logErrors      { errors, checked, total } for the connector log of that day, or null when it was not read
+//   sent           the codes of the faults already emailed
+// faults holds every fault found, fresh those not in sent. The email lists the fresh ones only.
+export function buildAlert({ data, lastDiscovery = null, cities = [], today, logErrors = null, sent = [] }) {
   const faults = [];
-  if (logErrors && logErrors.errors > 0) {
+  if (logErrors && logErrors.errors >= DB_ERROR_MIN) {
     const part = logErrors.checked < logErrors.total ? ` (found in ${logErrors.checked} of ${logErrors.total} log entries checked, so there may be more)` : '';
     faults.push({
       code: 'db_error',
@@ -145,82 +139,34 @@ export function buildAlert({ data, discovery, cities = [], today, known = [], lo
       text: `The connector logged ${plural(logErrors.errors, 'database error')} yesterday${part}. People may have got no pick.`,
     });
   }
-  // The neuron cap is the planned throttle: while records wait, the model jobs use all of it every day. It stays in
-  // the status line and is no fault.
-  for (const k of (data.caps_hit ?? []).filter((c) => !EXPECTED_CAPS.includes(c))) {
+  if (lastDiscovery && daysBetween(lastDiscovery, data.day) >= DISCOVERY_GAP_DAYS) {
     faults.push({
-      code: `cap:${k}`,
-      short: `the collector stopped at its daily limit on ${CAP_WORDS[k] ?? k}`,
-      text: `The collector reached its daily limit on ${CAP_WORDS[k] ?? k} (${num(data.used?.[k] ?? CAPS[k])} used, limit ${num(CAPS[k])}) and stopped that work until tomorrow.`,
-    });
-  }
-  if (discovery.scheduled && !discovery.ran) {
-    faults.push({ code: 'discovery_missing', short: 'the collector did not read any sources', text: 'The 10:00 UTC run did not start any source yesterday, and a run was due.' });
-  } else if (discovery.ran && data.sources_passed === 0) {
-    faults.push({
-      code: 'no_source_passed',
-      short: 'no source read well yesterday',
-      text: `No source read well yesterday (${data.sources_passed} of ${data.sources_read} passed).`,
+      code: 'discovery_missing',
+      short: 'the collector stopped reading sources',
+      text: `The 10:00 UTC run has not started any source since ${longDay(lastDiscovery)}.`,
     });
   }
   for (const c of cities) {
     const f = cityFault(c.area, c.days, c.firstSeen, today);
     if (f) faults.push(f);
   }
-  if (data.failed_jobs > 0) {
-    faults.push({ code: 'failed_jobs', short: `${plural(data.failed_jobs, 'collector job')} failed`, text: `${plural(data.failed_jobs, 'collector job')} failed three times yesterday and stopped (table collector_failed_jobs).` });
-  }
-  // A record held because its page does not say what the event is (status.js: unclear) is the text check at work.
-  const heldRecords = (data.records?.held ?? 0) - (data.unclear ?? 0);
-  const modelProblems = (data.records?.failed ?? 0) + heldRecords;
-  if (modelProblems > MODEL_PROBLEM_LIMIT) {
-    faults.push({
-      code: 'model_jobs',
-      short: `${modelProblems} records ended held or failed`,
-      text: `${modelProblems} records ended held or failed yesterday (${data.records?.failed ?? 0} failed, ${heldRecords} held; more than ${MODEL_PROBLEM_LIMIT} is a fault).`,
-    });
-  }
-  const seen = new Set(known);
-  const newHeld = (data.held ?? []).filter((id) => !seen.has(id));
-  const newBlocked = (data.blocked ?? []).filter((id) => !seen.has(id));
-  if (newHeld.length + newBlocked.length > 0) {
-    const parts = [];
-    if (newHeld.length) parts.push(`held (its last run failed the check): ${list(newHeld)}`);
-    if (newBlocked.length) parts.push(`blocked (the site refuses the collector): ${list(newBlocked)}`);
-    faults.push({
-      code: 'sources_stopped',
-      short: `${plural(newHeld.length + newBlocked.length, 'source')} newly held or blocked`,
-      text: `New sources stopped reading: ${parts.join('; ')}.`,
-    });
-  }
-  if (faults.length === 0) return { faults, subject: '', body: '' };
-  const more = faults.length - 1;
-  const subject = `Whim: ${faults[0].short}${more > 0 ? ` (and ${more} more)` : ''}`;
+  const known = new Set(sent);
+  const fresh = faults.filter((f) => !known.has(f.code));
+  if (fresh.length === 0) return { faults, fresh, subject: '', body: '' };
+  const more = fresh.length - 1;
+  const subject = `Whim: ${fresh[0].short}${more > 0 ? ` (and ${more} more)` : ''}`;
   const body = [
     `Whim collector, ${longDay(data.day)} (UTC day).`,
     '',
-    faults.length === 1 ? '1 thing needs a look:' : `${faults.length} things need a look:`,
-    ...faults.map((f) => `- ${f.text}`),
+    fresh.length === 1 ? '1 thing needs a look:' : `${fresh.length} things need a look:`,
+    ...fresh.map((f) => `- ${f.text}`),
+    '',
+    'You get one email for each fault. No reminder follows while it lasts.',
     '',
     'The day in one line:',
     data.line,
   ].join('\n');
-  return { faults, subject, body };
-}
-
-// The Monday "all fine" email. weekly: [{ area, passed, total, collected, live }]. Pure.
-export function buildSummary({ data, weekly, today }) {
-  const body = [
-    `Whim collector, week to ${longDay(data.day)} (UTC).`,
-    '',
-    'No fault email went out this week. This email shows the alerts still work.',
-    '',
-    ...weekly.map((w) => `${w.area.name}: ${w.passed} of ${w.total} sources read well, ${plural(w.collected, 'new event')} collected, ${plural(w.live, 'activity', 'activities')} live.`),
-    '',
-    'The last day in one line:',
-    data.line,
-  ].join('\n');
-  return { subject: `Whim: all fine this week (${longDay(today)})`, body };
+  return { faults, fresh, subject, body };
 }
 
 // ---- What the run reads --------------------------------------------------------------------------------------------
@@ -258,30 +204,6 @@ export function citiesOf(rows, memoryFirst, today) {
   return out;
 }
 
-// Mondays only: new records and live activities for each city, in one query.
-export async function weeklyNumbers(db, rows, today) {
-  const weekFrom = `${utcDay(Date.parse(`${today}T00:00:00Z`) - 7 * DAY_MS)}T00:00:00Z`;
-  const counts = await db.all(
-    `SELECT 'new' AS kind, source_id AS key, count(*) AS n FROM collector_staging WHERE created_at >= ?1 GROUP BY source_id
-     UNION ALL
-     SELECT 'live', a.city, count(*) FROM activities a
-     WHERE a.status = 'live' AND a.merged_into_id IS NULL AND a.held_on IS NULL
-       AND EXISTS (SELECT 1 FROM sessions s WHERE s.activity_id = a.id AND s.is_past = 0)
-     GROUP BY a.city`,
-    weekFrom,
-  );
-  return AREA_LIST.filter((a) => SOURCES_BY_CITY[a.key]?.length > 0).map((area) => {
-    const passed = new Set(rows.filter((r) => r.day >= weekFrom.slice(0, 10) && r.passed > 0 && SOURCE_BY_ID.get(r.source_id)?.city === area.key).map((r) => r.source_id));
-    return {
-      area,
-      passed: passed.size,
-      total: SOURCES_BY_CITY[area.key].length,
-      collected: counts.filter((c) => c.kind === 'new' && SOURCE_BY_ID.get(c.key)?.city === area.key).reduce((n, c) => n + c.n, 0),
-      live: counts.filter((c) => c.kind === 'live' && c.key === area.key).reduce((n, c) => n + c.n, 0),
-    };
-  });
-}
-
 // Reads yesterday's connector log for db_error entries. The keys are log:<ISO time>:<random>, so one list call with
 // the day as prefix lists the day. A key carries no kind, so each entry read costs one KV read: at most max entries,
 // spread evenly over the day's keys. Returns { errors, checked, total }, or null when the log cannot be read.
@@ -311,7 +233,7 @@ export async function readLogErrors(log, day, max = LOG_SAMPLE_MAX) {
 
 // The alert columns exist once worker/migrations/0012 is applied. Without them the alerts stay off, so a collector
 // deployed before the migration still runs.
-export const hasAlertColumns = (s) => s && 'alert_memory' in s && 'alert_fault_on' in s && 'alert_summary_on' in s;
+export const hasAlertColumns = (s) => s && 'alert_memory' in s && 'alert_fault_on' in s;
 
 function parseMemory(text) {
   try {
@@ -338,56 +260,44 @@ async function logSendFailure(deps, err, to) {
 }
 
 // Decides and sends the night's alert about data.day. s is the collector_state row before this run's update.
+// alert_memory holds { sent: [codes emailed and still faults], first: { city: day first seen } }.
 // Never throws. Returns null when the alerts are off (no sender, or the migration is not applied); otherwise
-// { faultOn, summaryOn, memory, result, faults }: the values for the three alert columns, and what happened.
+// { faultOn, memory, result, faults }: the values for the two alert columns, and what happened.
 export async function nightAlerts(deps, data, s) {
   const { db, nowMs, mail, log } = deps;
   if (!mail || !hasAlertColumns(s)) return null;
   const today = utcDay(nowMs);
   try {
-    if (db.queriesLeft() < 3) return null;
+    // The history read, and the status run's own update.
+    if (db.queriesLeft() < 2) return null;
     const memory = parseMemory(s.alert_memory);
-    const rows = await cityHistory(db, today);
-    const cities = citiesOf(rows, memory.first, today);
+    const before = Array.isArray(memory.sent) ? memory.sent : [];
+    const cities = citiesOf(await cityHistory(db, today), memory.first, today);
     const logErrors = await readLogErrors(log, data.day);
-    const ran = s.last_discovery_on === data.day;
-    const dayBefore = utcDay(Date.parse(`${data.day}T00:00:00Z`) - DAY_MS);
-    const discovery = { ran, scheduled: ran || s.every_days !== 2 || s.last_discovery_on !== dayBefore };
-    const current = [...(data.held ?? []), ...(data.blocked ?? [])];
-    const alert = buildAlert({ data, discovery, cities, today, known: memory.flagged ?? [], logErrors });
-    const next = { flagged: memory.flagged ?? [], first: Object.fromEntries(cities.map((c) => [c.area.key, c.firstSeen])) };
-    const out = { faultOn: s.alert_fault_on ?? null, summaryOn: s.alert_summary_on ?? null, memory: next, result: 'no faults', faults: alert.faults.map((f) => f.text) };
+    const alert = buildAlert({ data, lastDiscovery: s.last_discovery_on, cities, today, logErrors, sent: before });
+    // A fault that cleared is forgotten, so it emails again if it comes back. A log that could not be read says
+    // nothing about database errors, so that code stays.
+    const current = new Set(alert.faults.map((f) => f.code));
+    if (!logErrors && before.includes('db_error')) current.add('db_error');
+    const sent = before.filter((code) => current.has(code));
+    const out = { faultOn: s.alert_fault_on ?? null, result: alert.faults.length ? 'no new faults' : 'no faults', faults: alert.faults.map((f) => f.text) };
 
-    let message = null;
-    if (alert.faults.length > 0) {
+    if (alert.fresh.length > 0) {
       if (s.alert_fault_on === today) out.result = 'a fault email already went out today';
-      else message = { ...alert, kind: 'fault' };
-    } else {
-      next.flagged = current;
-      const monday = new Date(nowMs).getUTCDay() === 1;
-      const weekStart = utcDay(nowMs - 6 * DAY_MS);
-      const faultInWeek = s.alert_fault_on && s.alert_fault_on >= weekStart;
-      if (monday && !faultInWeek && s.alert_summary_on !== today) {
-        const summary = buildSummary({ data, weekly: await weeklyNumbers(db, rows, today), today });
-        message = { ...summary, kind: 'summary' };
-      }
-    }
-    if (message) {
-      try {
-        await mail.send(rawMessage({ from: mail.from, to: mail.to, subject: message.subject, body: message.body, nowMs }));
-        out.result = message.kind === 'fault' ? 'fault email sent' : 'weekly email sent';
-        if (message.kind === 'fault') {
+      else {
+        try {
+          await mail.send(rawMessage({ from: mail.from, to: mail.to, subject: alert.subject, body: alert.body, nowMs }));
+          out.result = 'fault email sent';
           out.faultOn = today;
-          next.flagged = current;
-        } else {
-          out.summaryOn = today;
+          sent.push(...alert.fresh.map((f) => f.code));
+        } catch (err) {
+          out.result = 'send failed';
+          await logSendFailure(deps, err, mail.to);
         }
-      } catch (err) {
-        out.result = 'send failed';
-        await logSendFailure(deps, err, mail.to);
       }
     }
-    return { ...out, memory: JSON.stringify(next) };
+    const first = Object.fromEntries(cities.map((c) => [c.area.key, c.firstSeen]));
+    return { ...out, memory: JSON.stringify({ sent, first }) };
   } catch (err) {
     console.warn('collector: the alert check failed', err?.name, err?.message);
     return null;

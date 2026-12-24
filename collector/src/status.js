@@ -26,7 +26,7 @@ export async function dayStatus(db, day) {
   const records = {};
   for (const r of staging) records[r.state] = (records[r.state] ?? 0) + r.n;
   const outside = staging.filter((r) => r.outside).reduce((n, r) => n + r.n, 0);
-  // Held because nothing says what the event is: the records are at fault, not the collector (alerts.js).
+  // Held because nothing says what the event is: the records are at fault, not the collector.
   const unclear = staging.filter((r) => r.state === 'held' && r.unclear).reduce((n, r) => n + r.n, 0);
   // The same counts for each city, by the city of the source.
   const cityOf = (sourceId) => SOURCE_BY_ID.get(sourceId)?.city ?? null;
