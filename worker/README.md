@@ -628,7 +628,7 @@ Load the cards' rows right after the deploy that uploads their files. Between th
 
 D1's free plan allows 100,000 rows written a day for the whole Cloudflare account. The connector, the collector and every load share it. Once it is used, every write fails until 00:00 UTC with `D1_ERROR: Your account has exceeded D1's free tier daily row write limit`. Reads still work. Whim never pays, so a load must fit what is left of the day.
 
-D1 counts a row written for each row an insert, update or delete changes, and one more for each index entry it writes. An update counts the row even when the values stay the same. An insert into a table with two indexes on its columns counts 3. The collector keeps its own share under 30,000 a day (`../collector/src/usage.js`).
+D1 counts a row written for each row an insert, update or delete changes, and one more for each index entry it writes. An update counts the row even when the values stay the same. An insert into a table with two indexes on its columns counts 3. The collector keeps its own share under 45,000 a day (`../collector/src/usage.js`).
 
 On 15 December 2026 two full remote reloads used the day's 100,000, and the connector could not save anything until 00:00 UTC. Each load wrote every row again, changed or not. The loads now change a row only when a value differs. Measured on a copy of the local database (5,686 activities, 13,593 sessions, 3,155 opening hours, 5,684 vectors), with the rows written that local D1 (workerd) reports for a reload of the same data:
 
