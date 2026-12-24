@@ -57,7 +57,7 @@ const asked = (env) => env.ai.calls.map((m) => (m.includes('embedding') ? 'embed
 test('every source sentence keeps the text rules, with a hand-written rewrite and profile at full length', () => {
   const kinds = { castro: ['film', 'live music', 'comedy'] };
   const lines = SOURCES.filter((s) => s.about).flatMap((s) => (kinds[s.id] ?? [null]).map((category) => [s.id, lineTexts({ source: s.id, title: 'X', description: null, category })]));
-  assert.equal(lines.length, 13);
+  assert.equal(lines.length, 14);
   for (const [id, texts] of lines) assert.deepEqual(textProblems(texts), [], id);
 });
 
@@ -81,6 +81,33 @@ test('a waiting City Guides walk with only a title goes live with the source sen
     assert.equal('quote' in facts.price, false);
     assert.deepEqual(empty, { min_age: 'not_published' });
   }
+});
+
+const FILM = "A film screening at Alamo Drafthouse New Mission, a cinema in San Francisco's Mission District.";
+const TAGLINE = 'Invented Alley Stories. Every street keeps a secret. Rated R.';
+
+test('an Alamo film staged with its tagline goes live with the source sentence, and with no model writing', { skip }, async () => {
+  const env = setup();
+  const out = await model(env, waiting(env, 'alamo', 'f1', { description: TAGLINE, sourceText: TAGLINE }));
+  assert.equal(out.outcome, 'live', JSON.stringify(out));
+  assert.deepEqual(asked(env), ['embed']);
+  const a = live(env);
+  assert.deepEqual([a.description, a.kind, a.read_by], [FILM, 'film', 'collector:source-line']);
+  assert.match(a.activity_text, /^Invented Alley Stories\. You sit and watch a film /);
+  assert.doesNotMatch(a.source_text, /secret/);
+});
+
+test('a live Alamo film read again keeps its description, and its tagline still counts in the fingerprint', { skip }, async () => {
+  const env = setup();
+  env.d1.db.prepare(`INSERT INTO activities (id, public_id, city, title, description, place_name, address, latitude, longitude, link, currency, status)
+    VALUES (8, 'sfc8', 'san_francisco', 'Invented Alley Stories', ?, 'Example Square', '1 Example St', 37.79, -122.4, 'https://example.com/f1', 'USD', 'live')`).run(FILM);
+  const id = waiting(env, 'alamo', 'f1', { description: TAGLINE, price: FREE });
+  env.d1.db.exec(`UPDATE collector_items SET activity_id = 8, owner = 1; UPDATE collector_staging SET activity_id = 8 WHERE id = ${id}`);
+  assert.equal(await applyUpdates(await timerDeps(env)), 1);
+  assert.equal(env.d1.rows('SELECT description FROM activities WHERE id = 8')[0].description, FILM);
+  // The page states the tagline as before the flag, so stored items are not all staged again.
+  const bare = { ...read('presidio', {}), source: 'alamo' };
+  assert.notEqual(fingerprint({ ...bare, description: TAGLINE }), fingerprint(bare));
 });
 
 test('a walk whose page describes it is still written and checked', { skip }, async () => {
