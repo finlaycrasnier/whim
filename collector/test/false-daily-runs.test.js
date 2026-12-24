@@ -152,6 +152,16 @@ test('the next read skips a waiting record, and the last days of the run do not 
   assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
 });
 
+test('a record that failed before the flag is skipped, and its last days do not bring it back', { skip }, async () => {
+  const env = makeEnv({ now: '2026-12-01T10:00:00Z' });
+  await stage(env, 'example-gallery', EVERY_DAY, UNFLAGGED);
+  env.d1.db.exec(`UPDATE collector_staging SET state = 'failed'`);
+  await stage(env, 'example-gallery', EVERY_DAY);
+  assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
+  await stage(env, 'example-gallery', EVERY_DAY.slice(-3));
+  assert.deepEqual(staged(env), [{ state: 'skipped', reason: FALSE_DAILY_RUN }]);
+});
+
 test('a run seen for the first time is kept as skipped, and its last days never go live', { skip }, async () => {
   const env = makeEnv({ now: '2026-12-01T10:00:00Z' });
   const updated = () => env.d1.rows('SELECT updated_at FROM collector_staging').map((r) => r.updated_at);

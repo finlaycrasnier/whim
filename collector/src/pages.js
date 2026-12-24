@@ -160,7 +160,7 @@ export async function stageItems(deps, source, job, pageUrl, body, items) {
       `INSERT INTO collector_staging (source_id, item_key, run_id, record, state, reason, created_at, updated_at)
        SELECT ?1, value, ?3, '{}', 'skipped', ?4, ?5, ?5 FROM json_each(?2) WHERE true
        ON CONFLICT (source_id, item_key) DO UPDATE SET state = 'skipped', reason = excluded.reason, updated_at = excluded.updated_at
-       WHERE collector_staging.state IN ('staged', 'ready', 'held')`,
+       WHERE collector_staging.state IN ('staged', 'ready', 'held', 'failed')`,
       source.id, JSON.stringify([...new Set(falseRuns)]), job.run_id ?? null, FALSE_DAILY_RUN, utcText(nowMs),
     );
   }
