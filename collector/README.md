@@ -249,7 +249,7 @@ The free plan's limits are in the plan's appendix. The collector's own caps (`sr
 |---|---|---|---|
 | Workers AI neurons | 8,000 | 10,000 | about 30 per new record, so about 265 records a day, shared between the cities; 1 for a record that uses its source's sentence |
 | Browser Rendering time | 8 minutes | 10 minutes | cards leave 2 minutes for site reads |
-| D1 rows written | 30,000 | 100,000 | |
+| D1 rows written | 45,000 | 100,000 | |
 | D1 rows read | 1,000,000 | 5,000,000 | |
 | Queue operations | 6,000 | 10,000 | about 3 per message; one message per job, at most two when its site is busy (see Sending) |
 | KV writes | 100 | 1,000 | the connector shares the 1,000 and stops working for everyone when they run out, so the collector keeps to 100 (about 45 card writes a day are planned; cards past the cap wait for the next day) |
@@ -262,7 +262,7 @@ D1 rows read is the counter that stopped the collector on 17 and 18 December 202
 
 The counters are per UTC day in `collector_usage`. When a counter stays above half its cap for two days in a row, the collector reads every second day; when every counter is under half for two days, it reads daily again.
 
-The 100,000 rows written a day are for the whole account, so the connector and the admin's loads can use them up before the collector reaches its 30,000. Then every D1 write fails until 00:00 UTC (`src/limits.js` knows the error). A timer run stops at its first refused write and sends no queue messages, because each step books its jobs' slots and marks them sent in D1 before it sends them. It writes one `collector_run` entry whose line says the run stopped early and why, with `stopped: "d1_write_limit"`. A queued job stops before any work: it is not counted as a failure, its row stays `sent`, and a later timer sends it again once the message would have expired. The usage of a stopped run cannot be written, so the day's counters miss it.
+The 100,000 rows written a day are for the whole account, so the connector and the admin's loads can use them up before the collector reaches its 45,000. Then every D1 write fails until 00:00 UTC (`src/limits.js` knows the error). A timer run stops at its first refused write and sends no queue messages, because each step books its jobs' slots and marks them sent in D1 before it sends them. It writes one `collector_run` entry whose line says the run stopped early and why, with `stopped: "d1_write_limit"`. A queued job stops before any work: it is not counted as a failure, its row stays `sent`, and a later timer sends it again once the message would have expired. The usage of a stopped run cannot be written, so the day's counters miss it.
 
 ## Hold-back
 

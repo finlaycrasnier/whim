@@ -241,6 +241,34 @@ test('usage counters add up across runs and stay per UTC day', { skip }, async (
   assert.equal(u3.has('kv_writes', 101), false, 'the KV write cap is 100 a day');
 });
 
+test('the usage write counts its own rows, once', { skip }, async () => {
+  const env = makeEnv();
+  const db = new Db(env.d1);
+  const at = Date.parse('2026-12-13T12:00:00Z');
+  const stored = () => Object.fromEntries(env.d1.rows('SELECT counter, used FROM collector_usage').map((r) => [r.counter, r.used]));
+  const u = await Usage.load(db, at);
+  // Nothing used: no write.
+  await u.flush(db);
+  assert.equal(env.d1.count('collector_usage'), 0);
+  // No other row written. The write makes two new rows, and each new row has an index entry.
+  u.add('neurons', 5);
+  await u.flush(db);
+  assert.deepEqual(stored(), { neurons: 5, d1_rows_written: 4 });
+  assert.equal(u.total('d1_rows_written'), 4);
+  await u.flush(db);
+  assert.deepEqual(stored(), { neurons: 5, d1_rows_written: 4 });
+  // Both rows exist now: one row each, on top of the 3 rows this invocation wrote.
+  db.rowsWritten = 3;
+  u.add('neurons', 1);
+  await u.flush(db);
+  await u.flush(db);
+  assert.deepEqual(stored(), { neurons: 6, d1_rows_written: 9 });
+  // Only the written rows: one existing row, which counts itself.
+  db.rowsWritten = 2;
+  await u.flush(db);
+  assert.deepEqual(stored(), { neurons: 6, d1_rows_written: 12 });
+});
+
 test('texts the writer leaves too short go live when the check model fixes them, and are held when it does not', { skip }, async () => {
   const { WRITTEN } = await import('./support.js');
   const short = { ...WRITTEN, rewrite: 'Guests listen to bands on a small stage. The mood is loud and lively.' };
