@@ -5,6 +5,7 @@ import { baselineFor, findMerge, homeArea, locate, sentimentFor, slug } from './
 import { AREA_LIST, areaAt } from './areas.js';
 import { SOURCE_BY_ID, rankOf } from './sources.js';
 import { keepOrSkip, kindByRule, KIND_WORDS } from './kind.js';
+import { FALSE_DAILY_RUN, falseDailyRun } from './extract.js';
 import { NEURONS_PER_EVENT, NEURONS_PER_LINE, PROMPT_VERSION, activityText, belowFloorOnly, checkTexts, contacts, embed, fixTexts, textProblems, vectorHex, writeTexts } from './model.js';
 import { ServiceFault, failTry, finishJob, sendLater } from './jobs.js';
 import { sceneOf } from './cards.js';
@@ -72,7 +73,8 @@ export async function modelJob(deps, job) {
     await finishJob(db, job, 'done', 'update', nowMs);
     return { outcome: 'update' };
   }
-  // 2. Needed facts and keep-or-skip by rule.
+  // 2. Needed facts and keep-or-skip by rule. A record staged before its source's dates were checked is checked here.
+  if (falseDailyRun(SOURCE_BY_ID.get(row.source_id), record.sessions)) return endAs(deps, job, row, 'skipped', FALSE_DAILY_RUN);
   if (futureSessions(record, nowMs, home.timeZone).length === 0) return endAs(deps, job, row, 'skipped', NO_FUTURE_SESSION);
   if (!record.place.name && !record.place.address) return endAs(deps, job, row, 'held', 'no place');
   const titleProblems = contacts(record.title);
