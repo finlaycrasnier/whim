@@ -30,7 +30,7 @@ Whim connects to the agent through MCP, the standard way to give an AI agent new
 
 ## Why not just ask your agent?
 
-Whim learns what you like. After an outing, your agent asks how it went and tells Whim, so if you loved a pottery class, you're more likely to be sent something similar. An agent on its own doesn't usually keep track of that. It also has to search the web each time you ask, which mostly turns up events that are well advertised. Whim reads event and venue pages every day and already has thousands of activities to choose from.
+Whim learns what you like. After an outing, your agent asks how it went and tells Whim, so if you loved a pottery class, you're more likely to be sent something similar. Personal agents don't keep track of this to the same extent, and also have to search for events every time you ask, which mostly returns events that are advertised, not events that are a perfect match. Whim reads event and venue pages every day and already has thousands of activities to choose from.
 
 ## Try it
 
