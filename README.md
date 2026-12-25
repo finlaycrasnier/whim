@@ -28,6 +28,12 @@ Whim picks the activity. The person's agent handles the chat and the booking.
 
 Whim connects to the agent through MCP, the standard way to give an AI agent new tools.
 
+## Why not just ask your agent?
+
+Whim learns from what you do. It keeps track of what you said yes to, whether you went and if you'd go again, then uses that to choose the next pick. An outing you'd repeat counts the most, so the more you go out, the more it has to work with.
+
+If you ask an agent on its own, it searches the web each time and mostly finds events that are well advertised. Whim reads event and venue pages every day, so it already has thousands of activities to choose from. Your agent still knows when you're free, messages you and books.
+
 ## Try it
 
 Whim was designed for and tested on Muse, Meta's agent in WhatsApp. It should work with any personal agent that accepts custom connectors.
