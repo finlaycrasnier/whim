@@ -43,7 +43,7 @@ Any timer other than `30 0 * * *` runs the 10:00 routine. Copy `collector/wrangl
 
 ## Writing
 
-Run the `stop-slop` skill on every piece of prose before you commit it: READMEs, ARCHITECTURE.md, planning documents, pull request descriptions, website copy and the text people see in the product. This includes one-line edits and text written by a subagent. Reason: the first documentation read as AI writing (Finlay, 21 December 2026).
+Run the `humanizer` skill on every piece of prose before you commit it: READMEs, ARCHITECTURE.md, planning documents, pull request descriptions, website copy and the text people see in the product. This includes one-line edits and text written by a subagent. Reason: the first documentation read as AI writing (Finlay, 21 December 2026).
 
 If the skill is not installed, follow its main rules: use active voice and plain words, cut filler and adverbs, state things directly without "not X but Y", vary sentence length, and use no em dashes.
 
